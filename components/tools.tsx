@@ -151,13 +151,13 @@ export function Tools() {
         type="button"
         onClick={() => setSound(!sound)}
         aria-pressed={sound}
-        className="hidden min-h-9 items-center gap-2 px-2 text-sm text-muted transition-colors hover:text-ink md:inline-flex"
+        className="nav-tool hidden items-center gap-2 whitespace-nowrap px-2 text-sm text-muted transition-colors hover:text-ink md:inline-flex"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" />
           {sound ? <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /> : <path d="m16 9.5 5 5m0-5-5 5" />}
         </svg>
-        <span>
+        <span className="sr-only lg:not-sr-only">
           Sound <span className="num text-xs">{sound ? "on" : "off"}</span>
         </span>
       </button>
@@ -170,24 +170,28 @@ export function Tools() {
         }}
         aria-pressed={vellum}
         aria-label="Switch between the cyanotype and vellum prints"
-        className="hidden min-h-9 items-center gap-2 px-2 text-sm text-muted transition-colors hover:text-ink md:inline-flex"
+        className="nav-tool hidden items-center gap-2 whitespace-nowrap px-2 text-sm text-muted transition-colors hover:text-ink md:inline-flex"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
           <rect x="4" y="4" width="16" height="16" />
           <path d="M4 20 20 4v16Z" fill="currentColor" />
         </svg>
-        <span>{vellum ? "Vellum" : "Cyanotype"}</span>
+        <span className="sr-only lg:not-sr-only">{vellum ? "Vellum" : "Cyanotype"}</span>
       </button>
 
       <button
         type="button"
         onClick={show}
         aria-haspopup="dialog"
-        aria-label="Open the command index"
-        className="hidden min-h-9 items-center gap-2 border border-line px-2.5 text-sm text-muted transition-colors hover:border-accent hover:text-ink md:inline-flex"
+        aria-label="Open the index"
+        data-qa="index-btn"
+        className="nav-tool inline-flex h-11 w-11 items-center justify-center gap-2 whitespace-nowrap border-line text-sm text-muted transition-colors hover:border-accent hover:text-ink md:h-auto md:w-auto md:border md:px-2.5"
       >
-        <span>Index</span>
-        <kbd className="num text-xs text-ink">{mac ? "⌘K" : "Ctrl K"}</kbd>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden className="md:hidden">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <span className="hidden md:inline">Index</span>
+        <kbd className="num hidden text-xs text-ink lg:inline">{mac ? "⌘K" : "Ctrl K"}</kbd>
       </button>
 
       <dialog

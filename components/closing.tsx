@@ -53,6 +53,8 @@ export function Awards() {
   );
 }
 
+const [mailUser, mailDomain] = profile.email.split("@");
+
 export function Contact() {
   return (
     <section id="contact" className="redfield">
@@ -64,9 +66,10 @@ export function Contact() {
 
         <a
           href={`mailto:${profile.email}`}
-          className="mt-10 block break-all font-display text-[7.4vw] font-bold leading-none tracking-[-0.02em] underline decoration-transparent decoration-2 underline-offset-[0.12em] transition-[text-decoration-color] duration-200 hover:decoration-current md:text-[min(6.3vw,92px)]"
+          className="mt-10 block w-fit max-w-full font-display text-[11vw] font-bold leading-none tracking-[-0.02em] underline decoration-transparent decoration-2 underline-offset-[0.12em] transition-[text-decoration-color] duration-200 hover:decoration-current sm:whitespace-nowrap sm:text-[min(6.1vw,92px)]"
         >
-          {profile.email}
+          {mailUser}
+          <wbr />@{mailDomain}
         </a>
         <div className="dim mt-5 !text-night" aria-hidden>
           <span className="dim-arrow" />

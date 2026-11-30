@@ -62,16 +62,17 @@ export function DragSheet({
     if (!node) return;
     const r = node.getBoundingClientRect();
     const bounds = node.closest("[data-table]")?.getBoundingClientRect();
-    let left = r.left + window.scrollX;
-    let topY = r.top + window.scrollY;
+    // square to the grid first, then keep the whole sheet on the table
+    let left = Math.round((r.left + window.scrollX) / GRID) * GRID;
+    let topY = Math.round((r.top + window.scrollY) / GRID) * GRID;
     if (bounds) {
       const bl = bounds.left + window.scrollX;
       const bt = bounds.top + window.scrollY;
       left = Math.min(Math.max(left, bl), bl + bounds.width - r.width);
       topY = Math.min(Math.max(topY, bt), bt + bounds.height - r.height);
     }
-    const dx = Math.round(left / GRID) * GRID - (r.left + window.scrollX);
-    const dy = Math.round(topY / GRID) * GRID - (r.top + window.scrollY);
+    const dx = left - (r.left + window.scrollX);
+    const dy = topY - (r.top + window.scrollY);
     setDragging(false);
     setSnapped(true);
     place(st.x + dx, st.y + dy);

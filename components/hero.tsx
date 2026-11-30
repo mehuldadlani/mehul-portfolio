@@ -16,45 +16,45 @@ const builtOn = new Date().toISOString().slice(0, 7);
 const currentRev = String.fromCharCode(64 + work.length);
 
 function TitleBlock() {
-  const cell = "border-line px-3 py-2.5";
+  const cell = "min-w-0 border-line px-2.5 py-2.5 [&>dd]:whitespace-nowrap";
   return (
-    <dl className="grid grid-cols-6 border border-line bg-deep/60 text-[0.95rem] leading-snug">
-      <div className={`${cell} col-span-4 border-b border-r`}>
+    <dl className="grid grid-cols-20 border border-line bg-deep/60 text-[0.95rem] leading-snug">
+      <div className={`${cell} col-span-14 border-b border-r`}>
         <dt className="field">Drawn by</dt>
         <dd className="mt-1 font-medium">{profile.name}</dd>
       </div>
-      <div className={`${cell} col-span-2 border-b`}>
+      <div className={`${cell} col-span-6 border-b`}>
         <dt className="field">Dwg no.</dt>
         <dd className="num mt-1 text-sm">MD-01</dd>
       </div>
-      <div className={`${cell} col-span-3 border-b border-r`}>
+      <div className={`${cell} col-span-10 border-b border-r`}>
         <dt className="field">Role</dt>
         <dd className="mt-1 font-medium">{profile.role}</dd>
       </div>
-      <div className={`${cell} col-span-1 border-b border-r`}>
+      <div className={`${cell} col-span-4 border-b border-r`}>
         <dt className="field">Rev</dt>
         <dd className="num mt-1 text-sm text-accent">{currentRev}</dd>
       </div>
-      <div className={`${cell} col-span-2 border-b`}>
+      <div className={`${cell} col-span-6 border-b`}>
         <dt className="field">Date</dt>
         <dd className="num mt-1 text-sm">{builtOn}</dd>
       </div>
-      <div className={`${cell} col-span-3 border-b border-r`}>
+      <div className={`${cell} col-span-10 border-b border-r`}>
         <dt className="field">Currently</dt>
         <dd className="mt-1 font-medium">{profile.current}</dd>
       </div>
-      <div className={`${cell} col-span-3 border-b`}>
+      <div className={`${cell} col-span-10 border-b`}>
         <dt className="field">Location</dt>
         <dd className="mt-1 font-medium">{profile.location}</dd>
       </div>
-      <div className="col-span-6">
+      <div className="col-span-full">
         <dt className="sr-only">CV</dt>
         <dd>
           <a
             href={profile.cv}
             target="_blank"
             rel="noreferrer"
-            className="flex min-h-11 items-center justify-between gap-3 px-3 transition-colors hover:bg-redline hover:text-night"
+            className="flex min-h-11 items-center justify-between gap-3 px-2.5 transition-colors hover:bg-redline hover:text-night"
           >
             <span className="field !text-current">CV</span>
             <span className="num text-sm">cv.mehuldadlani.dev</span>
@@ -67,7 +67,7 @@ function TitleBlock() {
 }
 
 /* three camera cutouts, drawn to the same scale, each with its origin marked */
-export function CutoutDrawing({ className = "" }: { className?: string }) {
+export function CutoutDrawing({ className = "", labels = true }: { className?: string; labels?: boolean }) {
   const phone = (x: number) => (
     <path d={`M${x} 96V34a22 22 0 0 1 22-22h96a22 22 0 0 1 22 22v62`} fill="none" stroke="currentColor" strokeWidth="1.5" />
   );
@@ -77,7 +77,7 @@ export function CutoutDrawing({ className = "" }: { className?: string }) {
     </g>
   );
   return (
-    <svg viewBox="0 0 480 132" className={className} role="img" aria-label="Three phone tops showing a notch, a hole-punch and a Dynamic Island, each with its centre marked as the origin">
+    <svg viewBox={labels ? "0 0 480 132" : "0 0 480 104"} className={className} role="img" aria-label="Three phone tops showing a notch, a hole-punch and a Dynamic Island, each with its centre marked as the origin">
       {phone(10)}
       <path d="M48 12v6a10 10 0 0 0 10 10h44a10 10 0 0 0 10-10v-6" fill="none" stroke="currentColor" strokeWidth="1.5" />
       {origin(80, 20)}
@@ -87,11 +87,13 @@ export function CutoutDrawing({ className = "" }: { className?: string }) {
       {phone(330)}
       <rect x="370" y="21" width="60" height="18" rx="9" fill="none" stroke="currentColor" strokeWidth="1.5" />
       {origin(400, 30)}
-      <g fontFamily="var(--font-mono)" fontSize="14" fill="currentColor" textAnchor="middle">
-        <text x="80" y="124">notch</text>
-        <text x="240" y="124">hole-punch</text>
-        <text x="400" y="124">Dynamic Island</text>
-      </g>
+      {labels && (
+        <g fontFamily="var(--font-mono)" fontSize="14" fill="currentColor" textAnchor="middle">
+          <text x="80" y="124">notch</text>
+          <text x="240" y="124">hole-punch</text>
+          <text x="400" y="124">Dynamic Island</text>
+        </g>
+      )}
     </svg>
   );
 }
@@ -101,21 +103,23 @@ function Spec({
   name,
   kind,
   stat,
+  media = "",
   children,
 }: {
   href: string;
   name: string;
   kind: string;
   stat: { value: string; label: string };
+  media?: string;
   children: React.ReactNode;
 }) {
   return (
-    <a href={href} draggable={false} className="spec paper p-2.5">
+    <a href={href} draggable={false} className="spec paper flex h-full flex-col p-2.5">
       <span className="flex items-baseline justify-between gap-3 px-0.5 pb-2">
         <span className="font-display text-xl font-bold leading-none">{name}</span>
         <span className="text-[0.8rem] leading-none text-muted">{kind}</span>
       </span>
-      <span className="block overflow-hidden border border-line">{children}</span>
+      <span className={`relative block flex-1 overflow-hidden border border-line ${media}`}>{children}</span>
       <span className="flex items-baseline gap-2 px-0.5 pt-2.5">
         <span className="num text-lg font-medium leading-none">{stat.value}</span>
         <span className="text-[0.8rem] leading-tight text-muted">{stat.label}</span>
@@ -130,8 +134,8 @@ export function Hero() {
   const klydo = work.find((w) => w.id === "klydo")!;
 
   return (
-    <section id="top" className="relative overflow-x-clip xl:min-h-[min(calc(100svh-3.5rem),900px)]">
-      <div className="wrap pb-14 pt-8 md:pt-12 xl:pb-12">
+    <section id="top" className="relative overflow-x-clip">
+      <div className="wrap pb-14 pt-8 md:pt-12 xl:pb-5 xl:pt-7">
         <div className="relative inline-block max-w-full xl:pr-12">
           <h1 className="name">
             <span className="sr-only">{profile.name}</span>
@@ -160,8 +164,8 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="mt-7 grid gap-x-10 gap-y-8 md:grid-cols-2 xl:mt-9 xl:grid-cols-12 xl:gap-x-8">
-          <div className="min-w-0 xl:col-span-4">
+        <div className="mt-7 grid gap-x-10 gap-y-8 md:grid-cols-2 xl:mt-6 xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_minmax(300px,3fr)] xl:gap-x-8">
+          <div className="min-w-0">
             <p className="text-lg font-medium text-ink">
               {profile.role} at {profile.current}
               <span className="text-muted">, {profile.location.split(",")[0]}</span>
@@ -180,48 +184,52 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="min-w-0 self-end xl:order-3 xl:col-span-3">
+          <div className="min-w-0 self-end xl:order-3 xl:self-start">
             <TitleBlock />
           </div>
 
-          <div className="min-w-0 md:col-span-2 xl:order-2 xl:col-span-5">
+          <div className="min-w-0 md:col-span-2 xl:order-2 xl:col-span-1">
             <div
               data-table
-              className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-4 md:mx-0 md:grid md:grid-cols-3 md:items-start md:overflow-visible md:px-0 xl:relative xl:block xl:h-[496px] xl:pb-0"
+              data-scroll-x
+              role="group"
+              aria-label="Project sheets, scroll sideways"
+              className="-mx-5 flex snap-x items-start gap-4 overflow-x-auto px-5 pb-4 md:mx-0 md:grid md:grid-cols-[1.3fr_0.85fr_1.3fr] md:items-stretch md:overflow-visible md:px-0 xl:relative xl:block xl:pb-0"
             >
-              <DragSheet className="w-[272px] shrink-0 snap-start md:w-auto xl:left-0 xl:top-3 xl:w-[300px]" style={{ "--rot": "-3deg" } as React.CSSProperties}>
-                <div className="deal" style={{ "--i": 0 } as React.CSSProperties}>
-                  <Spec href="#openarc" name={openarc.name} kind={openarc.kind} stat={openarc.stats[1]}>
+              <DragSheet className="pile-a w-[72vw] max-w-[272px] shrink-0 snap-start md:w-auto md:max-w-none" style={{ "--rot": "-3deg" } as React.CSSProperties}>
+                <div className="deal h-full" style={{ "--i": 0 } as React.CSSProperties}>
+                  <Spec href="#openarc" name={openarc.name} kind={openarc.kind} stat={openarc.stats[1]} media="grid">
                     <Image
                       src={openarc.shots[0].src}
                       alt=""
                       width={openarc.shots[0].w}
                       height={openarc.shots[0].h}
-                      sizes="300px"
+                      sizes="(min-width: 1280px) 300px, (min-width: 768px) 38vw, 272px"
                       priority
                       draggable={false}
-                      className="block h-auto w-full"
+                      className="block h-full w-full object-cover object-left-top"
                     />
                   </Spec>
                 </div>
               </DragSheet>
-              <DragSheet className="w-[200px] shrink-0 snap-start md:w-auto xl:left-[322px] xl:top-0 xl:w-[204px]" style={{ "--rot": "2.5deg" } as React.CSSProperties}>
-                <div className="deal" style={{ "--i": 1 } as React.CSSProperties}>
-                  <Spec href="#klydo" name={klydo.company} kind="Flutter app" stat={{ value: receipts[0].value, label: "installs" }}>
-                    <span className="relative block aspect-[4/5]">
-                      <Image src={klydo.shots![0].src} alt="" fill sizes="208px" draggable={false} className="object-cover object-top" />
+              <DragSheet className="pile-b w-[54vw] max-w-[200px] shrink-0 snap-start md:w-auto md:max-w-none" style={{ "--rot": "2.5deg" } as React.CSSProperties}>
+                <div className="deal h-full" style={{ "--i": 1 } as React.CSSProperties}>
+                  <Spec href="#klydo" name={klydo.company} kind="Flutter" stat={{ value: receipts[0].value, label: "installs" }}>
+                    <span className="relative block aspect-[4/5] md:static md:aspect-auto xl:relative xl:aspect-[3/5]">
+                      <Image src={klydo.shots![0].src} alt="" fill sizes="(min-width: 768px) 24vw, 200px" draggable={false} className="object-cover object-top" />
                     </span>
                   </Spec>
                 </div>
               </DragSheet>
-              <DragSheet className="w-[272px] shrink-0 snap-start md:w-auto xl:left-[56px] xl:top-[300px] xl:w-[292px]" style={{ "--rot": "-1.5deg" } as React.CSSProperties}>
-                <div className="deal" style={{ "--i": 2 } as React.CSSProperties}>
-                  <Spec href="#notch" name={notch.name} kind={notch.kind} stat={notch.stats[1]}>
-                    <CutoutDrawing className="block h-auto w-full px-3 pb-1 pt-3 text-ink" />
+              <DragSheet className="pile-c w-[72vw] max-w-[272px] shrink-0 snap-start md:w-auto md:max-w-none" style={{ "--rot": "-1.5deg" } as React.CSSProperties}>
+                <div className="deal h-full" style={{ "--i": 2 } as React.CSSProperties}>
+                  <Spec href="#notch" name={notch.name} kind={notch.kind} stat={notch.stats[1]} media="flex items-center">
+                    <CutoutDrawing labels={false} className="block h-auto w-full px-3 pt-3 text-ink" />
                   </Spec>
                 </div>
               </DragSheet>
             </div>
+            <p className="num text-xs text-faint md:hidden">3 sheets. Swipe →</p>
             <p className="mt-2 hidden text-sm text-faint xl:[@media(pointer:fine)]:block">Pick up a sheet. It squares to the grid where you drop it.</p>
           </div>
         </div>
@@ -240,7 +248,7 @@ export function Receipts() {
         <ul className="grid grid-cols-2 lg:grid-cols-4">
           {receipts.map((r, i) => (
             <li key={r.label} className={`border-line-soft ${i % 2 ? "border-l pl-4 md:pl-6" : "pr-4 md:pr-6"} ${i === 2 ? "lg:pl-6" : ""} ${i > 1 ? "border-t lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
-              <a href={r.href} className="group flex h-full flex-col gap-2 py-6 md:py-8" {...(r.href?.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>
+              <a href={r.href} className="group flex h-full flex-col gap-2 py-6 md:py-8 xl:[@media(max-height:920px)]:py-5" {...(r.href?.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>
                 <span className="num text-[2.1rem] font-medium leading-none tracking-tight md:text-5xl">{r.value}</span>
                 <span className="text-[0.95rem] leading-snug text-muted">{r.label}</span>
                 <span className="mt-auto inline-flex items-center gap-1 pt-1 text-sm text-faint transition-colors group-hover:text-accent">

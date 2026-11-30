@@ -54,5 +54,14 @@ export function LocalTime({ fallback }: { fallback: string }) {
     const t = window.setInterval(tick, 30_000);
     return () => window.clearInterval(t);
   }, []);
-  return <>{now ? `${now} in Bangalore, ${fallback}` : fallback}</>;
+  // phones get the short form so the dimension line keeps its arrows
+  const [zone, offset] = fallback.split(" · ");
+  if (!now) return <>{fallback}</>;
+  return (
+    <>
+      {now}
+      <span className="hidden sm:inline"> in Bangalore,</span> {zone}
+      {offset && <span className="hidden sm:inline"> · {offset}</span>}
+    </>
+  );
 }

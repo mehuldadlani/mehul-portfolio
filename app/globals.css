@@ -241,6 +241,18 @@ li[id] {
   color: var(--night);
 }
 
+/* sound, print, markup, index and the header CV: one height, thumb-sized on touch */
+.nav-tool {
+  min-height: 36px;
+}
+@media (pointer: coarse) {
+  .nav-tool {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+}
+
 /* ============================================================
    The name
    ============================================================ */
@@ -256,6 +268,12 @@ li[id] {
   .name {
     font-size: min(10.5vw, 158px);
     white-space: nowrap;
+  }
+}
+@media (min-width: 1280px) {
+  /* on short laptop screens the name gives way so the receipts stay in reach */
+  .name {
+    font-size: min(10.5vw, 158px, 13svh);
   }
 }
 
@@ -425,9 +443,21 @@ li[id] {
     0 18px 34px -10px rgb(4 18 48 / 0.7);
 }
 
+[data-table] {
+  scroll-padding-inline: 1.25rem;
+  overscroll-behavior-x: contain;
+}
 @media (min-width: 1280px) {
+  /* The pile is laid out in one unit, --u, a hundredth of the table's width,
+     capped by its height so three sheets always fit without touching. */
+  [data-table] {
+    container-type: size;
+    height: clamp(380px, calc(100svh - 24rem), 444px);
+  }
   .drag {
     position: absolute;
+    --u: min(1cqw, calc((100cqh - 190px) / 46));
+    --x0: calc((100cqw - 100 * var(--u)) / 2);
     transition: transform 220ms var(--ease-out);
   }
   .drag .spec {
@@ -500,6 +530,25 @@ dialog.palette::backdrop {
   background: rgb(8 30 72 / 0.7);
 }
 
+}
+
+/* unlayered so the pile wins over the width utilities used below 1280px */
+@media (min-width: 1280px) {
+  .pile-a {
+    left: var(--x0);
+    top: 12px;
+    width: calc(55 * var(--u));
+  }
+  .pile-b {
+    left: calc(var(--x0) + 60.5 * var(--u));
+    top: 0;
+    width: calc(38.5 * var(--u));
+  }
+  .pile-c {
+    left: calc(var(--x0) + 5 * var(--u));
+    bottom: 8px;
+    width: calc(50 * var(--u));
+  }
 }
 
 /* switching print: the new print wipes out from the switch, like a lamp moved */
