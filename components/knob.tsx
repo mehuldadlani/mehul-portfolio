@@ -11,6 +11,8 @@ type Props = {
   value: number;
   onChange: (value: number) => void;
   valueText?: string;
+  /* the visitor kept turning past an end stop: 1 = past max, -1 = past min */
+  onOverTravel?: (dir: 1 | -1) => void;
   /* px of drag for the full range */
   travel?: number;
 };
@@ -18,8 +20,26 @@ type Props = {
 const SWEEP = 270; // degrees of rotation, -135 to +135
 const TICKS = 13;
 
-export function Knob({ label, min, max, step, value, onChange, valueText, travel = 180 }: Props) {
+export function Knob({
+  label,
+  min,
+  max,
+  step,
+  value,
+  onChange,
+  valueText,
+  onOverTravel,
+  travel = 180,
+}: Props) {
   const drag = useRef<{ x: number; y: number; start: number } | null>(null);
+  const lastOver = useRef(0);
+
+  const over = (dir: 1 | -1) => {
+    const now = Date.now();
+    if (!onOverTravel || now - lastOver.current < 700) return;
+    lastOver.current = now;
+    onOverTravel(dir);
+  };
 
   const snap = (v: number) => {
     const s = Math.round((v - min) / step) * step + min;
@@ -75,7 +95,10 @@ export function Knob({ label, min, max, step, value, onChange, valueText, travel
           const d = drag.current;
           if (!d) return;
           const delta = e.clientX - d.x - (e.clientY - d.y);
-          commit(d.start + (delta / travel) * (max - min));
+          const next = d.start + (delta / travel) * (max - min);
+          commit(next);
+          if (next > max + step) over(1);
+          else if (next < min - step) over(-1);
         }}
         onPointerUp={() => (drag.current = null)}
         onPointerCancel={() => (drag.current = null)}
@@ -94,6 +117,9 @@ export function Knob({ label, min, max, step, value, onChange, valueText, travel
           if (e.key in map) {
             e.preventDefault();
             commit(map[e.key]);
+            // pressing on at the limit (Home and End only travel to it)
+            if (value === max && map[e.key] > max) over(1);
+            else if (value === min && map[e.key] < min) over(-1);
           }
         }}
       >
