@@ -1,49 +1,58 @@
-# Design
+# Design: Datasheet
+
+## Concept
+
+Mehul presented as an integrated circuit: part number **MD-2026**, datasheet Rev D. The page borrows the structure of a TI / Analog Devices datasheet (features, applications, description, pinout, ratings tables, timing diagram, application circuits, revision history, package, ordering) and uses it as a fast, scannable CV. The format is the joke; the numbers are real.
 
 ## Theme
 
-Dark only. A deep navy "blueprint" canvas with a faint 64px grid, layered surfaces for depth, lit by a single pale-blue accent. Mood: "midnight control room — a blueprint under glass, one instrument glowing pale blue, precise and quiet." Cinematic and premium without theatrics. Color strategy: **Restrained** (tinted-neutral architecture + one accent used deliberately, well under ~10% of surface).
+Light only. Paper white, black ink, one signal colour (solder-mask green). No gradients, shadows, glows or rounded cards. Depth comes from rules: 2px ink rules open a section, 1.5px rules frame tables and figures, 1px grey rules separate rows.
 
-## Color
+## Colour (tokens in `app/globals.css`)
 
-OKLCH throughout. One accent only (pale blue); neutrals carry everything else (Color Consistency Lock). Tokens live in `app/globals.css`.
+| Token | Value | Use | Contrast on paper |
+|---|---|---|---|
+| `--paper` | `#fafaf6` | Page | n/a |
+| `--paper-2` | `#efeee7` | Table heads, revision bands, pin pads | n/a |
+| `--ink` | `#131311` | Text, rules, chip body | 17.6:1 |
+| `--muted` | `#4b4b45` | Secondary text | 8.4:1 |
+| `--faint` | `#66665e` | Meta, captions, hints | 5.5:1 |
+| `--rule` | `#c8c7bd` | Row rules, dot grid | decorative |
+| `--signal` | `#006b3a` | Links, section numbers, live trace, hot values | 6.4:1 |
+| `--signal-tint` | `#dfeee4` | Live pulse fill, button hover | n/a |
 
-| Role | OKLCH | Use |
-|---|---|---|
-| `--bg` | `oklch(0.155 0.014 262)` | Page canvas, deep navy |
-| `--bg-deep` | `oklch(0.115 0.012 262)` | Recessed fills, nav glass, panel bases |
-| `--surface` | `oklch(0.205 0.016 262)` | Panels, elevated sections |
-| `--surface-2` | `oklch(0.26 0.018 262)` | Higher elevation, hover fills |
-| `--ink` | `oklch(0.96 0.006 250)` | Primary text (>= 7:1 on bg) |
-| `--muted` | `oklch(0.73 0.012 250)` | Secondary text (>= 4.5:1 on bg) |
-| `--faint` | `oklch(0.55 0.014 252)` | Tertiary labels, metadata |
-| `--accent` | `oklch(0.83 0.13 230)` | Pale-blue accent: links, key marks, ticks, status |
-| `--accent-bright` | `oklch(0.91 0.12 224)` | Accent hover |
-| `--line` | `oklch(0.95 0.02 250 / 0.1)` | Hairline borders |
-| `--line-strong` | `oklch(0.95 0.02 250 / 0.22)` | Emphasis borders |
-| `--grid-line` | `oklch(0.95 0.02 250 / 0.045)` | Blueprint background grid |
-
-Deliberately NOT violet (the web3 reflex) and NOT matrix green (the security reflex). The accent is never the sole carrier of meaning.
+Green is the only colour. It marks things that are live: links, the current job's trace, the hovered pin, measured values.
 
 ## Typography
 
-Pairing on a real contrast axis: a display grotesk for headlines, a true monospace for everything else — body, labels, metrics, tags, wayfinding. The mono-dominant body is the "operational manifest" voice; body copy stays short (bullets, dossier lines), never long-form prose.
+IBM Plex throughout, via `next/font`.
 
-- **Display:** Nippo (`--font-display`, via Fontshare), weights 400/500/700. Headlines and section titles only.
-- **Mono + Body:** JetBrains Mono (`--font-mono`, via next/font), weights 400/500/700.
-- Display clamp ceiling ~5.2rem; letter-spacing floor -0.02em.
+- **IBM Plex Sans Condensed** 500/600/700: name, section and sub-section headings.
+- **IBM Plex Sans** 400/500/600: body (16px, 15 to 15.5px in tables and lists).
+- **IBM Plex Mono** 400/500: part numbers, table heads, values, symbols, figure diagrams. Mono is used for data and identifiers, not as decoration.
+
+Functional meta never goes below 12px. Numbers are tabular.
+
+## Layout
+
+- One sheet, max 1272px. Sticky running head with the part number, plain-word nav (Specs, Timeline, Work, Projects, Awards, Contact), Download PDF and Résumé.
+- Page 1: name, role line, lead, résumé and email, then Features / Applications / Description / Pin configuration in three columns at 1280+, two at 1024+, one below.
+- Sections are numbered the way datasheets number them (5, 5.1, 5.2). Every section heading carries a boxed plain-word alias (Work experience, Projects, Education, Contact) so nobody has to decode the metaphor.
+- Tables that cannot fit a phone scroll inside their own container with a visible "scrolls sideways" hint. The pinout becomes a pin list below 768px.
 
 ## Motion
 
-Tasteful reveals + micro-interactions (Motion / `motion`). Scroll-reveal on sections (fade + small rise, staggered within a group, 2s visibility failsafe), hero entrance stagger, scramble-decode on headline text, magnetic pull on CTAs, hairline/underline sweeps on links, custom reticle cursor (pointer-fine only). Easing: ease-out-quint / expo, ~0.5-0.7s reveals. No bounce. Full `prefers-reduced-motion` fallbacks (instant/crossfade, no transforms; the WebGL shader freezes at a fixed frame and repaints on resize).
+- Page load: the 16 pin traces draw outward from the package (transform only, 620ms, staggered).
+- One scroll moment: the timing diagram sweeps in left to right like a scope trace (clip-path, 800ms, once).
+- State changes are 150ms colour transitions. No section fade-ins.
+- Reduced motion: everything is simply drawn. Without JS the page is complete; the sweep and probe are enhancements.
 
-Ambient: the hero WebGL dither shader (FBM noise + 8x8 Bayer dithering, mouse-aware warp) is the page's single piece of imagery; everything else stays flat.
+## Interactions
 
-## Layout & Components
+- Hover or focus a pin: its trace and pad turn green. Pins 2 to 5 (CV, EMAIL, GITHUB, LINKEDIN) are real links.
+- Probe on the timing diagram: hover, tap or use arrow keys to read which lines are high in a given month. The native cursor is never hidden.
+- Download PDF calls `window.print()`. The print stylesheet lays the page out on A4 with the pinout on page 1, no nav, and URLs printed next to key links.
 
-- Max content width 1280px, generous vertical rhythm (sections ~ py-20/28), varied not uniform.
-- **Shape Consistency Lock:** panels are square-cornered with 7px accent corner ticks (`.panel.tick` + `.tick-b`); chips/tags are square-cornered hairline boxes. No rounded cards.
-- Section families are deliberately distinct: asymmetric hero dossier (gantt + status grid + shader panel), metric ledger (one panel, hairline-divided columns), indexed work rows, GitHub activity heatmap, intersection triad, artifact split + pinned-repo index, awards ledger, contact statement.
-- Cards used sparingly; grouping prefers hairlines, indices, and negative space. No nested cards. No side-stripe borders. No gradient text. Glass used at most once (nav), purposefully.
-- Z-index scale: base 0, nav 50, overlay 60, grain 70, skip-link 80.
-- Live data: GitHub contributions + pinned-repo metadata fetched server-side, revalidated daily, with graceful static fallbacks.
+## Voice
+
+Dry datasheet English. Jokes live in 5.1, 5.2, footnotes and captions; 5.3 onward is strictly factual and says so. Never invent a number: `lib/content.ts` is the source.

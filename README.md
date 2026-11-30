@@ -1,22 +1,19 @@
 # mehuldadlani.dev
 
-Personal portfolio — product engineer (Flutter · Web3 · security). Dark navy
-"operational manifest" aesthetic: blueprint grid, corner-tick panels, a custom
-WebGL dither shader, and live GitHub telemetry.
+Personal portfolio, presented as a component datasheet: part number MD-2026,
+Rev D. Paper white, black ink, one signal green; pinout, ratings tables, a career
+timing diagram with a probe, and a print stylesheet that prints like a datasheet.
 
 ## Stack
 
 - **Next.js 15** (App Router, fully static prerender) + React 19
-- **Tailwind CSS 4** with OKLCH design tokens (`app/globals.css`)
-- **Motion** for reveals and micro-interactions (full `prefers-reduced-motion` support)
-- **Raw WebGL** dither shader (FBM noise + Bayer-matrix dithering, `components/dither-shader.tsx`)
-- Fonts: Nippo (Fontshare) for display, JetBrains Mono (Google Fonts) for everything else
+- **Tailwind CSS 4** preflight plus hand-written tokens and components (`app/globals.css`)
+- No animation library: CSS keyframes and one small client component (`components/timing.tsx`)
+- Fonts: IBM Plex Sans, Sans Condensed and Mono via `next/font`
 
 ## Content
 
-All copy and data live in `lib/content.ts`. The GitHub activity heatmap and
-pinned-repo metadata are fetched server-side at build time (revalidated daily)
-and degrade gracefully when the API is unavailable.
+All copy and data live in `lib/content.ts`. Do not invent figures.
 
 ## Develop
 
