@@ -1,0 +1,257 @@
+import Image from "next/image";
+import { profile, projects, receipts, work } from "@/lib/content";
+import { ArrowUpRight, Mail } from "@/components/icons";
+import { DragSheet } from "@/components/drag-sheet";
+import { Measure } from "@/components/measure";
+
+const letters = (word: string) =>
+  word.split("").map((c, i) => (
+    <span key={i} className="glyph">
+      {c}
+    </span>
+  ));
+
+const builtOn = new Date().toISOString().slice(0, 7);
+// work is listed newest first; the oldest entry is revision A
+const currentRev = String.fromCharCode(64 + work.length);
+
+function TitleBlock() {
+  const cell = "border-line px-3 py-2.5";
+  return (
+    <dl className="grid grid-cols-6 border border-line bg-deep/60 text-[0.95rem] leading-snug">
+      <div className={`${cell} col-span-4 border-b border-r`}>
+        <dt className="field">Drawn by</dt>
+        <dd className="mt-1 font-medium">{profile.name}</dd>
+      </div>
+      <div className={`${cell} col-span-2 border-b`}>
+        <dt className="field">Dwg no.</dt>
+        <dd className="num mt-1 text-sm">MD-01</dd>
+      </div>
+      <div className={`${cell} col-span-3 border-b border-r`}>
+        <dt className="field">Role</dt>
+        <dd className="mt-1 font-medium">{profile.role}</dd>
+      </div>
+      <div className={`${cell} col-span-1 border-b border-r`}>
+        <dt className="field">Rev</dt>
+        <dd className="num mt-1 text-sm text-accent">{currentRev}</dd>
+      </div>
+      <div className={`${cell} col-span-2 border-b`}>
+        <dt className="field">Date</dt>
+        <dd className="num mt-1 text-sm">{builtOn}</dd>
+      </div>
+      <div className={`${cell} col-span-3 border-b border-r`}>
+        <dt className="field">Currently</dt>
+        <dd className="mt-1 font-medium">{profile.current}</dd>
+      </div>
+      <div className={`${cell} col-span-3 border-b`}>
+        <dt className="field">Location</dt>
+        <dd className="mt-1 font-medium">{profile.location}</dd>
+      </div>
+      <div className="col-span-6">
+        <dt className="sr-only">CV</dt>
+        <dd>
+          <a
+            href={profile.cv}
+            target="_blank"
+            rel="noreferrer"
+            className="flex min-h-11 items-center justify-between gap-3 px-3 transition-colors hover:bg-redline hover:text-night"
+          >
+            <span className="field !text-current">CV</span>
+            <span className="num text-sm">cv.mehuldadlani.dev</span>
+            <ArrowUpRight width={16} height={16} aria-hidden />
+          </a>
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+/* three camera cutouts, drawn to the same scale, each with its origin marked */
+export function CutoutDrawing({ className = "" }: { className?: string }) {
+  const phone = (x: number) => (
+    <path d={`M${x} 96V34a22 22 0 0 1 22-22h96a22 22 0 0 1 22 22v62`} fill="none" stroke="currentColor" strokeWidth="1.5" />
+  );
+  const origin = (cx: number, cy: number) => (
+    <g stroke="var(--accent)" strokeWidth="1.25">
+      <path d={`M${cx - 9} ${cy}h18M${cx} ${cy - 9}v18`} />
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 480 132" className={className} role="img" aria-label="Three phone tops showing a notch, a hole-punch and a Dynamic Island, each with its centre marked as the origin">
+      {phone(10)}
+      <path d="M48 12v6a10 10 0 0 0 10 10h44a10 10 0 0 0 10-10v-6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      {origin(80, 20)}
+      {phone(170)}
+      <circle cx="240" cy="30" r="8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      {origin(240, 30)}
+      {phone(330)}
+      <rect x="370" y="21" width="60" height="18" rx="9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      {origin(400, 30)}
+      <g fontFamily="var(--font-mono)" fontSize="14" fill="currentColor" textAnchor="middle">
+        <text x="80" y="124">notch</text>
+        <text x="240" y="124">hole-punch</text>
+        <text x="400" y="124">Dynamic Island</text>
+      </g>
+    </svg>
+  );
+}
+
+function Spec({
+  href,
+  name,
+  kind,
+  stat,
+  children,
+}: {
+  href: string;
+  name: string;
+  kind: string;
+  stat: { value: string; label: string };
+  children: React.ReactNode;
+}) {
+  return (
+    <a href={href} draggable={false} className="spec paper p-2.5">
+      <span className="flex items-baseline justify-between gap-3 px-0.5 pb-2">
+        <span className="font-display text-xl font-bold leading-none">{name}</span>
+        <span className="text-[0.8rem] leading-none text-muted">{kind}</span>
+      </span>
+      <span className="block overflow-hidden border border-line">{children}</span>
+      <span className="flex items-baseline gap-2 px-0.5 pt-2.5">
+        <span className="num text-lg font-medium leading-none">{stat.value}</span>
+        <span className="text-[0.8rem] leading-tight text-muted">{stat.label}</span>
+      </span>
+    </a>
+  );
+}
+
+export function Hero() {
+  const openarc = projects.find((p) => p.id === "openarc")!;
+  const notch = projects.find((p) => p.id === "notch")!;
+  const klydo = work.find((w) => w.id === "klydo")!;
+
+  return (
+    <section id="top" className="relative overflow-x-clip xl:min-h-[min(calc(100svh-3.5rem),900px)]">
+      <div className="wrap pb-14 pt-8 md:pt-12 xl:pb-12">
+        <div className="relative inline-block max-w-full xl:pr-12">
+          <h1 className="name">
+            <span className="sr-only">{profile.name}</span>
+            <span aria-hidden id="name-art" className="inline-block">
+              <span className="block md:mr-[0.26em] md:inline-block">{letters(profile.first)}</span>
+              <span className="block md:inline-block">{letters(profile.last)}</span>
+            </span>
+          </h1>
+          <div className="dim mt-4" aria-hidden>
+            <span className="dim-arrow" />
+            <span className="dim-rule" />
+            <span className="dim-label">
+              <Measure target="name-art" axis="w" fallback="W" />
+            </span>
+            <span className="dim-rule" />
+            <span className="dim-arrow end" />
+          </div>
+          <div className="dim dim-v absolute bottom-[38px] right-0 top-0 hidden xl:flex" aria-hidden>
+            <span className="dim-arrow" />
+            <span className="dim-rule" />
+            <span className="dim-label">
+              <Measure target="name-art" axis="h" fallback="H" />
+            </span>
+            <span className="dim-rule" />
+            <span className="dim-arrow end" />
+          </div>
+        </div>
+
+        <div className="mt-7 grid gap-x-10 gap-y-8 md:grid-cols-2 xl:mt-9 xl:grid-cols-12 xl:gap-x-8">
+          <div className="min-w-0 xl:col-span-4">
+            <p className="text-lg font-medium text-ink">
+              {profile.role} at {profile.current}
+              <span className="text-muted">, {profile.location.split(",")[0]}</span>
+            </p>
+            <p className="mt-3 max-w-[26ch] font-display text-[1.7rem] font-medium leading-[1.12] tracking-[-0.01em] md:text-[2rem]">
+              {profile.lead}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a href={profile.cv} target="_blank" rel="noreferrer" className="btn btn-redline">
+                Read the CV <ArrowUpRight width={16} height={16} aria-hidden />
+              </a>
+              <a href={`mailto:${profile.email}`} className="link inline-flex min-h-11 items-center gap-2 text-[0.95rem]">
+                <Mail width={16} height={16} aria-hidden />
+                {profile.email}
+              </a>
+            </div>
+          </div>
+
+          <div className="min-w-0 self-end xl:order-3 xl:col-span-3">
+            <TitleBlock />
+          </div>
+
+          <div className="min-w-0 md:col-span-2 xl:order-2 xl:col-span-5">
+            <div
+              data-table
+              className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-4 md:mx-0 md:grid md:grid-cols-3 md:items-start md:overflow-visible md:px-0 xl:relative xl:block xl:h-[496px] xl:pb-0"
+            >
+              <DragSheet className="w-[272px] shrink-0 snap-start md:w-auto xl:left-0 xl:top-3 xl:w-[300px]" style={{ "--rot": "-3deg" } as React.CSSProperties}>
+                <div className="deal" style={{ "--i": 0 } as React.CSSProperties}>
+                  <Spec href="#openarc" name={openarc.name} kind={openarc.kind} stat={openarc.stats[1]}>
+                    <Image
+                      src={openarc.shots[0].src}
+                      alt=""
+                      width={openarc.shots[0].w}
+                      height={openarc.shots[0].h}
+                      sizes="300px"
+                      priority
+                      draggable={false}
+                      className="block h-auto w-full"
+                    />
+                  </Spec>
+                </div>
+              </DragSheet>
+              <DragSheet className="w-[200px] shrink-0 snap-start md:w-auto xl:left-[322px] xl:top-0 xl:w-[204px]" style={{ "--rot": "2.5deg" } as React.CSSProperties}>
+                <div className="deal" style={{ "--i": 1 } as React.CSSProperties}>
+                  <Spec href="#klydo" name={klydo.company} kind="Flutter app" stat={{ value: receipts[0].value, label: "installs" }}>
+                    <span className="relative block aspect-[4/5]">
+                      <Image src={klydo.shots![0].src} alt="" fill sizes="208px" draggable={false} className="object-cover object-top" />
+                    </span>
+                  </Spec>
+                </div>
+              </DragSheet>
+              <DragSheet className="w-[272px] shrink-0 snap-start md:w-auto xl:left-[56px] xl:top-[300px] xl:w-[292px]" style={{ "--rot": "-1.5deg" } as React.CSSProperties}>
+                <div className="deal" style={{ "--i": 2 } as React.CSSProperties}>
+                  <Spec href="#notch" name={notch.name} kind={notch.kind} stat={notch.stats[1]}>
+                    <CutoutDrawing className="block h-auto w-full px-3 pb-1 pt-3 text-ink" />
+                  </Spec>
+                </div>
+              </DragSheet>
+            </div>
+            <p className="mt-2 hidden text-sm text-faint xl:[@media(pointer:fine)]:block">Pick up a sheet. It squares to the grid where you drop it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Receipts() {
+  return (
+    <section aria-labelledby="receipts-h" className="border-y border-line bg-deep">
+      <div className="wrap">
+        <h2 id="receipts-h" className="sr-only">
+          Numbers, each with its proof
+        </h2>
+        <ul className="grid grid-cols-2 lg:grid-cols-4">
+          {receipts.map((r, i) => (
+            <li key={r.label} className={`border-line-soft ${i % 2 ? "border-l pl-4 md:pl-6" : "pr-4 md:pr-6"} ${i === 2 ? "lg:pl-6" : ""} ${i > 1 ? "border-t lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
+              <a href={r.href} className="group flex h-full flex-col gap-2 py-6 md:py-8" {...(r.href?.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>
+                <span className="num text-[2.1rem] font-medium leading-none tracking-tight md:text-5xl">{r.value}</span>
+                <span className="text-[0.95rem] leading-snug text-muted">{r.label}</span>
+                <span className="mt-auto inline-flex items-center gap-1 pt-1 text-sm text-faint transition-colors group-hover:text-accent">
+                  {r.href?.startsWith("http") ? "Case study" : "See it below"}
+                  <ArrowUpRight width={14} height={14} aria-hidden className={r.href?.startsWith("http") ? "" : "rotate-90"} />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

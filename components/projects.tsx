@@ -1,0 +1,170 @@
+import Image from "next/image";
+import { projects, type Project } from "@/lib/content";
+import { ArrowUpRight } from "@/components/icons";
+import { CutoutDrawing } from "@/components/hero";
+
+function TitleStrip({ p }: { p: Project }) {
+  return (
+    <dl className="grid grid-cols-3 border-t border-line text-sm">
+      <div className="border-r border-line px-4 py-3 md:px-6">
+        <dt className="field">Type</dt>
+        <dd className="mt-1 font-medium">{p.kind}</dd>
+      </div>
+      <div className="border-r border-line px-4 py-3 md:px-6">
+        <dt className="field">Year</dt>
+        <dd className="num mt-1">{p.year}</dd>
+      </div>
+      <div className="px-4 py-3 md:px-6">
+        <dt className="field">Status</dt>
+        <dd className={`mt-1 font-medium ${p.status === "in progress" ? "text-accent" : ""}`}>{p.status[0].toUpperCase() + p.status.slice(1)}</dd>
+      </div>
+    </dl>
+  );
+}
+
+function Constraint({ text }: { text: string }) {
+  return (
+    <div className="redline-box p-4">
+      <h4 className="flex items-center gap-2 text-[0.95rem] font-semibold text-accent">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+          <path d="M7 1.5 13 12.5H1Z" strokeLinejoin="round" />
+        </svg>
+        Hard constraint
+      </h4>
+      <p className="mt-2 text-[0.97rem] leading-relaxed">{text}</p>
+    </div>
+  );
+}
+
+function Stats({ p }: { p: Project }) {
+  return (
+    <dl className="flex flex-wrap gap-x-10 gap-y-4">
+      {p.stats.map((s) => (
+        <div key={s.label} className="flex flex-col-reverse">
+          <dt className="mt-1 text-sm text-muted">{s.label}</dt>
+          <dd className="num text-4xl font-medium leading-none tracking-tight">{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Links({ p }: { p: Project }) {
+  if (!p.links.length) return null;
+  return (
+    <ul className="flex flex-wrap gap-3">
+      {p.links.map((l) => (
+        <li key={l.href}>
+          <a href={l.href} target="_blank" rel="noreferrer" className="btn">
+            {l.label} <ArrowUpRight width={16} height={16} aria-hidden />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Body({ p }: { p: Project }) {
+  return (
+    <div className="flex flex-col gap-6">
+      <p className="text-[1.08rem] font-medium leading-relaxed">{p.pitch}</p>
+      <Constraint text={p.constraint} />
+      <Stats p={p} />
+      <p className="text-sm text-muted">
+        <span className="sr-only">Stack: </span>
+        {p.stack.join(", ")}
+      </p>
+      <Links p={p} />
+    </div>
+  );
+}
+
+const steps = ["Finds roles", "Adversarial persona panel", "Reviewed shortlist", "You apply"];
+
+export function Projects() {
+  const [openarc, notch, applyos] = ["openarc", "notch", "applyos"].map((id) => projects.find((p) => p.id === id)!);
+
+  return (
+    <section id="projects">
+      <div className="wrap py-20 md:py-28">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+          <h2 className="font-display text-6xl font-bold leading-none tracking-[-0.02em] md:text-8xl">Projects</h2>
+          <p className="max-w-sm text-muted">Three drawings from the side desk. Each one states the constraint that made it hard.</p>
+        </div>
+
+        <article id={openarc.id} className="sheet paper mt-12">
+          <div className="grid gap-8 p-4 md:p-8 lg:grid-cols-12 lg:gap-10">
+            <div className="lg:col-span-7">
+              <figure>
+                <Image
+                  src={openarc.shots[0].src}
+                  alt={openarc.shots[0].alt}
+                  width={openarc.shots[0].w}
+                  height={openarc.shots[0].h}
+                  sizes="(min-width: 1024px) 56vw, 92vw"
+                  className="plate h-auto w-full"
+                />
+                <figcaption className="mt-2 text-sm text-faint">
+                  <span className="num">Plate 1.</span> {openarc.shots[0].alt}
+                </figcaption>
+              </figure>
+              <ul className="mt-5 grid grid-cols-2 gap-4 md:gap-5">
+                {openarc.shots.slice(1).map((s, n) => (
+                  <li key={s.src}>
+                    <figure>
+                      <Image src={s.src} alt={s.alt} width={s.w} height={s.h} sizes="(min-width: 1024px) 28vw, 46vw" className="plate h-auto w-full" />
+                      <figcaption className="mt-2 text-sm text-faint">
+                        <span className="num">Plate {n + 2}.</span> {s.alt}
+                      </figcaption>
+                    </figure>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="lg:col-span-5">
+              <div className="mb-6 flex items-center gap-4">
+                <Image src="/work/openarc-icon.png" alt="" width={56} height={56} className="h-14 w-14" />
+                <h3 className="font-display text-5xl font-bold leading-none md:text-6xl">{openarc.name}</h3>
+              </div>
+              <Body p={openarc} />
+            </div>
+          </div>
+          <TitleStrip p={openarc} />
+        </article>
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-2">
+          <article id={notch.id} className="sheet paper flex flex-col">
+            <div className="flex-1 p-4 md:p-8">
+              <h3 className="font-display text-5xl font-bold leading-none">{notch.name}</h3>
+              <figure className="my-6 border border-line px-3 py-4 md:px-6">
+                <CutoutDrawing className="block h-auto w-full text-ink" />
+              </figure>
+              <Body p={notch} />
+            </div>
+            <TitleStrip p={notch} />
+          </article>
+
+          <article id={applyos.id} className="sheet paper flex flex-col">
+            <div className="flex-1 p-4 md:p-8">
+              <h3 className="font-display text-5xl font-bold leading-none">{applyos.name}</h3>
+              <ol className="my-6 flex flex-wrap items-center gap-x-2 gap-y-2 border border-line p-3 text-sm font-medium md:p-5" aria-label="How ApplyOS works">
+                {steps.map((s, i) => (
+                  <li key={s} className="flex items-center gap-2">
+                    {i > 0 && (
+                      <svg width="22" height="10" viewBox="0 0 22 10" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden>
+                        <path d="M0 5h20M16 1l4 4-4 4" />
+                      </svg>
+                    )}
+                    <span className={`border px-2.5 py-1.5 ${i === steps.length - 1 ? "border-accent text-accent" : "border-line"}`}>{s}</span>
+                  </li>
+                ))}
+              </ol>
+              <Body p={applyos} />
+            </div>
+            <TitleStrip p={applyos} />
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}
