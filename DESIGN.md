@@ -46,15 +46,39 @@ Tokens live in `app/globals.css`. Two token sets share the same names; `.paper` 
 - A 2px redline along the top edge shows reading progress (CSS scroll-driven animation, where supported).
 - Smooth wheel scrolling with Lenis (`lerp 0.1`, touch native, anchors on).
 - `prefers-reduced-motion`: no entrance, no wipe, no Lenis; everything is simply in place.
-- Sounds are opt-in (Web Audio, off by default, persisted): a tick, a snap on drop, a two-note confirm.
+- Sounds are opt-in (Web Audio, off by default, persisted): a tick, a snap on drop, a two-note confirm, a stamp thud and a paper-plane whoosh.
 
 ## Components
 
 - `components/hero.tsx`: name, dimensions, title block, spec sheets, receipts strip.
-- `components/drag-sheet.tsx`: pointer drag with grid snap.
-- `components/tools.tsx`: sound switch, print switch, ⌘K index (native `<dialog>`).
+- `components/drag-sheet.tsx`: pointer drag with grid snap (rounds to the grid, then clamps to the table).
+- `components/tools.tsx`: sound, print and markup switches, the Index (native `<dialog>`), the `M` key, and the loader for the ruler.
+- `components/stamp.tsx` + `lib/stamp.ts`, `components/markup.tsx` + `lib/markup.ts`, `components/ruler.ts`, `components/coffee.tsx`: see Interactions.
 - `components/work.tsx`: revision table. `components/projects.tsx`: drawing sheets. `components/closing.tsx`: awards, education, stack, contact.
 - Custom classes sit in `@layer components` so Tailwind utilities can override them.
+
+## Layout rules that keep things from overlapping
+
+- **The hero pile is one unit.** At 1280px and up `[data-table]` is a size container and every sheet is placed in `--u`: a hundredth of the table's width, capped by its height (`min(1cqw, (100cqh - 190px) / 46)`). Change a sheet's size or position only in `--u`, then run the sweep; never go back to fixed pixels. At rest no sheet's rotated box may touch another sheet, the title block, the lead column or the hint line.
+- **The fold.** The title block sits at the top of its column and the hero is sized from `100svh`, so at 1280x800 and 1366x768 the whole title block and the receipt numbers are in the first viewport. The name is capped at `13svh` for the same reason.
+- **Below 1280px** the three sheets share one height (768px and up) or become a labelled sideways strip with a "3 sheets. Swipe" caption (phones).
+- **Nav.** Tool buttons show icons only below 1024px and are 44px on touch. Phones get a single Index button; sound, print and markup are commands inside it.
+- **Reviewer's notes are flow text.** A note is a real element placed after the block it comments on, hidden until markup is on. It is never positioned over content, so turning markup on makes the page a little longer instead of covering anything. Marks (circle, underline, arrow, tick, revision cloud) are absolutely positioned inside the element they mark and may not leave it by more than 16px.
+
+## Interactions
+
+Everything here is user-triggered, works with reduced motion (only the travel is removed), and plays a sound only if the visitor turned sound on. The copy is final; keep the voice dry, about the paperwork and the reviewer, never a new claim about Mehul. Numbers come from `lib/content.ts`.
+
+| What | Trigger | What happens | Copy |
+|---|---|---|---|
+| Approval stamp | `Approve` in the title block's CHECKED BY row | A redline `APPROVED / CHECKED BY YOU · <local ISO date>` stamp lands at a random -7 to +7 degrees. Up to four; they persist (`localStorage` `md-stamp`). Index command "Clear stamps" resets. | Before: `Awaiting a reviewer.` 1: `Approved. That was quick.` 2: `Approved twice. Now it's notarised.` 3: `Three stamps. The drawing is not getting more approved.` 4 (35% ink): `Ink's low. He's still approved.` then the button reads `Out of ink`. Cleared: `Stamps removed. Approval withdrawn, technically.` The stamp never says "for hire": he is employed. |
+| Reviewer's markup | `Markup` in the nav, key `M`, Index command, or the `Markup` chip by the Work heading on phones. Off by default, `sessionStorage` only. | Eleven red-pen notes in Caveat (fetched only when first switched on) and their marks draw in, 300ms each, 60ms apart, as they come into view. | Name: `measured it myself. it's correct. R.` Lead: `he owns the train too?` / `yes. see Klydo.` 50+: `50+?? checked. fine.` 2,600+: `for a side project. noted.` Current job: `latest rev. ask him in person.` Klydo: `this one. lead with this.` notch: `zero. suspicious. verified.` ApplyOS: `human still required. good.` Awards: `5 podiums. no notes.` Email: `just email him.` Title block: `rev D and still tidy.` |
+| Ruler | Hold Shift and move a mouse (fine pointers only; its own chunk, fetched on the first Shift press) | Redline dimension lines measure the element under the pointer in real px. | The name: `yes, it's big`. A 44px button or link: `44 px. thumb approved.` A hero sheet: `not to scale`. The hint line: `stop measuring the instructions`. A stamp: `ink bleed within tolerance`. Hint under the sheets: `Pick up a sheet. Hold Shift to measure anything.` |
+| Paper plane | `Copy email` in Contact | Copies the address; a small paper plane leaves the redline field (900ms, clipped by the section). | 1: `Copied. Also sent by plane, for redundancy.` 2: `Copied again. The first plane is still in the air.` 3+: `Copied. Airspace is getting busy.` Clipboard refused: `mehuldadlani13@gmail.com, copy it the old way`. Below 640px the line sits under the button row. |
+| Coffee ring | The ring by the Work heading (a real button, `aria-label="Coffee ring"`) | A caption shows for 3s; the third press adds a second ring; the fourth disables it. | `Refill requested.` `Refill denied. Ship first.` `Fine. One more.` `That's the limit. The drawing has to stay legible.` |
+| Exploded view | Scrolling the notch sheet (CSS scroll timeline, no JS) | Plate N2: four layers of a phone top separate as the plate scrolls in. Static and fully exploded with reduced motion or without scroll timelines. | Legend: `Display`, `Cutout (notch, hole-punch or Dynamic Island)`, `Origin rect, reported by notch`, `Your overlay, anchored to it`. Caption: `Plate N2. Exploded view. Not to scale. No screws were harmed.` |
+
+Sounds (all through `lib/sound.ts`, which fires a `sfx` window event when sound is on so tests can observe it): `stamp` (a low thud), `whoosh` (the plane), plus the existing `tick`, `snap` and `ok`.
 
 ## Rules
 
