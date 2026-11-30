@@ -1,12 +1,6 @@
 import type { MetadataRoute } from "next";
+import { SITE } from "@/lib/content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: "https://mehuldadlani.dev",
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-  ];
+  return [{ url: SITE, lastModified: new Date(), changeFrequency: "monthly", priority: 1 }];
 }
