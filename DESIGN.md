@@ -26,7 +26,7 @@ Signal rules: on graphite it is text, LEDs and the primary button. On paper it i
 
 ## Type
 
-- **Bricolage Grotesque** (variable: `wght` 200 to 800, `wdth`, `opsz`), via `next/font`. Display and body. Display is 800 with tracking between -0.04em and -0.055em; the name and the section headings are sized from the column width so they span it.
+- **Bricolage Grotesque** (variable: `wght` 200 to 800, `wdth`, `opsz`), via `next/font`. Display and body. Display is 800 with `opsz` pinned at 96, kerning and ligatures off, and tracking between -0.02em and +0.01em (`.name`, `.h-section`, `.mail-xl`, `.h-display` in `globals.css`). Do not track tighter: at this weight the letters touch. With `opsz` pinned the glyph widths are linear in font size, so the name and the email are sized from the column width with a single divisor each and span it at every viewport.
 - **Doto** (700, 900): dot-matrix face, only for readouts and numbers (LCD, receipts, stats, award places, toast).
 - **Geist Mono**: dates, stack lines and key caps only.
 
@@ -53,10 +53,23 @@ Section headings are the plain words Work, Projects, Awards, Contact. No eyebrow
 - **Smooth scroll**: Lenis on wheel only (`lerp 0.1`, native touch, anchors on); never started under reduced motion.
 - **404**: a tuner. Turn the dial until it locks on a station that exists; the station list is also plain links.
 
+## Interactions (second pass)
+
+All user-triggered. Nothing here plays on load, every sound goes through `lib/sound.ts` (off by default), and every joke is about the site, the dial or the paperwork, never a new claim about Mehul. Numbers come from `lib/content.ts`. Keep the voice: dry, short, upper-case on the LCD, no exclamation marks.
+
+- **30-second receipt** (`components/receipt.tsx`, loaded on first open). Triggers: "30-second version" in the hero (link on desktop, full-width button on phones; hidden without JS), `Q`, palette "Print the 30-second receipt" (hint "for people with 30 seconds"). A native `<dialog>` styled as till paper (`#111112` on `#f4f2ea`, 16.8:1) that feeds down in 14 steps. Name, role, company, the four receipts each linked to the same proof as the Receipts section, then `ITEMS 4 / BUZZWORDS 0 / READING TIME 30 SEC`, Résumé and Copy email, and "Thank you for skimming. No refunds on time spent turning the dial." Reduced motion: appears in place.
+- **Over-torque** (`components/hero-controls.tsx`, `knob.tsx`, `lcd-log.tsx`). The LCD has a `LOG` row that reads `NOMINAL`. Turning the dial past an end stop (keep dragging, or press the arrow key again at the limit) drops the name 10 px (6 px on phones) and settles it, plays a thunk, and logs one line for 4 s. Top stop, in order, then looping from the third: `THAT IS ALL THE FONT THERE IS` / `800 IS THE MAX. I CHECKED` / `FINE. 801` (the readout shows 801 for 900 ms, then `JUST KIDDING`) / `DIAL RATED FOR 800. YOU ARE NOT INSURED`. Bottom stop: `ANY THINNER AND IT IS A HAIRLINE` / `200. THE NAME IS ON A DIET`. The log never cycles on its own. Reduced motion: no drop, the line still changes.
+- **Live activity in the notch demo** (`components/notch-demo.tsx`). The cutout is a button ("Expand from the cutout", 44 px hit area). It grows into a pill from the cutout's own rectangle and collapses after 6 s or on a second tap. Dynamic Island: "Incoming: one résumé" with an `Open` link to the CV. Notch: "It's a notch. This is as lively as it gets." Hole-punch: "A hole. Doing its best." The origin label adds the demo's sizes while expanded; the caption says the sizes are illustrative.
+- **Release train** (`components/release-train.tsx`, contact footer). Board at rest: `PLATFORM 1 · RELEASE TRAIN · ON TIME`. `Ship it` sends the train (cars `v48 v49 v50+`, never incremented) off to the right and a new one arrives. Board, per press: `DEPARTED HH:MM IST · NO STORE REVIEW REQUIRED` / `NEXT TRAIN: WHEN CI IS GREEN` / `THAT WAS THE LAST ONE TODAY.` (platform stays empty, button becomes `Hotfix`) / `HOTFIX DELIVERED OVER THE AIR` (one car crosses, a new train arrives, the cycle restarts). Presses are ignored while the train is moving. Reduced motion: no travel, the board still updates.
+- **Service mode** (`components/service-mode.tsx`, loaded on first use). Triggers: `V`, palette "Service mode" (hint "voids the warranty"), or press and hold the header mark for 800 ms. Shows the 12-column grid (4 on phones), dashed outlines and a size tag per section, and prints a log: `GRID .. 12 COL OK` / `FONTS .. n LOADED` (computed) / `CAROUSELS ... 0 FOUND` / `COOKIE BANNER NOT INSTALLED` / `WARRANTY .... VOID` / `ESC TO EXIT`. Esc, `V` again or Exit turns it off; not persisted. The carousel and cookie-banner lines are true today. If analytics, a cookie banner or a carousel is ever added, delete the matching line.
+- **Microcopy**. Copy email: button "Copied. No pressure.", toast `COPIED. NO PRESSURE.` Sound: `SOUND ON. APOLOGIES TO YOUR OPEN OFFICE.` / `SOUND OFF. AS YOU WERE.` Invert: `INVERTED. SAME FACTS.` Palette with no match: "Nothing matches "x". The dial can't help with that either. Try "work" or "email"." Footer: "⌘K runs everything on this page. Q prints the short version."
+
+Single letter keys are now `W P A C T R E S I Q V`, plus `/`. They do nothing while a dialog is open or a text field has focus.
+
 ## Motion rules
 
-One entrance (the name). Everything else is feedback: press scale 0.97, switch travel, 160 to 200ms ease-out state changes. The palette opens without animation. Nothing fades in on scroll. The reading-progress line is CSS scroll-driven where supported. `prefers-reduced-motion` removes the entrance, the wipe, the colon blink, the progress line and Lenis.
+One entrance (the name). Everything else is feedback to something the visitor did: press scale 0.97, switch travel, 160 to 200ms ease-out state changes. The palette opens without animation. Nothing fades in on scroll. The reading-progress line is CSS scroll-driven where supported. `prefers-reduced-motion` removes the entrance, the wipe, the colon blink, the progress line and Lenis.
 
 ## Without JavaScript
 
-All content, the hero status and every link render as static HTML. The clock falls back to the UTC offset, the letter flip still works on hover (it is CSS), the first OpenArc screenshot stays visible. The dial, sound, palette and invert need JS.
+All content, the hero status and every link render as static HTML. The clock falls back to the UTC offset, the letter flip still works on hover (it is CSS), the first OpenArc screenshot stays visible. The dial, sound, palette, invert and everything under "Interactions" need JS; the receipt opener is hidden until hydration. Screenshots carry a build-time blur placeholder, and the OpenArc gallery mounts its second and third shots only when they are chosen.
