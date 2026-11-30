@@ -121,8 +121,9 @@ export function DitherShader({ className = "" }: { className?: string }) {
     gl.uniform3f(gl.getUniformLocation(prog, "u_c2"), 0.72, 0.87, 1.0);
 
     const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+    let rect = canvas.getBoundingClientRect();
     const onMove = (e: MouseEvent) => {
-      const r = canvas.getBoundingClientRect();
+      const r = rect;
       mouse.tx = (e.clientX - r.left) / r.width;
       mouse.ty = 1.0 - (e.clientY - r.top) / r.height;
     };
@@ -138,13 +139,15 @@ export function DitherShader({ className = "" }: { className?: string }) {
       gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.4);
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const dpr = coarse ? 1 : Math.min(window.devicePixelRatio || 1, 1.4);
     function resize() {
       const w = canvas!.clientWidth;
       const h = canvas!.clientHeight;
       canvas!.width = Math.max(1, Math.floor(w * dpr));
       canvas!.height = Math.max(1, Math.floor(h * dpr));
       gl!.viewport(0, 0, canvas!.width, canvas!.height);
+      rect = canvas!.getBoundingClientRect();
       // changing canvas dimensions clears the buffer; repaint so the
       // frozen reduced-motion frame doesn't go blank on resize
       draw(lastT);
@@ -153,20 +156,53 @@ export function DitherShader({ className = "" }: { className?: string }) {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
+    // only draw while on screen and the tab is visible; ~30fps is plenty
+    // for a field that drifts at 0.05x
     let raf = 0;
+    let onScreen = true;
+    let last = 0;
     const start = performance.now();
     function frame(now: number) {
-      mouse.x += (mouse.tx - mouse.x) * 0.06;
-      mouse.y += (mouse.ty - mouse.y) * 0.06;
-      draw((now - start) / 1000);
+      raf = 0;
+      if (!onScreen || document.hidden) return;
       raf = requestAnimationFrame(frame);
+      if (now - last < 33) return;
+      last = now;
+      mouse.x += (mouse.tx - mouse.x) * 0.12;
+      mouse.y += (mouse.ty - mouse.y) * 0.12;
+      draw((now - start) / 1000);
     }
-    if (!reduce) raf = requestAnimationFrame(frame);
+    const kick = () => {
+      if (!reduce && !raf && onScreen && !document.hidden) raf = requestAnimationFrame(frame);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      if (onScreen) rect = canvas.getBoundingClientRect();
+      kick();
+    });
+    io.observe(canvas);
+    document.addEventListener("visibilitychange", kick);
+    const onScroll = () => {
+      if (onScreen) rect = canvas.getBoundingClientRect();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      cancelAnimationFrame(raf);
+      raf = 0;
+      onScreen = false;
+    };
+    canvas.addEventListener("webglcontextlost", onLost);
+    kick();
 
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", kick);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("mousemove", onMove);
+      canvas.removeEventListener("webglcontextlost", onLost);
     };
   }, []);
 

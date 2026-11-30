@@ -1,148 +1,151 @@
-import { projects, repos } from "@/lib/content";
+import Image from "next/image";
+import { projects, type Project } from "@/lib/content";
 import { Reveal } from "@/components/motion";
 import { SectionHead } from "@/components/section-head";
-import { SpotlightCard } from "@/components/spotlight-card";
-import { ArrowUpRight, GitHub } from "@/components/icons";
+import { ArrowUpRight } from "@/components/icons";
 
-type RepoMeta = {
-  stars: number;
-  description: string | null;
-  lang: string | null;
+const STATUS: Record<Project["status"], string> = {
+  live: "Live",
+  released: "Released",
+  "in progress": "In progress",
 };
 
-/* live metadata per pinned repo — tokenless, cached for a day,
-   falls back to the static entry in content.ts when rate-limited */
-async function getRepoMeta(name: string): Promise<RepoMeta | null> {
-  try {
-    const res = await fetch(`https://api.github.com/repos/mehuldadlani/${name}`, {
-      next: { revalidate: 86400 },
-      headers: { Accept: "application/vnd.github+json" },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      stargazers_count?: number;
-      description?: string | null;
-      language?: string | null;
-    };
-    return {
-      stars: data.stargazers_count ?? 0,
-      description: data.description ?? null,
-      lang: data.language ?? null,
-    };
-  } catch {
-    return null;
-  }
-}
-
-export async function Projects() {
-  const meta = await Promise.all(repos.map((r) => getRepoMeta(r.name)));
+export function Projects() {
+  const [lead, ...rest] = projects;
 
   return (
-    <section
-      id="projects"
-      className="border-t border-[var(--line)] px-4 py-20 sm:px-6 md:py-28"
-    >
+    <section id="projects" className="border-t border-[var(--line)] px-4 py-20 sm:px-6 md:py-28">
       <div className="mx-auto max-w-[1280px]">
-        <SectionHead
-          index="04"
-          title="Artifacts"
-          meta={`output_index · ${projects.length + repos.length}`}
-        />
+        <SectionHead title="Projects" aside="built on my own time" />
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {projects.map((p, i) => (
-            <Reveal key={p.name} delay={i * 0.08}>
-              <SpotlightCard
-                as="article"
-                tilt
-                className="panel tick group flex h-full flex-col p-6"
-              >
-                <span className="tick-b" />
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-[11px] text-accent">
-                      A{String(i + 1).padStart(2, "0")}
-                    </span>
-                    <h3 className="font-display text-xl font-medium text-ink">
-                      {p.name}
-                    </h3>
-                  </div>
-                  <div className="flex gap-3">
-                    {p.links.map((l) => (
-                      <a
-                        key={l.label}
-                        href={l.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="link-sweep inline-flex items-center gap-1 font-mono text-[11px] text-muted transition-colors hover:text-accent"
-                      >
-                        {l.label}
-                        <ArrowUpRight className="h-3 w-3" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-                <p className="mt-4 flex-1 font-mono text-[12.5px] leading-relaxed text-muted">
-                  {p.blurb}
+        {/* lead project — a full plate */}
+        <Reveal as="article" className="panel tick grid grid-cols-1 lg:grid-cols-12">
+          <span className="tick-b" />
+          <div id={lead.id} className="flex flex-col p-6 md:p-8 lg:col-span-5">
+            <Meta p={lead} />
+            <h3 className="font-display mt-4 text-[clamp(2rem,4vw,3rem)] font-medium leading-none text-ink">
+              {lead.name}
+            </h3>
+            <p className="mt-4 text-[16px] leading-relaxed text-ink">{lead.pitch}</p>
+            <p className="mt-4 text-[14.5px] leading-relaxed text-muted">
+              <span className="text-ink">The hard part. </span>
+              {lead.constraint}
+            </p>
+            <Stats p={lead} />
+            <Stack p={lead} />
+            <Links p={lead} />
+          </div>
+          <div className="relative border-t border-[var(--line)] lg:col-span-7 lg:border-t-0 lg:border-l">
+            <Image
+              src={lead.shots[0].src}
+              alt={lead.shots[0].alt}
+              width={lead.shots[0].w}
+              height={lead.shots[0].h}
+              sizes="(min-width: 1024px) 700px, 100vw"
+              className="h-full w-full object-cover object-left-top"
+            />
+          </div>
+        </Reveal>
+
+        {lead.shots.length > 1 && (
+          <div className="mt-4 grid grid-cols-2 gap-4">
+            {lead.shots.slice(1).map((s) => (
+              <Reveal key={s.src} className="panel overflow-hidden">
+                <Image
+                  src={s.src}
+                  alt={s.alt}
+                  width={s.w}
+                  height={s.h}
+                  sizes="(min-width: 768px) 620px, 50vw"
+                  className="h-auto w-full"
+                />
+              </Reveal>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {rest.map((p) => (
+            <Reveal as="article" key={p.id} className="panel tick flex flex-col p-6 md:p-8">
+              <span className="tick-b" />
+              <div id={p.id} className="flex flex-1 flex-col">
+                <Meta p={p} />
+                <h3 className="font-display mt-4 text-[1.9rem] font-medium leading-none text-ink">
+                  {p.name}
+                </h3>
+                <p className="mt-4 text-[15.5px] leading-relaxed text-ink">{p.pitch}</p>
+                <p className="mt-4 flex-1 text-[14.5px] leading-relaxed text-muted">
+                  <span className="text-ink">The hard part. </span>
+                  {p.constraint}
                 </p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {p.stack.map((t) => (
-                    <span
-                      key={t}
-                      className="border border-[var(--line)] px-2.5 py-1 font-mono text-[10.5px] text-faint"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </SpotlightCard>
+                <Stats p={p} />
+                <Stack p={p} />
+                <Links p={p} />
+              </div>
             </Reveal>
           ))}
         </div>
-
-        <Reveal className="mt-10">
-          <div className="flex items-center gap-3">
-            <GitHub className="h-4 w-4 text-faint" />
-            <span className="label">Source · pinned</span>
-            <span className="dash flex-1" />
-          </div>
-          <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-            {repos.map((r, i) => {
-              const m = meta[i];
-              return (
-                <li key={r.name}>
-                  <a
-                    href={r.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group flex h-full flex-col gap-1.5 border-b border-[var(--line)] py-3.5 font-mono transition-colors hover:text-accent sm:[&:nth-child(odd)]:lg:border-r sm:[&:nth-child(odd)]:lg:border-[var(--line)] sm:[&:nth-child(odd)]:lg:pr-4 lg:pr-4"
-                  >
-                    <span className="flex items-center justify-between gap-3">
-                      <span className="flex items-center gap-2 text-[13px] text-ink transition-colors group-hover:text-accent">
-                        <span className="text-[10px] text-faint">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        {r.name}
-                      </span>
-                      <span className="flex items-center gap-2 text-[10.5px] text-faint">
-                        {m && m.stars > 0 && (
-                          <span className="text-accent">★ {m.stars}</span>
-                        )}
-                        {m?.lang ?? r.lang}
-                      </span>
-                    </span>
-                    {m?.description && (
-                      <span className="truncate pl-6 text-[10.5px] leading-relaxed text-faint">
-                        {m.description}
-                      </span>
-                    )}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </Reveal>
       </div>
     </section>
+  );
+}
+
+function Meta({ p }: { p: Project }) {
+  return (
+    <div className="flex items-center gap-3 font-mono text-[12px] text-muted">
+      <span className="inline-flex items-center gap-1.5 text-ink">
+        <span
+          aria-hidden
+          className={`h-1.5 w-1.5 ${p.status === "in progress" ? "border border-accent" : "bg-accent"}`}
+        />
+        {STATUS[p.status]}
+      </span>
+      <span>{p.kind}</span>
+      <span className="tabular-nums">{p.year}</span>
+    </div>
+  );
+}
+
+function Stats({ p }: { p: Project }) {
+  return (
+    <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+      {p.stats.map((s) => (
+        <div key={s.label} className="flex flex-col-reverse">
+          <dt className="font-mono text-[12px] text-muted">{s.label}</dt>
+          <dd className="font-display text-[1.75rem] leading-none tabular-nums text-ink">{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Stack({ p }: { p: Project }) {
+  return (
+    <ul className="mt-6 flex flex-wrap gap-2" aria-label="Stack">
+      {p.stack.map((t) => (
+        <li key={t} className="border border-[var(--line)] px-2.5 py-1 font-mono text-[12px] text-muted">
+          {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Links({ p }: { p: Project }) {
+  if (p.links.length === 0) return null;
+  return (
+    <div className="mt-6 flex flex-wrap gap-x-6">
+      {p.links.map((l) => (
+        <a
+          key={l.href}
+          href={l.href}
+          target="_blank"
+          rel="noreferrer"
+          className="link-sweep inline-flex min-h-11 items-center gap-1.5 font-mono text-[13px] text-ink transition-colors hover:text-accent"
+        >
+          {l.label} <ArrowUpRight className="h-3.5 w-3.5" />
+        </a>
+      ))}
+    </div>
   );
 }

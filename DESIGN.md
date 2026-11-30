@@ -35,7 +35,7 @@ Pairing on a real contrast axis: a display grotesk for headlines, a true monospa
 
 ## Motion
 
-Tasteful reveals + micro-interactions (Motion / `motion`). Scroll-reveal on sections (fade + small rise, staggered within a group, 2s visibility failsafe), hero entrance stagger, scramble-decode on headline text, magnetic pull on CTAs, hairline/underline sweeps on links, custom reticle cursor (pointer-fine only). Easing: ease-out-quint / expo, ~0.5-0.7s reveals. No bounce. Full `prefers-reduced-motion` fallbacks (instant/crossfade, no transforms; the WebGL shader freezes at a fixed frame and repaints on resize).
+CSS only, no animation library. Content is visible at rest: the hero uses a staggered CSS `rise` entrance that runs before hydration, and sections use a scroll-driven `animation-timeline: view()` rise where supported (static elsewhere). Hairline/underline sweeps on links, press scale on the primary CTA. No custom cursor, no scramble, no magnetic pull. Easing: ease-out-quint / expo, ~0.5-0.7s reveals. No bounce. Full `prefers-reduced-motion` fallbacks (fade only, no delays or transforms; the WebGL shader freezes at a fixed frame). The shader pauses off-screen and on hidden tabs, runs at ~30fps, and renders at 1x DPR on touch devices..
 
 Ambient: the hero WebGL dither shader (FBM noise + 8x8 Bayer dithering, mouse-aware warp) is the page's single piece of imagery; everything else stays flat.
 
