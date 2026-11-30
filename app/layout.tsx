@@ -1,97 +1,76 @@
-import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { SITE, profile } from "@/lib/content";
 import "./globals.css";
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+/* One family, every width. Archivo's variable file carries both the
+   width (62–125) and weight (100–900) axes. */
+const text = localFont({
+  src: "./fonts/Archivo-var.woff2",
+  variable: "--font-text",
+  weight: "100 900",
   display: "swap",
+  // off on both faces so they emit one identical file, fetched once
+  adjustFontFallback: false,
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
-const SITE = "https://mehuldadlani.dev";
+/* Same file again with trimmed vertical metrics, so poster lines can
+   stack cap-to-cap without their boxes overlapping. */
+const display = localFont({
+  src: "./fonts/Archivo-var.woff2",
+  variable: "--font-display",
+  weight: "100 900",
+  display: "swap",
+  adjustFontFallback: false,
+  declarations: [
+    { prop: "font-stretch", value: "62% 125%" },
+    { prop: "ascent-override", value: "72%" },
+    { prop: "descent-override", value: "6%" },
+    { prop: "line-gap-override", value: "0%" },
+  ],
+});
+
+const title = `${profile.name}, ${profile.role}`;
+const description =
+  "Product engineer in Bangalore, now at Confido Health. Took a Flutter commerce app to 100K+ installs and 50+ production releases, and builds native Mac software in Swift.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: "Mehul Dadlani — Product Engineer",
-  description:
-    "Product engineer who ships mobile end-to-end. Flutter at 100K+ user scale, a Web3 and security spine, and a string of hackathon wins. Based in Bangalore.",
-  keywords: [
-    "Mehul Dadlani",
-    "Product Engineer",
-    "Flutter Developer",
-    "Web3",
-    "Mobile Engineer",
-    "Bangalore",
-  ],
-  authors: [{ name: "Mehul Dadlani" }],
-  openGraph: {
-    title: "Mehul Dadlani — Product Engineer",
-    description:
-      "Ships mobile end-to-end. Flutter at 100K+ scale, a Web3 + security spine, hackathon wins.",
-    type: "website",
-    url: SITE,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Mehul Dadlani — Product Engineer",
-    description:
-      "Ships mobile end-to-end. Flutter at 100K+ scale, a Web3 + security spine, hackathon wins.",
-  },
-  alternates: {
-    canonical: "/",
-  },
+  title,
+  description,
+  authors: [{ name: profile.name, url: SITE }],
+  alternates: { canonical: "/" },
+  openGraph: { title, description, type: "website", url: SITE, siteName: profile.name },
+  twitter: { card: "summary_large_image", title, description },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f4f1ea",
+  colorScheme: "light",
+  width: "device-width",
+  initialScale: 1,
 };
 
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Mehul Dadlani",
+  name: profile.name,
   url: SITE,
-  jobTitle: "Product Engineer",
-  worksFor: { "@type": "Organization", name: "Klydo" },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Bangalore",
-    addressCountry: "IN",
-  },
-  sameAs: [
-    "https://github.com/mehuldadlani",
-    "https://www.linkedin.com/in/mehuldadlani/",
-  ],
-  knowsAbout: [
-    "Flutter",
-    "Mobile Engineering",
-    "Server-Driven UI",
-    "Web3",
-    "Application Security",
-  ],
+  email: `mailto:${profile.email}`,
+  jobTitle: profile.role,
+  worksFor: { "@type": "Organization", name: profile.current },
+  address: { "@type": "PostalAddress", addressLocality: "Bangalore", addressCountry: "IN" },
+  sameAs: [profile.github, profile.linkedin],
+  knowsAbout: ["Flutter", "Swift", "Server-driven UI", "Mobile engineering", "Release engineering"],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={jetbrainsMono.variable}>
-      <head>
-        <link
-          rel="preconnect"
-          href="https://api.fontshare.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://api.fontshare.com/v2/css?f[]=nippo@400,500,700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={`${text.variable} ${display.variable}`}>
       <body>
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:border focus:border-accent focus:bg-[var(--bg-deep)] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-accent"
-        >
-          [ SKIP TO CONTENT ]
+        <a href="#main" className="skip">
+          Skip to content
         </a>
         {children}
         <script
