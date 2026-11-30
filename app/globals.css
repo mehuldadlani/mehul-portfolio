@@ -1307,3 +1307,73 @@ strong {
     color: var(--accent);
   }
 }
+
+/* Reading progress: a 2px Klein Blue rule, CSS scroll-driven, absent where unsupported. */
+.progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Inline reveal: the word "Klydo" in the Work deck lifts a phone proof on hover/focus. */
+.peek {
+  position: relative;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.peek-img {
+  position: absolute;
+  left: 50%;
+  bottom: 120%;
+  width: 112px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 10px) rotate(-3deg) scale(0.94);
+  transition:
+    opacity 200ms ease,
+    transform 300ms var(--ease-out);
+}
+.peek-img img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 18px 36px -16px rgb(20 20 18 / 0.45);
+}
+.peek:focus-visible .peek-img {
+  opacity: 1;
+  transform: translate(-50%, 0) rotate(-3deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .peek:hover {
+    color: var(--accent);
+  }
+  .peek:hover .peek-img {
+    opacity: 1;
+    transform: translate(-50%, 0) rotate(-3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peek-img,
+  .peek:hover .peek-img,
+  .peek:focus-visible .peek-img {
+    transform: translate(-50%, 0);
+  }
+}

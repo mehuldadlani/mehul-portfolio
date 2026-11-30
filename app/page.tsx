@@ -7,6 +7,7 @@ import { Contact, Colophon } from "@/components/contact";
 export default function Home() {
   return (
     <>
+      <div className="progress" aria-hidden="true" />
       <Masthead />
       <main id="main">
         <Hero />

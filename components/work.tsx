@@ -16,8 +16,14 @@ export function Work() {
         title="Work"
         dek={
           <>
-            Four teams since 2023. The longest story is <em>Klydo</em>, where I owned the app
-            from server to store.
+            Four teams since 2023. The longest story is{" "}
+            <a href="#klydo" className="peek">
+              <em>Klydo</em>
+              <span className="peek-img" aria-hidden="true">
+                <Image src={klydo.shots![0].src} alt="" width={834} height={1804} sizes="112px" />
+              </span>
+            </a>
+            , where I owned the app from server to store.
           </>
         }
       />
