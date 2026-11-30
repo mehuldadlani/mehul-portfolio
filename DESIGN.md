@@ -13,19 +13,19 @@ paper, one blue mark."
 
 ## Color
 
-Tokens live in `app/globals.css` (`:root`). Contrast ratios are measured, not
-estimated.
+Tokens live in `app/globals.css` (`:root`); ink and muted follow the "Bone"
+palette. Contrast ratios are measured, not estimated.
 
 | Token | Hex | Use | Contrast |
 |---|---|---|---|
 | `--paper` | `#f4f1ea` | Page | — |
-| `--paper-2` | `#ebe7dd` | Klydo spread table | — |
-| `--ink` | `#141412` | Text, rules, buttons | 16.4:1 on paper |
-| `--muted` | `#5e5b54` | Secondary text | 6.0:1 on paper |
+| `--paper-2` | `#e9e4d8` | Klydo spread table | — |
+| `--ink` | `#1a1917` | Text, rules, buttons | 15.6:1 on paper |
+| `--muted` | `#5e5a52` | Secondary text | 6.0:1 on paper |
 | `--faint` | `#6b675f` | Mono metadata | 5.0:1 on paper |
 | `--accent` | `#1f3bff` | Links on hover, status, the Contact band | 5.95:1 on paper |
-| `--dark-muted` | `#a7a399` | Secondary text on the dark spread | 7.3:1 on ink |
-| `--dark-accent` | `#8e9bff` | Accent on the dark spread | 7.3:1 on ink |
+| `--dark-muted` | `#a7a399` | Secondary text on the dark spread | 7.0:1 on ink |
+| `--dark-accent` | `#8e9bff` | Accent on the dark spread | 7.0:1 on ink |
 
 The accent is used deliberately: hover states, the "live" status mark, the
 serif-italic words on the dark spread, and one big moment — the blue Contact
@@ -33,12 +33,15 @@ band with the email set huge. Never the only carrier of meaning.
 
 ## Typography
 
-- **Display:** Instrument Serif, roman + italic (`--font-serif`). The name,
-  section titles, feature headlines, numbers. Italic words are mixed into
-  headings for voice ("*without* a store release").
+- **Display:** Fraunces, roman + italic (`--font-serif`), variable, with
+  `font-optical-sizing: auto` so large settings use the 144 optical size, and
+  `"WONK" 0, "SOFT" 0` so it stays crisp rather than quirky. The name, section
+  titles, feature headlines, numbers. Italic words are mixed into headings for
+  voice ("*without* a store release"). Chosen over Instrument Serif and
+  Editorial New, which have become award-site defaults.
 - **Text:** Schibsted Grotesk 400/500/600 (`--font-sans`). Body, standfirsts,
   UI. A newspaper grotesk that stays precise at large sizes.
-- **Metadata:** JetBrains Mono 400/500 (`--font-mono`), 12.5px, sentence case.
+- **Metadata:** IBM Plex Mono 400/500 (`--font-mono`), 12.5px, sentence case.
   Dates, stacks, captions, folio. Never as a costume for headings.
 
 All via `next/font/google`, self-hosted at build. Headings `text-wrap: balance`,
@@ -47,7 +50,8 @@ paragraphs `pretty`, numbers `tabular-nums`.
 ## Layout
 
 - 12-column grid, max 1440px, gutter `clamp(16px, 4vw, 56px)`.
-- **Masthead:** folio line ("Issue №26", Bangalore) + section nav.
+- **Masthead:** folio/status line ("Issue №26", "Now at Confido Health",
+  Bangalore + live IST clock), section nav, and the Paper/Ink edition toggle.
 - **Cover (≥1200px):** the name set across two lines at ~22vw — "Mehul" flush
   right, "*Dadlani*" flush left — with the standfirst in the space left of
   "Mehul" and the current company, Résumé and email in the space right of
@@ -55,13 +59,24 @@ paragraphs `pretty`, numbers `tabular-nums`.
   the name, each linking to its proof.
 - **Work:** Klydo as a feature with the three phone screens laid out as a
   spread (sticky on desktop), then an Experience ledger.
-- **Projects:** an index table (Project / Kind / Year / Status), OpenArc as the
+- **Projects:** a numbered index table (No. / Project / Kind / Year / Status), OpenArc as the
   full-bleed dark feature with the "hard constraint" as a pull quote, notch and
   ApplyOS as two column pieces.
 - **Awards:** compact ledger + education.
 - **Contact:** full-bleed Klein Blue band. **Colophon** footer.
 
 No cards, no eyebrows, no section numbers, no gradients, no glass.
+
+## Editions (light / dark)
+
+Paper is the default. The **Ink edition** swaps paper and ink tokens
+(`:root[data-theme="dark"]`): text 15.6:1, muted 7.0:1, faint 6.0:1, accent
+`#8e9bff` 6.9:1 on `#1a1917`. The OpenArc spread inverts to paper, so the issue
+always keeps exactly one contrasting spread. The blue Contact band (`--klein`)
+never flips. The toggle wipes the new edition in with a circular clip-path from
+the click point (View Transitions API); without support or with reduced motion
+it switches instantly. The choice persists in `localStorage` and is applied
+before first paint; `?edition=ink` links straight to it.
 
 ## Motion
 
@@ -75,5 +90,12 @@ No cards, no eyebrows, no section numbers, no gradients, no glass.
 - **Index preview:** cursor-follow plate on the project index (OpenArc
   screenshot, or a blue typographic plate with the key number). rAF runs only
   while the plate catches up; never required to read the table.
-- `prefers-reduced-motion`: no name wipe, no plate opening, no fan; word swaps
-  become crossfades.
+- **Line reveals:** section titles rise out of a clip as they enter
+  (scroll-driven, progressive).
+- **Reading progress:** a 2px Klein Blue rule (`animation-timeline: scroll()`).
+- **Smooth scroll:** Lenis (`lerp 0.1`, wheel only, touch native, anchors on),
+  not mounted at all under reduced motion.
+- `prefers-reduced-motion`: no name wipe, no plate opening, no fan, no line
+  reveals, no Lenis, instant edition swap; word swaps become crossfades.
+
+`public/llms.txt` carries a plain-text summary of the same facts.

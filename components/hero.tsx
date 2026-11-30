@@ -1,5 +1,6 @@
 import { profile, receipts } from "@/lib/content";
 import { Arrow } from "./icons";
+import { EditionToggle, LocalTime } from "./edition";
 
 const nav = [
   { href: "#work", label: "Work" },
@@ -13,7 +14,11 @@ export function Masthead() {
     <header className="masthead wrap">
       <p className="meta masthead-folio">
         <span>Issue №26</span>
-        <span className="masthead-place">Bangalore, India</span>
+        <span className="masthead-now">Now at {profile.current}</span>
+        <span>
+          <span className="masthead-place">Bangalore, </span>
+          <LocalTime />
+        </span>
       </p>
       <nav aria-label="Sections" className="masthead-nav">
         {nav.map((n) => (
@@ -27,6 +32,7 @@ export function Masthead() {
           </a>
         ))}
       </nav>
+      <EditionToggle />
     </header>
   );
 }

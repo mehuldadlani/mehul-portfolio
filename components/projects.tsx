@@ -14,6 +14,9 @@ function ProjectIndex() {
         <caption className="sr-only">Projects, with kind, year and status</caption>
         <thead>
           <tr>
+            <th scope="col" className="index-no">
+              No.
+            </th>
             <th scope="col">Project</th>
             <th scope="col">Kind</th>
             <th scope="col">Year</th>
@@ -21,8 +24,9 @@ function ProjectIndex() {
           </tr>
         </thead>
         <tbody>
-          {projects.map((p) => (
+          {projects.map((p, i) => (
             <tr key={p.id} data-preview={p.id}>
+              <td className="index-no num">{String(i + 1).padStart(2, "0")}</td>
               <th scope="row">
                 <a href={`#${p.id}`} className="index-name">
                   <span className="swap">

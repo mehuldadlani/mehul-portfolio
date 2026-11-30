@@ -1,0 +1,40 @@
+# Mehul Dadlani
+
+> Product engineer in Bangalore, India, currently at Confido Health (since 2026). Builds products end to end: mobile, native and the release train behind them.
+
+- Résumé: https://cv.mehuldadlani.dev
+- Email: mehuldadlani13@gmail.com
+- GitHub: https://github.com/mehuldadlani
+- LinkedIn: https://www.linkedin.com/in/mehuldadlani/
+
+## Numbers
+
+- 100K+ installs on the Klydo app
+- 50+ production releases shipped
+- 2,600+ tests in OpenArc, a native Mac browser
+- 5 hackathon and CTF podiums
+
+## Work
+
+- Confido Health, 2026 – now.
+- Klydo, Product Engineer, Oct 2025 – Jul 2026 (Bangalore, intern to full-time). Owned end-to-end product systems for a 100K+ install fashion-commerce app: a server-driven UI framework in Flutter (STAC) that took layout and campaign changes from weeks to hours without an app-store release; 5+ full-stack features; the release train (Shorebird code-push, GitHub Actions) across 50+ production releases. Case study: https://klydo.mehuldadlani.dev
+- Avex, Software Development Engineer, Jun 2024 – Jul 2025 (remote). Decentralized identity (DID) in a Flutter DeFi app for 5+ asset types; GraphQL in core Flutter libraries, key screens under two seconds.
+- GoGlobally, Flutter Developer, Aug – Dec 2023 (remote). 10+ features for Soul, an AI mood-analysis app, with Firebase auth and messaging.
+
+## Projects
+
+- OpenArc (macOS browser, 2026, released): the Arc workflow rebuilt as a native Mac app. 319 Arc behaviours, 2,600+ tests. Swift 6, SwiftUI, AppKit, WebKit, Chromium. Source is private.
+- notch (Flutter plugin, 2026, live): finds the camera cutout and turns it into an origin for overlays and animations. Zero dependencies. https://pub.dev/packages/notch and https://github.com/mehuldadlani/notch
+- ApplyOS (agent tooling, 2026, in progress): a self-hosted, human-in-the-loop job-search copilot. Kotlin/Ktor backend with 51 tests. Source is private.
+
+## Awards
+
+- 1st, Unfold 2023 by CoinDCX, $1,000
+- Winner, ETHIndia (Quantitative Voting), $500
+- Winner, Mozo Hack, $500
+- 3rd, 5ireChain (Router track)
+- 2nd, Cyber Delta CTF
+
+## Education
+
+SRM University, B.Tech Computer Science (Cyber Security), 2021 – 2025.

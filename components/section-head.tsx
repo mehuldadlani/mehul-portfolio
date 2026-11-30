@@ -10,7 +10,7 @@ export function SectionHead({
   return (
     <header className="sec-head">
       <h2 id={id} className="sec-title">
-        {title}
+        <span className="line-reveal">{title}</span>
       </h2>
       {dek ? <p className="sec-dek">{dek}</p> : null}
     </header>
