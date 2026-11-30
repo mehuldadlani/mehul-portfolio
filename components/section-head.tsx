@@ -1,22 +1,18 @@
-import { Reveal } from "@/components/motion";
-
 export function SectionHead({
-  index,
+  id,
   title,
-  meta,
+  dek,
 }: {
-  index: string;
-  title: string;
-  meta?: string;
+  id: string;
+  title: React.ReactNode;
+  dek?: React.ReactNode;
 }) {
   return (
-    <Reveal className="mb-12 flex items-end gap-4">
-      <span className="label mb-1.5 text-accent">{index}</span>
-      <h2 className="font-display text-[clamp(1.7rem,4vw,2.8rem)] font-medium leading-[1] tracking-[-0.02em] text-ink">
-        {title}
+    <header className="sec-head">
+      <h2 id={id} className="sec-title">
+        <span className="line-reveal">{title}</span>
       </h2>
-      <span className="dash mb-2.5 hidden flex-1 sm:block" />
-      {meta && <span className="label mb-1.5 hidden sm:block">{meta}</span>}
-    </Reveal>
+      {dek ? <p className="sec-dek">{dek}</p> : null}
+    </header>
   );
 }

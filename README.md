@@ -1,22 +1,21 @@
 # mehuldadlani.dev
 
-Personal portfolio — product engineer (Flutter · Web3 · security). Dark navy
-"operational manifest" aesthetic: blueprint grid, corner-tick panels, a custom
-WebGL dither shader, and live GitHub telemetry.
+Personal portfolio of Mehul Dadlani, product engineer. "Editorial Folio": a
+printed-magazine layout on warm paper, Fraunces + Schibsted Grotesk,
+one Klein Blue accent and one dark spread.
 
 ## Stack
 
 - **Next.js 15** (App Router, fully static prerender) + React 19
-- **Tailwind CSS 4** with OKLCH design tokens (`app/globals.css`)
-- **Motion** for reveals and micro-interactions (full `prefers-reduced-motion` support)
-- **Raw WebGL** dither shader (FBM noise + Bayer-matrix dithering, `components/dither-shader.tsx`)
-- Fonts: Nippo (Fontshare) for display, JetBrains Mono (Google Fonts) for everything else
+- **Tailwind CSS 4** (preflight) + hand-written tokens and styles in `app/globals.css`
+- CSS-first motion (keyframes, transitions, scroll-driven animation); small
+  client components for the index cursor preview, the edition toggle + IST
+  clock, and Lenis smooth scroll (off under reduced motion)
+- Fonts via `next/font/google`: Fraunces, Schibsted Grotesk, IBM Plex Mono
 
 ## Content
 
-All copy and data live in `lib/content.ts`. The GitHub activity heatmap and
-pinned-repo metadata are fetched server-side at build time (revalidated daily)
-and degrade gracefully when the API is unavailable.
+All copy and data live in `lib/content.ts`.
 
 ## Develop
 

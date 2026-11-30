@@ -1,147 +1,178 @@
-import { projects, repos } from "@/lib/content";
-import { Reveal } from "@/components/motion";
-import { SectionHead } from "@/components/section-head";
-import { SpotlightCard } from "@/components/spotlight-card";
-import { ArrowUpRight, GitHub } from "@/components/icons";
+import Image from "next/image";
+import { projects, type Project } from "@/lib/content";
+import { SectionHead } from "./section-head";
+import { IndexPreview } from "./index-preview";
+import { Arrow } from "./icons";
 
-type RepoMeta = {
-  stars: number;
-  description: string | null;
-  lang: string | null;
-};
+const byId = (id: string) => projects.find((p) => p.id === id)!;
+const statusLabel = (s: Project["status"]) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/* live metadata per pinned repo — tokenless, cached for a day,
-   falls back to the static entry in content.ts when rate-limited */
-async function getRepoMeta(name: string): Promise<RepoMeta | null> {
-  try {
-    const res = await fetch(`https://api.github.com/repos/mehuldadlani/${name}`, {
-      next: { revalidate: 86400 },
-      headers: { Accept: "application/vnd.github+json" },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      stargazers_count?: number;
-      description?: string | null;
-      language?: string | null;
-    };
-    return {
-      stars: data.stargazers_count ?? 0,
-      description: data.description ?? null,
-      lang: data.language ?? null,
-    };
-  } catch {
-    return null;
-  }
+function ProjectIndex() {
+  return (
+    <div className="index-wrap">
+      <table id="project-index" className="index">
+        <caption className="sr-only">Projects, with kind, year and status</caption>
+        <thead>
+          <tr>
+            <th scope="col" className="index-no">
+              No.
+            </th>
+            <th scope="col">Project</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Year</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {projects.map((p, i) => (
+            <tr key={p.id} data-preview={p.id}>
+              <td className="index-no num">{String(i + 1).padStart(2, "0")}</td>
+              <th scope="row">
+                <a href={`#${p.id}`} className="index-name">
+                  <span className="swap">
+                    <span className="swap-a">{p.name}</span>
+                    <span className="swap-b" aria-hidden="true">
+                      {p.name}
+                    </span>
+                  </span>
+                </a>
+              </th>
+              <td>{p.kind}</td>
+              <td className="num">{p.year}</td>
+              <td>
+                <span className={`status status-${p.status.replace(" ", "-")}`}>
+                  {statusLabel(p.status)}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <IndexPreview targetId="project-index">
+        {projects.map((p) => (
+          <div key={p.id} className={`plate plate-${p.id}`}>
+            {p.shots[0] ? (
+              <Image src={p.shots[0].src} alt="" width={p.shots[0].w} height={p.shots[0].h} sizes="360px" />
+            ) : (
+              <div className="plate-type">
+                <span className="plate-num">{p.stats[p.stats.length - 1].value}</span>
+                <span className="plate-label">{p.stats[p.stats.length - 1].label}</span>
+              </div>
+            )}
+          </div>
+        ))}
+      </IndexPreview>
+    </div>
+  );
 }
 
-export async function Projects() {
-  const meta = await Promise.all(repos.map((r) => getRepoMeta(r.name)));
-
+function OpenArc() {
+  const p = byId("openarc");
+  const [hero, ...rest] = p.shots;
   return (
-    <section
-      id="projects"
-      className="border-t border-[var(--line)] px-4 py-20 sm:px-6 md:py-28"
-    >
-      <div className="mx-auto max-w-[1280px]">
-        <SectionHead
-          index="04"
-          title="Artifacts"
-          meta={`output_index · ${projects.length + repos.length}`}
-        />
+    <article id="openarc" className="dark" aria-labelledby="openarc-title">
+      <div className="wrap openarc-head">
+        <p className="meta">
+          {p.kind}, {p.year}. {statusLabel(p.status)}
+        </p>
+        <h3 id="openarc-title" className="feature-title openarc-title">
+          {p.name}, <em>a native Mac browser</em> with 2,600+ tests behind it.
+        </h3>
+        <p className="feature-dek openarc-dek">{p.pitch}</p>
+      </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {projects.map((p, i) => (
-            <Reveal key={p.name} delay={i * 0.08}>
-              <SpotlightCard
-                as="article"
-                tilt
-                className="panel tick group flex h-full flex-col p-6"
-              >
-                <span className="tick-b" />
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-[11px] text-accent">
-                      A{String(i + 1).padStart(2, "0")}
-                    </span>
-                    <h3 className="font-display text-xl font-medium text-ink">
-                      {p.name}
-                    </h3>
-                  </div>
-                  <div className="flex gap-3">
-                    {p.links.map((l) => (
-                      <a
-                        key={l.label}
-                        href={l.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="link-sweep inline-flex items-center gap-1 font-mono text-[11px] text-muted transition-colors hover:text-accent"
-                      >
-                        {l.label}
-                        <ArrowUpRight className="h-3 w-3" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-                <p className="mt-4 flex-1 font-mono text-[12.5px] leading-relaxed text-muted">
-                  {p.blurb}
-                </p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {p.stack.map((t) => (
-                    <span
-                      key={t}
-                      className="border border-[var(--line)] px-2.5 py-1 font-mono text-[10.5px] text-faint"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </SpotlightCard>
-            </Reveal>
-          ))}
+      <figure className="plate-bleed">
+        <Image src={hero.src} alt={hero.alt} width={hero.w} height={hero.h} sizes="(min-width: 1600px) 1520px, 96vw" />
+        <figcaption className="meta wrap">{hero.alt}</figcaption>
+      </figure>
+
+      <div className="wrap openarc-body">
+        <div className="openarc-constraint">
+          <h4 className="kicker-serif">
+            The <em>hard</em> constraint
+          </h4>
+          <p className="pull">{p.constraint}</p>
         </div>
+        <div className="openarc-side">
+          <dl className="figures figures-dark">
+            {p.stats.map((s) => (
+              <div key={s.label}>
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="meta stack">{p.stack.join(", ")}</p>
+          <p className="footnote">The source is private, so there is no repo link.</p>
+        </div>
+      </div>
 
-        <Reveal className="mt-10">
-          <div className="flex items-center gap-3">
-            <GitHub className="h-4 w-4 text-faint" />
-            <span className="label">Source · pinned</span>
-            <span className="dash flex-1" />
+      <div className="wrap openarc-pair">
+        {rest.map((s) => (
+          <figure key={s.src}>
+            <Image src={s.src} alt={s.alt} width={s.w} height={s.h} sizes="(min-width: 1024px) 46vw, 92vw" />
+            <figcaption className="meta">{s.alt}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function Column({ p }: { p: Project }) {
+  return (
+    <article id={p.id} className="column" aria-labelledby={`${p.id}-title`}>
+      <p className="meta">
+        {p.kind}, {p.year}. {statusLabel(p.status)}
+      </p>
+      <h3 id={`${p.id}-title`} className="column-title">
+        {p.name}
+      </h3>
+      <p className="column-pitch">{p.pitch}</p>
+      <p className="column-constraint">
+        <em className="serif-em">Why it was hard.</em> {p.constraint}
+      </p>
+      <dl className="figures figures-small">
+        {p.stats.map((s) => (
+          <div key={s.label}>
+            <dt>{s.label}</dt>
+            <dd>{s.value}</dd>
           </div>
-          <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-            {repos.map((r, i) => {
-              const m = meta[i];
-              return (
-                <li key={r.name}>
-                  <a
-                    href={r.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group flex h-full flex-col gap-1.5 border-b border-[var(--line)] py-3.5 font-mono transition-colors hover:text-accent sm:[&:nth-child(odd)]:lg:border-r sm:[&:nth-child(odd)]:lg:border-[var(--line)] sm:[&:nth-child(odd)]:lg:pr-4 lg:pr-4"
-                  >
-                    <span className="flex items-center justify-between gap-3">
-                      <span className="flex items-center gap-2 text-[13px] text-ink transition-colors group-hover:text-accent">
-                        <span className="text-[10px] text-faint">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        {r.name}
-                      </span>
-                      <span className="flex items-center gap-2 text-[10.5px] text-faint">
-                        {m && m.stars > 0 && (
-                          <span className="text-accent">★ {m.stars}</span>
-                        )}
-                        {m?.lang ?? r.lang}
-                      </span>
-                    </span>
-                    {m?.description && (
-                      <span className="truncate pl-6 text-[10.5px] leading-relaxed text-faint">
-                        {m.description}
-                      </span>
-                    )}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </Reveal>
+        ))}
+      </dl>
+      <p className="meta stack">{p.stack.join(", ")}</p>
+      {p.links.length ? (
+        <p className="column-links">
+          {p.links.map((l) => (
+            <a key={l.href} href={l.href} className="link" target="_blank" rel="noopener">
+              {l.label} <Arrow />
+            </a>
+          ))}
+        </p>
+      ) : null}
+    </article>
+  );
+}
+
+export function Projects() {
+  return (
+    <section id="projects" className="section section-projects" aria-labelledby="projects-title">
+      <div className="wrap">
+        <SectionHead
+          id="projects-title"
+          title="Projects"
+          dek={
+            <>
+              Independent work, in <em>Swift, Flutter and Kotlin.</em>
+            </>
+          }
+        />
+        <ProjectIndex />
+      </div>
+      <OpenArc />
+      <div className="wrap columns">
+        <Column p={byId("notch")} />
+        <Column p={byId("applyos")} />
       </div>
     </section>
   );
