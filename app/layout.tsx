@@ -1,103 +1,64 @@
-import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Funnel_Display, Funnel_Sans, Spline_Sans_Mono } from "next/font/google";
+import { SITE, profile } from "@/lib/content";
 import "./globals.css";
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  display: "swap",
-});
+const ui = Funnel_Sans({ variable: "--font-ui", subsets: ["latin"], display: "swap" });
+const display = Funnel_Display({ variable: "--font-display", subsets: ["latin"], weight: ["700"], display: "swap" });
+const code = Spline_Sans_Mono({ variable: "--font-code", subsets: ["latin"], weight: ["400", "500"], display: "swap", preload: false });
 
-const SITE = "https://mehuldadlani.dev";
+const title = "Mehul Dadlani, Product Engineer";
+const description =
+  "Product engineer in Bangalore, now at Confido Health. Took a Flutter commerce app to 100K+ installs and 50+ production releases, and builds OpenArc, a native Mac browser, on the side.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: "Mehul Dadlani — Product Engineer",
-  description:
-    "Product engineer who ships mobile end-to-end. Flutter at 100K+ user scale, a Web3 and security spine, and a string of hackathon wins. Based in Bangalore.",
-  keywords: [
-    "Mehul Dadlani",
-    "Product Engineer",
-    "Flutter Developer",
-    "Web3",
-    "Mobile Engineer",
-    "Bangalore",
+  title,
+  description,
+  keywords: ["Mehul Dadlani", "Product Engineer", "Flutter", "Swift", "OpenArc", "Bangalore"],
+  authors: [{ name: profile.name, url: SITE }],
+  openGraph: { title, description, type: "website", url: SITE, siteName: "MehulOS 26" },
+  twitter: { card: "summary_large_image", title, description },
+  alternates: { canonical: "/" },
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbf8f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#26241f" },
   ],
-  authors: [{ name: "Mehul Dadlani" }],
-  openGraph: {
-    title: "Mehul Dadlani — Product Engineer",
-    description:
-      "Ships mobile end-to-end. Flutter at 100K+ scale, a Web3 + security spine, hackathon wins.",
-    type: "website",
-    url: SITE,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Mehul Dadlani — Product Engineer",
-    description:
-      "Ships mobile end-to-end. Flutter at 100K+ scale, a Web3 + security spine, hackathon wins.",
-  },
-  alternates: {
-    canonical: "/",
-  },
 };
 
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Mehul Dadlani",
+  name: profile.name,
   url: SITE,
-  jobTitle: "Product Engineer",
-  worksFor: { "@type": "Organization", name: "Klydo" },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Bangalore",
-    addressCountry: "IN",
-  },
-  sameAs: [
-    "https://github.com/mehuldadlani",
-    "https://www.linkedin.com/in/mehuldadlani/",
-  ],
-  knowsAbout: [
-    "Flutter",
-    "Mobile Engineering",
-    "Server-Driven UI",
-    "Web3",
-    "Application Security",
-  ],
+  jobTitle: profile.role,
+  worksFor: { "@type": "Organization", name: profile.current },
+  address: { "@type": "PostalAddress", addressLocality: "Bangalore", addressCountry: "IN" },
+  sameAs: [profile.github, profile.linkedin, profile.cv],
+  knowsAbout: ["Flutter", "Swift", "Server-driven UI", "Mobile release engineering", "macOS development"],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+/* Runs before first paint: switches the stacked document into the window
+   manager and restores saved settings. Without it the page stays a readable
+   stacked document. */
+const boot = `(function(){var d=document.documentElement;d.dataset.js="1";try{var t=localStorage.getItem("mos-theme");if(t==="light"||t==="dark")d.dataset.theme=t;if(localStorage.getItem("mos-wall")==="plain")d.dataset.wall="plain"}catch(e){}})()`;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={jetbrainsMono.variable}>
+    <html lang="en" className={`${ui.variable} ${display.variable} ${code.variable}`} suppressHydrationWarning>
       <head>
-        <link
-          rel="preconnect"
-          href="https://api.fontshare.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://api.fontshare.com/v2/css?f[]=nippo@400,500,700&display=swap"
-          rel="stylesheet"
-        />
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
       <body>
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:border focus:border-accent focus:bg-[var(--bg-deep)] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-accent"
-        >
-          [ SKIP TO CONTENT ]
+        <a href="#main" className="skip">
+          Skip to content
         </a>
         {children}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       </body>
     </html>
   );

@@ -1,24 +1,23 @@
 import { ImageResponse } from "next/og";
+import { profile } from "@/lib/content";
 
-export const alt = "Mehul Dadlani — Product Engineer";
+export const alt = "MehulOS 26: About This Mehul. Mehul Dadlani, Product Engineer.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/* sRGB approximations of the OKLCH tokens in globals.css —
-   satori (next/og) doesn't parse oklch() */
-const BG = "#0c1019";
-const INK = "#f1f4f9";
-const MUTED = "#a8b2c3";
-const FAINT = "#6d7789";
-const ACCENT = "#86c6f4";
-const LINE = "rgba(237, 240, 248, 0.12)";
+const WALL = "#E9E1CF";
+const PAPER = "#FBF8F1";
+const PAPER2 = "#F1EBDD";
+const INK = "#1B1A17";
+const MUTED = "#5E5A52";
+const OXIDE = "#C8452C";
+const MUSTARD = "#E8B23A";
+const TEAL = "#1F5B57";
 
-async function loadFont(): Promise<ArrayBuffer | null> {
+async function loadFont(family: string, weight: number): Promise<ArrayBuffer | null> {
   try {
-    // non-browser UAs (node fetch default) get TTF, which satori can embed
-    const css = await fetch(
-      "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap"
-    ).then((r) => r.text());
+    // non-browser UAs get TTF, which satori can embed
+    const css = await fetch(`https://fonts.googleapis.com/css2?family=${family}:wght@${weight}&display=swap`).then((r) => r.text());
     const url = css.match(/url\((https:[^)]+\.ttf)\)/)?.[1];
     if (!url) return null;
     return await fetch(url).then((r) => r.arrayBuffer());
@@ -27,21 +26,35 @@ async function loadFont(): Promise<ArrayBuffer | null> {
   }
 }
 
+const arc = (r: number, color: string) => (
+  <div
+    style={{
+      position: "absolute",
+      right: -r,
+      bottom: -r,
+      width: r * 2,
+      height: r * 2,
+      borderRadius: r,
+      backgroundColor: color,
+      display: "flex",
+    }}
+  />
+);
+
+const specs: [string, string][] = [
+  ["Model", `${profile.role} (2026)`],
+  ["Chip", "Flutter + Swift"],
+  ["Memory", "100K+ installs"],
+  ["Storage", "50+ releases"],
+  ["Startup disk", profile.current],
+];
+
 export default async function OpengraphImage() {
-  const font = await loadFont();
-  const tick = (pos: React.CSSProperties) => (
-    <div
-      style={{
-        position: "absolute",
-        width: 18,
-        height: 18,
-        borderColor: ACCENT,
-        borderStyle: "solid",
-        borderWidth: 0,
-        ...pos,
-      }}
-    />
-  );
+  const [bold, regular] = await Promise.all([loadFont("Funnel+Display", 700), loadFont("Funnel+Sans", 500)]);
+  const fonts = [
+    bold && { name: "Funnel Display", data: bold, weight: 700 as const, style: "normal" as const },
+    regular && { name: "Funnel Sans", data: regular, weight: 500 as const, style: "normal" as const },
+  ].filter((f): f is NonNullable<typeof f> => Boolean(f));
 
   return new ImageResponse(
     (
@@ -50,85 +63,89 @@ export default async function OpengraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: 72,
-          backgroundColor: BG,
-          backgroundImage: `linear-gradient(${LINE} 1px, transparent 1px), linear-gradient(90deg, ${LINE} 1px, transparent 1px)`,
-          backgroundSize: "64px 64px",
-          fontFamily: font ? "JetBrains Mono" : "monospace",
           position: "relative",
+          backgroundColor: WALL,
+          fontFamily: regular ? "Funnel Sans" : "sans-serif",
+          color: INK,
+          overflow: "hidden",
         }}
       >
-        {tick({ top: 36, left: 36, borderTopWidth: 2, borderLeftWidth: 2 })}
-        {tick({ top: 36, right: 36, borderTopWidth: 2, borderRightWidth: 2 })}
-        {tick({ bottom: 36, left: 36, borderBottomWidth: 2, borderLeftWidth: 2 })}
-        {tick({ bottom: 36, right: 36, borderBottomWidth: 2, borderRightWidth: 2 })}
+        {arc(520, OXIDE)}
+        {arc(360, MUSTARD)}
+        {arc(200, TEAL)}
 
         <div
           style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 44,
             display: "flex",
-            justifyContent: "space-between",
             alignItems: "center",
-            fontSize: 22,
-            letterSpacing: 6,
-            color: FAINT,
+            justifyContent: "space-between",
+            padding: "0 24px",
+            backgroundColor: PAPER,
+            borderBottom: `3px solid ${INK}`,
+            fontSize: 20,
           }}
         >
-          <span>OPERATIONAL MANIFEST</span>
-          <span style={{ color: ACCENT }}>v3.0</span>
+          <span style={{ fontWeight: 700 }}>MehulOS 26</span>
+          <span>mehuldadlani.dev</span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column" }}>
+        <div
+          style={{
+            position: "absolute",
+            left: 72,
+            top: 96,
+            width: 760,
+            display: "flex",
+            flexDirection: "column",
+            backgroundColor: PAPER,
+            border: `3px solid ${INK}`,
+            borderRadius: 20,
+            boxShadow: "0 30px 60px -16px rgba(27,26,23,0.5)",
+            overflow: "hidden",
+          }}
+        >
           <div
             style={{
-              fontSize: 110,
-              fontWeight: 500,
-              lineHeight: 1.02,
-              letterSpacing: -2,
-              color: INK,
+              height: 52,
               display: "flex",
-              flexDirection: "column",
+              alignItems: "center",
+              backgroundColor: PAPER2,
+              borderBottom: `3px solid ${INK}`,
+              padding: "0 18px",
+              fontSize: 20,
             }}
           >
-            <span>MEHUL</span>
-            <span>DADLANI</span>
+            <div style={{ display: "flex", gap: 8 }}>
+              {[OXIDE, MUSTARD, "#8FA7A2"].map((c) => (
+                <div key={c} style={{ width: 20, height: 20, borderRadius: 6, border: `2.5px solid ${INK}`, backgroundColor: c, display: "flex" }} />
+              ))}
+            </div>
+            <div style={{ flex: 1, display: "flex", justifyContent: "center", marginRight: 76, fontWeight: 700 }}>About This Mehul</div>
           </div>
-          <div style={{ marginTop: 28, fontSize: 28, color: MUTED }}>
-            {"> Product engineer — Flutter · Web3 · Security"}
+          <div style={{ display: "flex", flexDirection: "column", padding: "30px 40px 34px" }}>
+            <div style={{ fontFamily: bold ? "Funnel Display" : "sans-serif", fontSize: 76, fontWeight: 700, lineHeight: 1, letterSpacing: -2 }}>
+              {profile.name}
+            </div>
+            <div style={{ marginTop: 14, fontSize: 27, color: MUTED }}>
+              {`${profile.role} at ${profile.current}, Bangalore`}
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", marginTop: 24, paddingTop: 20, borderTop: "2px solid rgba(27,26,23,0.16)", fontSize: 25 }}>
+              {specs.map(([k, v]) => (
+                <div key={k} style={{ display: "flex", marginTop: 5 }}>
+                  <span style={{ width: 180, color: MUTED }}>{k}</span>
+                  <span>{v}</span>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            fontSize: 22,
-            color: FAINT,
-          }}
-        >
-          <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: 12,
-                backgroundColor: ACCENT,
-                display: "flex",
-              }}
-            />
-            <span style={{ color: ACCENT }}>OPEN TO WORK</span>
-          </span>
-          <span>mehuldadlani.dev</span>
         </div>
       </div>
     ),
-    {
-      ...size,
-      fonts: font
-        ? [{ name: "JetBrains Mono", data: font, weight: 500, style: "normal" }]
-        : undefined,
-    }
+    { ...size, fonts: fonts.length ? fonts : undefined },
   );
 }

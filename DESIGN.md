@@ -1,49 +1,69 @@
 # Design
 
-## Theme
+## Concept
 
-Dark only. A deep navy "blueprint" canvas with a faint 64px grid, layered surfaces for depth, lit by a single pale-blue accent. Mood: "midnight control room — a blueprint under glass, one instrument glowing pale blue, precise and quiet." Cinematic and premium without theatrics. Color strategy: **Restrained** (tinted-neutral architecture + one accent used deliberately, well under ~10% of surface).
+"MehulOS 26": the portfolio is an original desktop operating system. Mehul builds OpenArc, a native Mac browser, so a desktop is his home turf. It is not a macOS clone: it has its own wallpaper, icon set, window chrome and name. No Apple marks or assets.
+
+The default state opens one window, "About This Mehul", which is the recruiter path: name, role, one-line positioning, current company, résumé link, email, and the hard numbers as a spec sheet.
+
+## Three layouts, one DOM
+
+| Mode | When | Behaviour |
+|---|---|---|
+| Document | No JS, crawlers, print | Every window is a section in a single readable column. Dock items are in-page anchors. |
+| Desktop | JS on, >= 768px | Fixed menu bar and dock, windows you can open, drag (mouse/pen), focus, minimise, zoom and close. |
+| Phone | JS on, < 768px | Home screen: About is a widget, the dock is an app grid, apps open as full-screen sheets. |
+
+An inline script in `<head>` sets `html[data-js]` before first paint; all window-manager CSS is scoped to it, so there is no flash and no content is ever server-rendered hidden behind JS. Closed windows are `display: none` but stay in the HTML.
 
 ## Color
 
-OKLCH throughout. One accent only (pale blue); neutrals carry everything else (Color Consistency Lock). Tokens live in `app/globals.css`.
+Tokens in `app/globals.css`. Light is the default; dark follows the system and can be forced in System Settings.
 
-| Role | OKLCH | Use |
-|---|---|---|
-| `--bg` | `oklch(0.155 0.014 262)` | Page canvas, deep navy |
-| `--bg-deep` | `oklch(0.115 0.012 262)` | Recessed fills, nav glass, panel bases |
-| `--surface` | `oklch(0.205 0.016 262)` | Panels, elevated sections |
-| `--surface-2` | `oklch(0.26 0.018 262)` | Higher elevation, hover fills |
-| `--ink` | `oklch(0.96 0.006 250)` | Primary text (>= 7:1 on bg) |
-| `--muted` | `oklch(0.73 0.012 250)` | Secondary text (>= 4.5:1 on bg) |
-| `--faint` | `oklch(0.55 0.014 252)` | Tertiary labels, metadata |
-| `--accent` | `oklch(0.83 0.13 230)` | Pale-blue accent: links, key marks, ticks, status |
-| `--accent-bright` | `oklch(0.91 0.12 224)` | Accent hover |
-| `--line` | `oklch(0.95 0.02 250 / 0.1)` | Hairline borders |
-| `--line-strong` | `oklch(0.95 0.02 250 / 0.22)` | Emphasis borders |
-| `--grid-line` | `oklch(0.95 0.02 250 / 0.045)` | Blueprint background grid |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--wall` | `#e9e1cf` | `#191815` | Desktop |
+| `--paper` | `#fbf8f1` | `#26241f` | Window, menu bar, dock |
+| `--paper-2` | `#f1ebdd` | `#302d27` | Title bars, sidebars |
+| `--ink` | `#1b1a17` | `#f1ecdf` | Text (16.4:1 / 13.1:1) |
+| `--muted` | `#5e5a52` | `#b9b2a3` | Secondary text (>= 5.7:1 on both papers) |
+| `--accent` | `#b4351f` | `#f08a68` | Links, primary button (>= 5.1:1) |
+| `--edge` | `#1b1a17` | `#060605` | 1.5px outlines on every surface |
+| `--w1` `--w2` `--w3` | oxide, mustard, teal | dimmed | Wallpaper arcs and icon tiles only |
 
-Deliberately NOT violet (the web3 reflex) and NOT matrix green (the security reflex). The accent is never the sole carrier of meaning.
+Oxide is the only UI accent. Mustard and teal never carry meaning on their own.
 
 ## Typography
 
-Pairing on a real contrast axis: a display grotesk for headlines, a true monospace for everything else — body, labels, metrics, tags, wayfinding. The mono-dominant body is the "operational manifest" voice; body copy stays short (bullets, dossier lines), never long-form prose.
+- **Funnel Display 700**: the name, window headings.
+- **Funnel Sans**: all UI and body. Body 15-16px, meta never below 12px.
+- **Spline Sans Mono**: Terminal only (monospace is used for code, not as costume).
 
-- **Display:** Nippo (`--font-display`, via Fontshare), weights 400/500/700. Headlines and section titles only.
-- **Mono + Body:** JetBrains Mono (`--font-mono`, via next/font), weights 400/500/700.
-- Display clamp ceiling ~5.2rem; letter-spacing floor -0.02em.
+## Shape and depth
+
+Every surface (window, dock, notification, menu, button, icon tile) has a 1.5px ink outline and a 9-14px radius. Depth is one soft offset shadow; the front window gets a deeper one. Window controls are three small rounded squares (oxide close, mustard minimise, grey-teal zoom) with glyphs on hover.
+
+Wallpaper is two sets of hard-edged concentric arcs drawn with `radial-gradient` (a nod to OpenArc). No images.
+
+Icons are original SVG: flat tiles, one stroke weight (`components/os/icons.tsx`).
 
 ## Motion
 
-Tasteful reveals + micro-interactions (Motion / `motion`). Scroll-reveal on sections (fade + small rise, staggered within a group, 2s visibility failsafe), hero entrance stagger, scramble-decode on headline text, magnetic pull on CTAs, hairline/underline sweeps on links, custom reticle cursor (pointer-fine only). Easing: ease-out-quint / expo, ~0.5-0.7s reveals. No bounce. Full `prefers-reduced-motion` fallbacks (instant/crossfade, no transforms; the WebGL shader freezes at a fixed frame and repaints on resize).
+- Windows open and close with a 180-220ms opacity + scale(0.96) transition (`@starting-style` + `allow-discrete`), ease-out `cubic-bezier(0.16,1,0.3,1)`.
+- One authored moment at load: the Klydo crash notification slides in after the About window settles.
+- Phone sheets rise 28px with the iOS drawer curve.
+- Dock icons lift 4px on hover (hover-capable pointers only). Buttons press to scale(0.97).
+- Dragging writes `translate` directly; no transition while dragging.
+- `prefers-reduced-motion`: all durations collapse to 1ms.
 
-Ambient: the hero WebGL dither shader (FBM noise + 8x8 Bayer dithering, mouse-aware warp) is the page's single piece of imagery; everything else stays flat.
+## Interaction and accessibility
 
-## Layout & Components
+- Dock buttons are real links (`#experience` etc.); `/#projects` deep-links open the window.
+- Opening a window moves focus into it; closing returns focus to its dock item. Esc closes the front window.
+- Menus: arrow keys, Esc, outside click. "Restart Career..." is a native modal `<dialog>`.
+- Hit targets are >= 44px on phones. 2px accent focus ring everywhere.
+- Notifications sit under windows so a banner never blocks an open app.
 
-- Max content width 1280px, generous vertical rhythm (sections ~ py-20/28), varied not uniform.
-- **Shape Consistency Lock:** panels are square-cornered with 7px accent corner ticks (`.panel.tick` + `.tick-b`); chips/tags are square-cornered hairline boxes. No rounded cards.
-- Section families are deliberately distinct: asymmetric hero dossier (gantt + status grid + shader panel), metric ledger (one panel, hairline-divided columns), indexed work rows, GitHub activity heatmap, intersection triad, artifact split + pinned-repo index, awards ledger, contact statement.
-- Cards used sparingly; grouping prefers hairlines, indices, and negative space. No nested cards. No side-stripe borders. No gradient text. Glass used at most once (nav), purposefully.
-- Z-index scale: base 0, nav 50, overlay 60, grain 70, skip-link 80.
-- Live data: GitHub contributions + pinned-repo metadata fetched server-side, revalidated daily, with graceful static fallbacks.
+## Z-index
+
+wallpaper -1, notifications 5, windows 10+, dock 400, menu bar 600, phone sheets 700, skip link 900.
