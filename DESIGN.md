@@ -1,49 +1,61 @@
-# Design
+# Design: Drafting Table
 
-## Theme
+## Concept
 
-Dark only. A deep navy "blueprint" canvas with a faint 64px grid, layered surfaces for depth, lit by a single pale-blue accent. Mood: "midnight control room — a blueprint under glass, one instrument glowing pale blue, precise and quiet." Cinematic and premium without theatrics. Color strategy: **Restrained** (tinted-neutral architecture + one accent used deliberately, well under ~10% of surface).
+The site is one engineering drawing on a drafting table. The table is a cyanotype print (real Prussian blue, not dark-mode navy) with a 64px grid and a 16px minor grid. Paper sheets lie on it. One warm redline marks revisions, calls to action and active states. Every part of the page maps to a part of a real drawing:
 
-## Color
+| Drawing part | On the site |
+|---|---|
+| Dimension lines | Measure the name in the hero and report its true rendered width and height in px |
+| Title block | Role, current company, location, revision, date and the CV link |
+| Loose spec sheets | OpenArc, Klydo and notch, dealt onto the table; real links |
+| Revision table | Work history, newest first; revision D is the current job |
+| Drawing sheets with plates | Projects: screenshots as plates, a redline "Hard constraint" box, stats, links, a title strip |
+| Second print | The cyanotype / vellum switch swaps table and sheets |
+| Index | The ⌘K command palette |
 
-OKLCH throughout. One accent only (pale blue); neutrals carry everything else (Color Consistency Lock). Tokens live in `app/globals.css`.
+Colour strategy: **Committed**. Whole regions belong to one colour: blue table, paper Work sheet, blue Projects table with paper sheets, deep-blue Awards, and a full redline Contact field.
 
-| Role | OKLCH | Use |
+## Colour
+
+Tokens live in `app/globals.css`. Two token sets share the same names; `.paper` flips a region to the other set, and `html[data-print="vellum"]` swaps them globally.
+
+| Token | Cyanotype | Vellum / `.paper` |
 |---|---|---|
-| `--bg` | `oklch(0.155 0.014 262)` | Page canvas, deep navy |
-| `--bg-deep` | `oklch(0.115 0.012 262)` | Recessed fills, nav glass, panel bases |
-| `--surface` | `oklch(0.205 0.016 262)` | Panels, elevated sections |
-| `--surface-2` | `oklch(0.26 0.018 262)` | Higher elevation, hover fills |
-| `--ink` | `oklch(0.96 0.006 250)` | Primary text (>= 7:1 on bg) |
-| `--muted` | `oklch(0.73 0.012 250)` | Secondary text (>= 4.5:1 on bg) |
-| `--faint` | `oklch(0.55 0.014 252)` | Tertiary labels, metadata |
-| `--accent` | `oklch(0.83 0.13 230)` | Pale-blue accent: links, key marks, ticks, status |
-| `--accent-bright` | `oklch(0.91 0.12 224)` | Accent hover |
-| `--line` | `oklch(0.95 0.02 250 / 0.1)` | Hairline borders |
-| `--line-strong` | `oklch(0.95 0.02 250 / 0.22)` | Emphasis borders |
-| `--grid-line` | `oklch(0.95 0.02 250 / 0.045)` | Blueprint background grid |
+| `--surface` | `#14438f` | `#f2efe6` |
+| `--deep` | `#0c2f6b` | `#ebe7dc` |
+| `--ink` | `#f3f6fb` (8.7:1) | `#0a1f3d` (14.3:1) |
+| `--muted` | `#c9d9f3` (6.6:1) | `#364c6e` (7.6:1) |
+| `--faint` | `#adc3ea` (5.3:1) | `#4a6083` (5.6:1) |
+| `--accent` (small redline text) | `#ffb3a0` (5.5:1) | `#b3331a` (5.4:1) |
 
-Deliberately NOT violet (the web3 reflex) and NOT matrix green (the security reflex). The accent is never the sole carrier of meaning.
+`--redline: #ff6b4a` is used for fills, strokes and display-size type only (3.3:1 on blue). Text on a redline fill is `--night: #0a1f3d` (5.8:1). The `.redfield` class (Contact) sets every text token to `--night`.
 
 ## Typography
 
-Pairing on a real contrast axis: a display grotesk for headlines, a true monospace for everything else — body, labels, metrics, tags, wayfinding. The mono-dominant body is the "operational manifest" voice; body copy stays short (bullets, dossier lines), never long-form prose.
-
-- **Display:** Nippo (`--font-display`, via Fontshare), weights 400/500/700. Headlines and section titles only.
-- **Mono + Body:** JetBrains Mono (`--font-mono`, via next/font), weights 400/500/700.
-- Display clamp ceiling ~5.2rem; letter-spacing floor -0.02em.
+- **Display:** Nippo 500/700, self-hosted in `app/fonts` via `next/font/local`. The name, section titles, company and project names.
+- **Body:** IBM Plex Sans 400/500/600 via `next/font/google`. All reading text, 16px or larger.
+- **Data:** JetBrains Mono, only for measurements, dates, counts, URLs and title-block field labels (12px minimum).
 
 ## Motion
 
-Tasteful reveals + micro-interactions (Motion / `motion`). Scroll-reveal on sections (fade + small rise, staggered within a group, 2s visibility failsafe), hero entrance stagger, scramble-decode on headline text, magnetic pull on CTAs, hairline/underline sweeps on links, custom reticle cursor (pointer-fine only). Easing: ease-out-quint / expo, ~0.5-0.7s reveals. No bounce. Full `prefers-reduced-motion` fallbacks (instant/crossfade, no transforms; the WebGL shader freezes at a fixed frame and repaints on resize).
+- One authored moment: on load the dimension lines draw outward and the three spec sheets are dealt onto the table with a slight overshoot (CSS keyframes, done within 800ms, content is visible without JS).
+- Letters of the name swap to a redline construction outline on hover and linger on the way out.
+- Spec sheets can be picked up with a mouse on wide screens and square themselves to the 64px grid on drop. Touch scrolls normally.
+- The print switch wipes from the click point with the View Transitions API.
+- A 2px redline along the top edge shows reading progress (CSS scroll-driven animation, where supported).
+- Smooth wheel scrolling with Lenis (`lerp 0.1`, touch native, anchors on).
+- `prefers-reduced-motion`: no entrance, no wipe, no Lenis; everything is simply in place.
+- Sounds are opt-in (Web Audio, off by default, persisted): a tick, a snap on drop, a two-note confirm.
 
-Ambient: the hero WebGL dither shader (FBM noise + 8x8 Bayer dithering, mouse-aware warp) is the page's single piece of imagery; everything else stays flat.
+## Components
 
-## Layout & Components
+- `components/hero.tsx`: name, dimensions, title block, spec sheets, receipts strip.
+- `components/drag-sheet.tsx`: pointer drag with grid snap.
+- `components/tools.tsx`: sound switch, print switch, ⌘K index (native `<dialog>`).
+- `components/work.tsx`: revision table. `components/projects.tsx`: drawing sheets. `components/closing.tsx`: awards, education, stack, contact.
+- Custom classes sit in `@layer components` so Tailwind utilities can override them.
 
-- Max content width 1280px, generous vertical rhythm (sections ~ py-20/28), varied not uniform.
-- **Shape Consistency Lock:** panels are square-cornered with 7px accent corner ticks (`.panel.tick` + `.tick-b`); chips/tags are square-cornered hairline boxes. No rounded cards.
-- Section families are deliberately distinct: asymmetric hero dossier (gantt + status grid + shader panel), metric ledger (one panel, hairline-divided columns), indexed work rows, GitHub activity heatmap, intersection triad, artifact split + pinned-repo index, awards ledger, contact statement.
-- Cards used sparingly; grouping prefers hairlines, indices, and negative space. No nested cards. No side-stripe borders. No gradient text. Glass used at most once (nav), purposefully.
-- Z-index scale: base 0, nav 50, overlay 60, grain 70, skip-link 80.
-- Live data: GitHub contributions + pinned-repo metadata fetched server-side, revalidated daily, with graceful static fallbacks.
+## Rules
+
+Square corners everywhere. No glow, no gradient text, no custom cursor, no scrambled text. Uppercase mono appears only as field labels inside title blocks and table heads. Shadows belong to paper sheets only, with offset and blur.

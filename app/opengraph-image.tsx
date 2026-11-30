@@ -1,17 +1,18 @@
 import { ImageResponse } from "next/og";
+import { profile } from "@/lib/content";
 
-export const alt = "Mehul Dadlani — Product Engineer";
+export const alt = "Mehul Dadlani, Product Engineer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/* sRGB approximations of the OKLCH tokens in globals.css —
-   satori (next/og) doesn't parse oklch() */
-const BG = "#0c1019";
-const INK = "#f1f4f9";
-const MUTED = "#a8b2c3";
-const FAINT = "#6d7789";
-const ACCENT = "#86c6f4";
-const LINE = "rgba(237, 240, 248, 0.12)";
+/* same values as the tokens in globals.css */
+const FIELD = "#14438f";
+const INK = "#f3f6fb";
+const MUTED = "#c9d9f3";
+const REDLINE = "#ff6b4a";
+const NIGHT = "#0a1f3d";
+const LINE = "rgba(226, 238, 255, 0.42)";
+const GRID = "rgba(226, 238, 255, 0.11)";
 
 async function loadFont(): Promise<ArrayBuffer | null> {
   try {
@@ -29,18 +30,11 @@ async function loadFont(): Promise<ArrayBuffer | null> {
 
 export default async function OpengraphImage() {
   const font = await loadFont();
-  const tick = (pos: React.CSSProperties) => (
-    <div
-      style={{
-        position: "absolute",
-        width: 18,
-        height: 18,
-        borderColor: ACCENT,
-        borderStyle: "solid",
-        borderWidth: 0,
-        ...pos,
-      }}
-    />
+  const cell = (label: string, value: string, flex: number, last = false) => (
+    <div style={{ display: "flex", flexDirection: "column", flex, padding: "14px 20px", borderRight: last ? "none" : `1px solid ${LINE}` }}>
+      <span style={{ fontSize: 16, letterSpacing: 1.5, color: MUTED }}>{label}</span>
+      <span style={{ fontSize: 26, color: INK, marginTop: 6 }}>{value}</span>
+    </div>
   );
 
   return new ImageResponse(
@@ -52,83 +46,38 @@ export default async function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: 72,
-          backgroundColor: BG,
-          backgroundImage: `linear-gradient(${LINE} 1px, transparent 1px), linear-gradient(90deg, ${LINE} 1px, transparent 1px)`,
+          padding: 64,
+          backgroundColor: FIELD,
+          backgroundImage: `linear-gradient(${GRID} 1px, transparent 1px), linear-gradient(90deg, ${GRID} 1px, transparent 1px)`,
           backgroundSize: "64px 64px",
           fontFamily: font ? "JetBrains Mono" : "monospace",
-          position: "relative",
         }}
       >
-        {tick({ top: 36, left: 36, borderTopWidth: 2, borderLeftWidth: 2 })}
-        {tick({ top: 36, right: 36, borderTopWidth: 2, borderRightWidth: 2 })}
-        {tick({ bottom: 36, left: 36, borderBottomWidth: 2, borderLeftWidth: 2 })}
-        {tick({ bottom: 36, right: 36, borderBottomWidth: 2, borderRightWidth: 2 })}
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            fontSize: 22,
-            letterSpacing: 6,
-            color: FAINT,
-          }}
-        >
-          <span>OPERATIONAL MANIFEST</span>
-          <span style={{ color: ACCENT }}>v3.0</span>
-        </div>
-
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div
-            style={{
-              fontSize: 110,
-              fontWeight: 500,
-              lineHeight: 1.02,
-              letterSpacing: -2,
-              color: INK,
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 150, fontWeight: 500, lineHeight: 0.92, letterSpacing: -6, color: INK }}>
             <span>MEHUL</span>
             <span>DADLANI</span>
           </div>
-          <div style={{ marginTop: 28, fontSize: 28, color: MUTED }}>
-            {"> Product engineer — Flutter · Web3 · Security"}
+          <div style={{ display: "flex", alignItems: "center", width: 640, marginTop: 22, color: MUTED, fontSize: 18 }}>
+            <div style={{ display: "flex", flex: 1, height: 2, backgroundColor: MUTED }} />
+            <span style={{ padding: "0 16px" }}>{profile.role.toUpperCase()}</span>
+            <div style={{ display: "flex", flex: 1, height: 2, backgroundColor: MUTED }} />
           </div>
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            fontSize: 22,
-            color: FAINT,
-          }}
-        >
-          <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: 12,
-                backgroundColor: ACCENT,
-                display: "flex",
-              }}
-            />
-            <span style={{ color: ACCENT }}>OPEN TO WORK</span>
-          </span>
-          <span>mehuldadlani.dev</span>
+        <div style={{ display: "flex", alignItems: "stretch", border: `1px solid ${LINE}`, backgroundColor: "rgba(12, 47, 107, 0.7)" }}>
+          {cell("DRAWN BY", profile.name, 3)}
+          {cell("CURRENTLY", profile.current, 3)}
+          {cell("LOCATION", profile.location, 3)}
+          <div style={{ display: "flex", alignItems: "center", padding: "0 26px", backgroundColor: REDLINE, color: NIGHT, fontSize: 26 }}>
+            mehuldadlani.dev
+          </div>
         </div>
       </div>
     ),
     {
       ...size,
-      fonts: font
-        ? [{ name: "JetBrains Mono", data: font, weight: 500, style: "normal" }]
-        : undefined,
+      fonts: font ? [{ name: "JetBrains Mono", data: font, weight: 500, style: "normal" }] : undefined,
     }
   );
 }
