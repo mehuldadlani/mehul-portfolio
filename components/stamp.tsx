@@ -67,7 +67,7 @@ export function StampRow() {
         <svg width="0" height="0" className="absolute" aria-hidden>
           <filter id="stamp-ink" x="-5%" y="-10%" width="110%" height="120%">
             <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n" />
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="1.2" />
           </filter>
         </svg>
       </div>
