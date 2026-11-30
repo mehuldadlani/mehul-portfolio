@@ -75,8 +75,8 @@ export default async function OpengraphImage() {
             color: FAINT,
           }}
         >
-          <span>OPERATIONAL MANIFEST</span>
-          <span style={{ color: ACCENT }}>v3.0</span>
+          <span>PRODUCT ENGINEER</span>
+          <span style={{ color: ACCENT }}>BANGALORE</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
@@ -95,7 +95,7 @@ export default async function OpengraphImage() {
             <span>DADLANI</span>
           </div>
           <div style={{ marginTop: 28, fontSize: 28, color: MUTED }}>
-            {"> Product engineer — Flutter · Web3 · Security"}
+            {"> 100K+ installs · 50+ releases · native Mac in Swift"}
           </div>
         </div>
 
@@ -118,7 +118,7 @@ export default async function OpengraphImage() {
                 display: "flex",
               }}
             />
-            <span style={{ color: ACCENT }}>OPEN TO WORK</span>
+            <span style={{ color: ACCENT }}>NOW AT CONFIDO HEALTH</span>
           </span>
           <span>mehuldadlani.dev</span>
         </div>

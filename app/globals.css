@@ -11,7 +11,7 @@
 
   --ink: oklch(0.96 0.006 250);
   --muted: oklch(0.73 0.012 250);
-  --faint: oklch(0.55 0.014 252);
+  --faint: oklch(0.64 0.014 252);
 
   --accent: oklch(0.83 0.13 230);
   --accent-bright: oklch(0.91 0.12 224);
@@ -19,8 +19,6 @@
   --line: oklch(0.95 0.02 250 / 0.1);
   --line-strong: oklch(0.95 0.02 250 / 0.22);
   --grid-line: oklch(0.95 0.02 250 / 0.045);
-
-  --font-nippo: "Nippo";
 
   --z-base: 0;
   --z-nav: 50;
@@ -51,11 +49,19 @@
 /* ============================================================
    Base
    ============================================================ */
-* {
-  border-color: var(--line);
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 html {
+  color-scheme: dark;
+  scrollbar-color: var(--surface-2) var(--bg-deep);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
@@ -81,13 +87,48 @@ body {
 }
 
 :focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+h1, h2, h3 {
+  text-wrap: balance;
+}
+p, li {
+  text-wrap: pretty;
+}
+[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+/* ============================================================
+   Motion — CSS only, content visible at rest
+   ============================================================ */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+/* hero entrance: staggered via --i, runs before hydration */
+.rise {
+  animation: rise 0.7s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+/* scroll-driven reveal where supported; static everywhere else */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
 }
 
 .font-display {
@@ -113,7 +154,6 @@ a {
   background:
     color-mix(in oklab, var(--bg-deep) 72%, transparent);
   border: 1px solid var(--line);
-  backdrop-filter: blur(2px);
 }
 .tick::before,
 .tick::after,
@@ -183,24 +223,6 @@ a {
   transform-origin: left;
 }
 
-/* pointer spotlight inside panels (hover-capable pointers only) */
-.spot-glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.4s var(--ease-out-quint);
-  background: radial-gradient(
-    220px circle at var(--mx, 50%) var(--my, 50%),
-    oklch(0.83 0.13 230 / 0.07),
-    transparent 70%
-  );
-}
-@media (hover: hover) and (pointer: fine) {
-  .spotlight:hover > .spot-glow {
-    opacity: 1;
-  }
-}
 
 /* blinking caret / status dot */
 .blink {
@@ -212,57 +234,6 @@ a {
   }
 }
 
-/* custom cursor — blueprint focus reticle */
-.cursor-none,
-.cursor-none * {
-  cursor: none !important;
-}
-.reticle {
-  position: absolute;
-  width: 24px;
-  height: 24px;
-  transform: translate(-50%, -50%) scale(1);
-  transition:
-    width 0.28s var(--ease-out-quint),
-    height 0.28s var(--ease-out-quint),
-    transform 0.12s ease;
-}
-.reticle[data-hover="true"] {
-  width: 46px;
-  height: 46px;
-}
-.reticle[data-down="true"] {
-  transform: translate(-50%, -50%) scale(0.8);
-}
-.r-corner {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border: 1.5px solid var(--accent);
-}
-.r-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
-.r-tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
-.r-bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
-.r-br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
-.r-dot {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--accent);
-  transform: translate(-50%, -50%);
-  transition: opacity 0.2s ease;
-}
-.reticle[data-hover="true"] .r-dot {
-  opacity: 0;
-}
-@media (hover: none), (pointer: coarse) {
-  .reticle {
-    display: none;
-  }
-}
 
 ::-webkit-scrollbar {
   width: 9px;
@@ -286,6 +257,10 @@ a {
   }
   .link-sweep::after {
     transition: none;
+  }
+  .rise {
+    animation-name: fade;
+    animation-delay: 0s;
   }
   * {
     animation-duration: 0.001ms !important;
