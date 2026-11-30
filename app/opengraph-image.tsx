@@ -1,23 +1,20 @@
 import { ImageResponse } from "next/og";
+import { profile } from "@/lib/content";
 
-export const alt = "Mehul Dadlani — Product Engineer";
+export const alt = `${profile.name} — ${profile.role}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/* sRGB approximations of the OKLCH tokens in globals.css —
-   satori (next/og) doesn't parse oklch() */
-const BG = "#0c1019";
-const INK = "#f1f4f9";
-const MUTED = "#a8b2c3";
-const FAINT = "#6d7789";
-const ACCENT = "#86c6f4";
-const LINE = "rgba(237, 240, 248, 0.12)";
+const PAPER = "#f4f1ea";
+const INK = "#141412";
+const MUTED = "#5e5b54";
+const ACCENT = "#1f3bff";
 
-async function loadFont(): Promise<ArrayBuffer | null> {
+/* Google serves TTF to non-browser user agents, which satori can embed. */
+async function loadFont(family: string, axis = ""): Promise<ArrayBuffer | null> {
   try {
-    // non-browser UAs (node fetch default) get TTF, which satori can embed
     const css = await fetch(
-      "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap"
+      `https://fonts.googleapis.com/css2?family=${family}${axis}&display=swap`
     ).then((r) => r.text());
     const url = css.match(/url\((https:[^)]+\.ttf)\)/)?.[1];
     if (!url) return null;
@@ -28,20 +25,16 @@ async function loadFont(): Promise<ArrayBuffer | null> {
 }
 
 export default async function OpengraphImage() {
-  const font = await loadFont();
-  const tick = (pos: React.CSSProperties) => (
-    <div
-      style={{
-        position: "absolute",
-        width: 18,
-        height: 18,
-        borderColor: ACCENT,
-        borderStyle: "solid",
-        borderWidth: 0,
-        ...pos,
-      }}
-    />
-  );
+  const [serif, serifItalic, sans] = await Promise.all([
+    loadFont("Instrument+Serif"),
+    loadFont("Instrument+Serif", ":ital@1"),
+    loadFont("Schibsted+Grotesk", ":wght@500"),
+  ]);
+  const fonts = [
+    serif && { name: "Instrument Serif", data: serif, style: "normal" as const, weight: 400 as const },
+    serifItalic && { name: "Instrument Serif", data: serifItalic, style: "italic" as const, weight: 400 as const },
+    sans && { name: "Schibsted Grotesk", data: sans, style: "normal" as const, weight: 500 as const },
+  ].filter(Boolean) as { name: string; data: ArrayBuffer; style: "normal" | "italic"; weight: 400 | 500 }[];
 
   return new ImageResponse(
     (
@@ -52,83 +45,51 @@ export default async function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: 72,
-          backgroundColor: BG,
-          backgroundImage: `linear-gradient(${LINE} 1px, transparent 1px), linear-gradient(90deg, ${LINE} 1px, transparent 1px)`,
-          backgroundSize: "64px 64px",
-          fontFamily: font ? "JetBrains Mono" : "monospace",
-          position: "relative",
+          padding: "48px 64px 56px",
+          backgroundColor: PAPER,
+          color: INK,
+          fontFamily: "Schibsted Grotesk",
         }}
       >
-        {tick({ top: 36, left: 36, borderTopWidth: 2, borderLeftWidth: 2 })}
-        {tick({ top: 36, right: 36, borderTopWidth: 2, borderRightWidth: 2 })}
-        {tick({ bottom: 36, left: 36, borderBottomWidth: 2, borderLeftWidth: 2 })}
-        {tick({ bottom: 36, right: 36, borderBottomWidth: 2, borderRightWidth: 2 })}
-
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
-            alignItems: "center",
-            fontSize: 22,
-            letterSpacing: 6,
-            color: FAINT,
+            fontSize: 24,
+            paddingBottom: 18,
+            borderBottom: `2px solid ${INK}`,
           }}
         >
-          <span>OPERATIONAL MANIFEST</span>
-          <span style={{ color: ACCENT }}>v3.0</span>
+          <span>Issue №26</span>
+          <span>Bangalore, India</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div
             style={{
-              fontSize: 110,
-              fontWeight: 500,
-              lineHeight: 1.02,
-              letterSpacing: -2,
-              color: INK,
               display: "flex",
-              flexDirection: "column",
+              fontFamily: "Instrument Serif",
+              fontSize: 196,
+              lineHeight: 0.9,
+              letterSpacing: -4,
             }}
           >
-            <span>MEHUL</span>
-            <span>DADLANI</span>
+            <span>{profile.first}&nbsp;</span>
+            <span style={{ fontStyle: "italic" }}>{profile.last}</span>
           </div>
-          <div style={{ marginTop: 28, fontSize: 28, color: MUTED }}>
-            {"> Product engineer — Flutter · Web3 · Security"}
+          <div style={{ display: "flex", marginTop: 32, fontSize: 32, color: MUTED, maxWidth: 980 }}>
+            {profile.lead}
           </div>
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            fontSize: 22,
-            color: FAINT,
-          }}
-        >
-          <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: 12,
-                backgroundColor: ACCENT,
-                display: "flex",
-              }}
-            />
-            <span style={{ color: ACCENT }}>OPEN TO WORK</span>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 26 }}>
+          <span>
+            {profile.role}, now at {profile.current}
           </span>
-          <span>mehuldadlani.dev</span>
+          <span style={{ color: ACCENT }}>mehuldadlani.dev</span>
         </div>
       </div>
     ),
-    {
-      ...size,
-      fonts: font
-        ? [{ name: "JetBrains Mono", data: font, weight: 500, style: "normal" }]
-        : undefined,
-    }
+    { ...size, fonts: fonts.length ? fonts : undefined }
   );
 }
