@@ -10,11 +10,11 @@ Recruiters, engineering hiring managers, founders, and fellow builders who land 
 
 ## Product Purpose
 
-A personal-brand portfolio that makes Mehul look unmistakably impressive at a glance and rewards a deeper read. It exists to establish a single, memorable identity: a **product engineer who ships mobile end-to-end (Flutter), with a genuine Web3 and security spine** and a track record of real production ownership (100K+ install app, 50+ releases) plus hackathon wins. Success = a visitor leaving able to repeat that one-line positioning, with the evidence to believe it.
+A personal portfolio that tells a recruiter, in the first screen and without JavaScript, who Mehul is (product engineer), where he works now (Confido Health), what he is good at (products end to end: mobile, native and the release train behind them) and where the CV is. One scroll later it shows the receipts, each linked to its proof: a 100K+ install app, 50+ production releases, a Mac browser with 2,600+ tests, five hackathon and CTF podiums. Success is a visitor who can repeat the positioning line and believes it.
 
 ## Brand Personality
 
-Confident, precise, and quietly cinematic. Voice is plain and concrete: numbers and shipped outcomes, not adjectives. Three words: **engineered, premium, distinctive**. It should feel like a focused instrument built by someone who sweats details, not a templated dev portfolio. Emotional goal: respect first, then intrigue.
+An instrument: confident, tactile and a little playful. The direction is called Signal. Voice is plain and specific, numbers over adjectives. Three words: **engineered, tactile, direct**. It should feel like a well-made device you want to pick up and press, while reading as fast as a timetable.
 
 ## Anti-references
 
@@ -26,12 +26,12 @@ Confident, precise, and quietly cinematic. Voice is plain and concrete: numbers 
 
 ## Design Principles
 
-1. **Show the receipts.** Lead with hard, verifiable numbers (100K+ users, 50+ releases, $2K+ won) over soft claims. Evidence is the design.
-2. **One sharp signal.** A single amber accent and one type system carry the whole identity. Restraint reads as confidence.
-3. **Own the intersection.** The mobile + web3 + security blend is the differentiator and must be unmissable, not buried in a skills list.
-4. **Depth, not decoration.** Motion and layering exist to create a premium, cinematic feel and guide attention, never as filler.
-5. **Dodge the category reflex.** If the aesthetic is guessable from "web3 + security portfolio," rework it.
+1. **Show the receipts.** Hard, verifiable numbers, each linked to its source. `lib/content.ts` is the only source of words and numbers.
+2. **One signal.** Graphite, paper and a single chartreuse signal colour. On paper it is a highlight behind ink, never text.
+3. **Controls that do something.** The dial, the switch, the palette and the invert button all change the page. No decoration pretending to be data.
+4. **Recruiter first, play second.** Role, company, positioning, résumé and email are static HTML in the first viewport; the fun is progressive enhancement.
+5. **One entrance.** The name resolves once. After that, motion is only feedback.
 
 ## Accessibility & Inclusion
 
-WCAG AA minimum for all text (body >= 4.5:1, large text >= 3:1); target AAA for primary copy. Full `prefers-reduced-motion` support: every reveal and micro-interaction degrades to instant/crossfade. Keyboard-navigable, visible focus states, semantic landmarks, and meaningful alt text. The single amber accent is never the sole carrier of meaning (paired with text/weight).
+WCAG AA minimum for all text (body >= 4.5:1, large text >= 3:1); target AAA for primary copy. Full `prefers-reduced-motion` support: the entrance, the invert wipe, smooth scrolling and the progress line are all removed. Keyboard-navigable, visible focus states, semantic landmarks, and meaningful alt text. The signal colour is never the sole carrier of meaning: every status LED sits next to its text label. Sound is opt-in and off by default.

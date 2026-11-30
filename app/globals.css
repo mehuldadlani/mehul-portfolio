@@ -1,53 +1,121 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Tokens — deep navy "blueprint", pale-blue ink, technical
+   Signal — graphite + paper, one chartreuse signal colour.
+   Sections switch surface with .theme-dark / .theme-paper.
    ============================================================ */
 :root {
-  --bg: oklch(0.155 0.014 262);
-  --bg-deep: oklch(0.115 0.012 262);
-  --surface: oklch(0.205 0.016 262);
-  --surface-2: oklch(0.26 0.018 262);
+  --graphite: #0e0e0f;
+  --paper: #ecebe6;
+  --ink: #111112;
+  --signal: #d4ff3a;
+  --lcd: #070807;
 
-  --ink: oklch(0.96 0.006 250);
-  --muted: oklch(0.73 0.012 250);
-  --faint: oklch(0.55 0.014 252);
-
-  --accent: oklch(0.83 0.13 230);
-  --accent-bright: oklch(0.91 0.12 224);
-
-  --line: oklch(0.95 0.02 250 / 0.1);
-  --line-strong: oklch(0.95 0.02 250 / 0.22);
-  --grid-line: oklch(0.95 0.02 250 / 0.045);
-
-  --font-nippo: "Nippo";
-
-  --z-base: 0;
-  --z-nav: 50;
-  --z-overlay: 60;
-  --z-grain: 70;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: 1rem;
 }
+@media (min-width: 640px) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 2.5rem;
+  }
+}
+
+@layer components {
+/* Surfaces. .theme-dark and .theme-paper swap when the visitor inverts
+   the page (html[data-flip]); .theme-device is hardware and never swaps;
+   .theme-signal is the one full-signal surface. */
+.theme-dark,
+.theme-device,
+:root[data-flip] .theme-paper {
+  --bg: var(--graphite);
+  --fg: #f2f1ec;
+  --muted: #a9a8a1; /* 8.0:1 on graphite */
+  --faint: #8b8a84; /* 5.6:1 on graphite */
+  --line: rgb(242 241 236 / 0.14);
+  --line-strong: rgb(242 241 236 / 0.3);
+  --raise: #18181a;
+  --mark-text: var(--signal);
+  --mark-bg: transparent;
+  --signal-edge: var(--signal);
+  --led-edge: rgb(0 0 0 / 0.25);
+  color-scheme: dark;
+}
+
+.theme-paper,
+.theme-signal,
+:root[data-flip] .theme-dark {
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --muted: #4f4e49; /* 6.9:1 on paper */
+  --faint: #66655f; /* 4.9:1 on paper */
+  --line: rgb(17 17 18 / 0.16);
+  --line-strong: rgb(17 17 18 / 0.85);
+  --raise: #e0ded6;
+  --mark-text: var(--ink); /* signal is a fill on paper, never text */
+  --mark-bg: var(--signal);
+  --signal-edge: var(--ink);
+  --led-edge: var(--ink);
+  color-scheme: light;
+}
+
+.theme-signal {
+  --bg: var(--signal);
+  --muted: #2f3312;
+  --raise: #c6f02c;
+}
+
+.theme-dark,
+.theme-paper,
+.theme-signal {
+  background: var(--bg);
+  color: var(--fg);
+}
+.theme-device {
+  color: var(--fg);
+}
+
+/* signal-coloured words: lime text on graphite, lime highlight on paper */
+.sig {
+  color: var(--mark-text);
+  background: var(--mark-bg);
+  border-radius: 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.sig-num {
+  color: var(--mark-text);
+}
+} /* end layer */
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-bg-deep: var(--bg-deep);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
+  --color-graphite: var(--graphite);
+  --color-paper: var(--paper);
   --color-ink: var(--ink);
+  --color-signal: var(--signal);
+  --color-lcd: var(--lcd);
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
-  --color-accent: var(--accent);
-  --color-accent-bright: var(--accent-bright);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-raise: var(--raise);
 
-  --font-display: var(--font-nippo), var(--font-jetbrains-mono), sans-serif;
-  --font-mono: var(--font-jetbrains-mono), monospace;
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-dot: var(--font-doto), var(--font-geist-mono), ui-monospace, monospace;
 
-  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+@layer components {
 /* ============================================================
    Base
    ============================================================ */
@@ -56,33 +124,30 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: smooth; /* fallback when Lenis is off; lenis.css resets it while active */
   -webkit-text-size-adjust: 100%;
+  background: var(--graphite);
 }
 
 body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
-  /* faint blueprint grid */
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 64px 64px;
-  background-position: center top;
+  overflow-x: clip;
+  font-optical-sizing: auto;
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--bg-deep);
+  background: var(--signal);
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 2px solid var(--mark-text, var(--signal));
   outline-offset: 3px;
+  border-radius: 2px;
 }
 
 a {
@@ -90,205 +155,519 @@ a {
   text-decoration: none;
 }
 
-.font-display {
-  font-family: var(--font-display);
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li {
+  text-wrap: pretty;
+}
+
+[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+.wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: var(--gutter);
+}
+
+/* data voice: mono, tabular. Only for measurements, dates, keys. */
+.data {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* dot-matrix numerals */
+.dot {
+  font-family: var(--font-dot);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* section headings: big grotesk, no eyebrow */
+.h-section {
+  font-size: clamp(4.5rem, 19vw, 15rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.055em;
+  margin-left: -0.04em;
+}
+
+/* inline text link */
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--line-strong);
+  transition: text-decoration-color 160ms ease, background-color 160ms ease;
+}
+.link:hover {
+  text-decoration-color: currentColor;
+}
+.link:hover {
+  color: var(--mark-text);
+  background: var(--mark-bg);
+}
+
+/* highlighter: how the signal colour appears on paper */
+.hl {
+  background: var(--signal);
+  color: var(--ink);
+  padding: 0.05em 0.3em;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 /* ============================================================
-   Technical / blueprint utilities
+   Pressables
    ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0 1.15rem;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-ui), background-color 160ms ease,
+    border-color 160ms ease, color 160ms ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-signal {
+  background: var(--signal);
+  border-color: var(--signal-edge);
+  color: var(--ink);
+}
+.btn-signal:hover {
+  background: #e2ff7a;
+}
+.btn-ghost:hover {
+  border-color: var(--fg);
+  background: var(--raise);
+}
+.press {
+  transition: transform 140ms var(--ease-ui);
+}
+.press:active {
+  transform: scale(0.97);
+}
 
-/* mono label */
-.label {
+/* key caps */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.35rem;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--faint);
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--muted);
 }
 
-/* panel with corner ticks (blueprint frame) */
-.panel {
-  position: relative;
-  background:
-    color-mix(in oklab, var(--bg-deep) 72%, transparent);
-  border: 1px solid var(--line);
-  backdrop-filter: blur(2px);
-}
-.tick::before,
-.tick::after,
-.tick > .tick-b::before,
-.tick > .tick-b::after {
-  content: "";
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-color: var(--accent);
-  border-style: solid;
-  border-width: 0;
-}
-.tick::before {
-  top: -1px;
-  left: -1px;
-  border-top-width: 1px;
-  border-left-width: 1px;
-}
-.tick::after {
-  top: -1px;
-  right: -1px;
-  border-top-width: 1px;
-  border-right-width: 1px;
-}
-.tick > .tick-b::before {
-  bottom: -1px;
-  left: -1px;
-  border-bottom-width: 1px;
-  border-left-width: 1px;
-}
-.tick > .tick-b::after {
-  bottom: -1px;
-  right: -1px;
-  border-bottom-width: 1px;
-  border-right-width: 1px;
-}
-
-/* dashed hairline */
-.dash {
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--line-strong) 0 6px,
-    transparent 6px 12px
-  );
-  height: 1px;
-}
-
-/* link underline sweep */
-.link-sweep {
-  position: relative;
-}
-.link-sweep::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  height: 1px;
-  width: 100%;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.4s var(--ease-out-quint);
-}
-.link-sweep:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-/* pointer spotlight inside panels (hover-capable pointers only) */
-.spot-glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.4s var(--ease-out-quint);
-  background: radial-gradient(
-    220px circle at var(--mx, 50%) var(--my, 50%),
-    oklch(0.83 0.13 230 / 0.07),
-    transparent 70%
-  );
-}
-@media (hover: hover) and (pointer: fine) {
-  .spotlight:hover > .spot-glow {
-    opacity: 1;
-  }
-}
-
-/* blinking caret / status dot */
-.blink {
-  animation: blink 1.4s steps(2, start) infinite;
-}
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-/* custom cursor — blueprint focus reticle */
-.cursor-none,
-.cursor-none * {
-  cursor: none !important;
-}
-.reticle {
-  position: absolute;
-  width: 24px;
-  height: 24px;
-  transform: translate(-50%, -50%) scale(1);
-  transition:
-    width 0.28s var(--ease-out-quint),
-    height 0.28s var(--ease-out-quint),
-    transform 0.12s ease;
-}
-.reticle[data-hover="true"] {
-  width: 46px;
-  height: 46px;
-}
-.reticle[data-down="true"] {
-  transform: translate(-50%, -50%) scale(0.8);
-}
-.r-corner {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border: 1.5px solid var(--accent);
-}
-.r-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
-.r-tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
-.r-bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
-.r-br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
-.r-dot {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 3px;
-  height: 3px;
+/* ============================================================
+   Status LED — always paired with a text label
+   ============================================================ */
+.led {
+  display: inline-block;
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
   border-radius: 50%;
-  background: var(--accent);
-  transform: translate(-50%, -50%);
-  transition: opacity 0.2s ease;
+  background: var(--signal);
+  box-shadow: inset 0 0 0 1px var(--led-edge);
 }
-.reticle[data-hover="true"] .r-dot {
-  opacity: 0;
+.led[data-state="released"] {
+  background: var(--fg);
 }
-@media (hover: none), (pointer: coarse) {
-  .reticle {
+.led[data-state="in progress"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--fg);
+}
+
+/* ============================================================
+   The name — dot-matrix letters resolve into the grotesk once,
+   then each letter flips back to dot-matrix under the pointer.
+   ============================================================ */
+.name {
+  --wght: 800;
+  font-weight: var(--wght);
+  font-variation-settings: "wdth" 100;
+  /* two lines on phones: sized so "Dadlani" spans the column */
+  font-size: min(calc((100vw - var(--gutter) * 2) / 3.08), 11rem);
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  text-wrap: nowrap;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (min-width: 768px) {
+  .name {
+    /* one line: sized so the full name spans the column */
+    font-size: calc((min(100vw, 1440px) - var(--gutter) * 2) / 5.78);
+  }
+  .name br {
+    display: none;
+  }
+  .name .sp {
+    display: inline-block;
+    width: 0.22em;
+  }
+}
+@media (max-width: 767.98px) {
+  .name .sp {
     display: none;
   }
 }
 
-::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
+.ch {
+  position: relative;
+  display: inline-block;
+  transition: color 260ms ease 320ms;
 }
-::-webkit-scrollbar-track {
-  background: var(--bg-deep);
+.ch::after {
+  content: attr(data-ch);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-dot);
+  font-weight: 900;
+  font-size: 0.86em;
+  letter-spacing: 0;
+  color: var(--signal);
+  opacity: 0;
+  transition: opacity 260ms ease 320ms;
+  pointer-events: none;
 }
-::-webkit-scrollbar-thumb {
-  background: var(--surface-2);
-  border: 3px solid var(--bg-deep);
-  border-radius: 999px;
+@media (hover: hover) {
+  .ch:hover {
+    color: transparent;
+    transition: none;
+  }
+  .ch:hover::after {
+    opacity: 1;
+    transition: none;
+  }
+}
+.ch.on {
+  color: transparent;
+  transition: none;
+}
+.ch.on::after {
+  opacity: 1;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ch {
+    animation: ch-ink 90ms steps(1, end) backwards;
+    animation-delay: calc(var(--i) * 42ms + 180ms);
+  }
+  .ch::after {
+    animation: ch-dot 90ms steps(1, end) backwards;
+    animation-delay: calc(var(--i) * 42ms + 180ms);
+  }
+}
+@keyframes ch-ink {
+  from {
+    color: transparent;
+  }
+}
+@keyframes ch-dot {
+  from {
+    opacity: 1;
+  }
+}
+
+/* ============================================================
+   Readout — the LCD
+   ============================================================ */
+.lcd {
+  background-color: var(--lcd);
+  background-image: radial-gradient(rgb(212 255 58 / 0.07) 1px, transparent 1.2px);
+  background-size: 6px 6px;
+  border-radius: 8px;
+  box-shadow: inset 0 2px 10px rgb(0 0 0 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  color: var(--signal);
+  font-family: var(--font-dot);
+  font-weight: 900;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.lcd dt {
+  color: #a3b46a; /* 8.6:1 on lcd */
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .colon {
+    animation: colon 2s steps(1, end) infinite;
+  }
+}
+@keyframes colon {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ============================================================
+   Faceplate + controls
+   ============================================================ */
+.faceplate {
+  background: linear-gradient(180deg, #1c1c1e 0%, #151516 100%);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 16px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 48px -24px rgb(0 0 0 / 0.8);
+}
+
+.knob {
+  position: relative;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  background: radial-gradient(circle at 50% 35%, #0b0b0c, #050505);
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.9), 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.knob:active {
+  cursor: grabbing;
+}
+.knob:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+.knob-cap {
+  position: absolute;
+  inset: 0.5rem;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    #3a3a3d,
+    #232325 20%,
+    #38383b 38%,
+    #1e1e20 55%,
+    #3a3a3d 72%,
+    #232325 88%,
+    #3a3a3d
+  );
+  box-shadow: 0 6px 12px -2px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.18),
+    inset 0 -1px 0 rgb(0 0 0 / 0.6);
+}
+.knob-cap::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0.35rem;
+  width: 3px;
+  height: 0.95rem;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--signal);
+}
+
+/* physical slide switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 3.5rem;
+  height: 2rem;
+  border-radius: 1rem;
+  background: #050505;
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.9), 0 1px 0 rgb(255 255 255 / 0.08);
+  cursor: pointer;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 0.25rem;
+  left: 0.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #4a4a4e, #29292b);
+  box-shadow: 0 3px 6px -1px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.22);
+  transition: transform 180ms var(--ease-ui), background-color 180ms ease;
+}
+.switch[aria-checked="true"]::after {
+  transform: translateX(1.5rem);
+  background: linear-gradient(180deg, #e3ff80, #c2ee22);
+}
+.switch:active::after {
+  width: 1.7rem;
+}
+.switch[aria-checked="true"]:active::after {
+  transform: translateX(1.3rem);
+}
+
+/* ============================================================
+   Command palette
+   ============================================================ */
+.palette {
+  margin: 12vh auto auto;
+  width: min(38rem, calc(100vw - 1.5rem));
+  max-height: min(34rem, 76vh);
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 14px;
+  background: #151516;
+  color: #f2f1ec;
+  outline: none;
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.75);
+  overflow: hidden;
+}
+.palette[open] {
+  display: flex;
+  flex-direction: column;
+}
+.palette::backdrop {
+  background: rgb(8 8 9 / 0.6);
+}
+.palette [role="option"][aria-selected="true"] {
+  background: rgb(255 255 255 / 0.08);
+}
+.palette [role="option"][aria-selected="true"] .opt-mark {
+  background: var(--signal);
+}
+
+/* Invert: the new surface wipes out from the control that was pressed. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: wipe 620ms var(--ease-out) both;
+}
+@keyframes wipe {
+  from {
+    clip-path: circle(0 at var(--wipe-x, 50%) var(--wipe-y, 0%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--wipe-x, 50%) var(--wipe-y, 0%));
+  }
+}
+
+/* email in the contact block: sized to span the column */
+.mail-xl {
+  font-size: calc((100vw - var(--gutter) * 2) / 6.95);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+@media (min-width: 768px) {
+  .mail-xl {
+    font-size: calc((min(100vw, 1440px) - var(--gutter) * 2) / 11.45);
+  }
+  .mail-xl br {
+    display: none;
+  }
+}
+
+/* reading progress, CSS scroll-driven where supported */
+.progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 55;
+      height: 3px;
+      background: var(--signal);
+      transform-origin: 0 50%;
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* toast */
+.toast {
+  transition: opacity 200ms ease, transform 200ms var(--ease-ui);
+}
+.toast[data-show="false"] {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+/* ============================================================
+   Bits
+   ============================================================ */
+.shot {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--raise);
+  overflow: hidden;
+}
+
+.row-link {
+  transition: background-color 160ms ease;
+}
+.row-link:hover {
+  background: var(--raise);
+}
+.row-link .arrow {
+  transition: transform 200ms var(--ease-ui);
+}
+.row-link:hover .arrow {
+  transform: translate(2px, -2px);
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .blink {
-    animation: none;
-  }
-  .link-sweep::after {
-    transition: none;
-  }
-  * {
-    animation-duration: 0.001ms !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }
+} /* end layer */
