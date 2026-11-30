@@ -37,7 +37,7 @@ export function Knob({ label, min, max, step, value, onChange, valueText, travel
   const angle = ((value - min) / (max - min)) * SWEEP - SWEEP / 2;
 
   return (
-    <div className="relative grid h-[7rem] w-[7rem] flex-none place-items-center">
+    <div className="relative grid h-24 w-24 flex-none sm:h-28 sm:w-28 place-items-center">
       <svg viewBox="0 0 112 112" className="absolute inset-0 h-full w-full" aria-hidden>
         {Array.from({ length: TICKS }, (_, i) => {
           const a = (i / (TICKS - 1)) * SWEEP - SWEEP / 2;

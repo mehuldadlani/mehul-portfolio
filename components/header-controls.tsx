@@ -47,9 +47,9 @@ export function HeaderControls() {
         aria-keyshortcuts="Meta+K Control+K"
         className="press flex h-11 items-center gap-1.5 rounded-[10px] border border-line px-3 text-[0.9375rem] font-medium hover:border-line-strong hover:bg-white/8"
       >
-        <span className="md:hidden">Menu</span>
-        <span className="hidden text-muted md:inline">Search</span>
-        <span className="kbd ml-1 hidden md:inline-flex">⌘K</span>
+        <span className="lg:hidden">Menu</span>
+        <span className="hidden text-muted lg:inline">Search</span>
+        <span className="kbd ml-1 hidden lg:inline-flex">⌘K</span>
       </button>
     </>
   );

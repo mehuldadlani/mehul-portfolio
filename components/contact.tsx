@@ -12,7 +12,7 @@ export function Contact() {
         <h2 id="contact-h" className="h-section">
           Contact
         </h2>
-        <p className="mt-5 max-w-[44ch] text-xl font-medium leading-snug md:text-2xl">
+        <p className="mt-8 max-w-[44ch] text-xl font-medium leading-snug md:mt-12 md:text-2xl">
           Hiring, or building something across mobile and native? Email is the fastest way to
           reach me.
         </p>

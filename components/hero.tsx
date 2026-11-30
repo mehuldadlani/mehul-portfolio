@@ -38,8 +38,8 @@ export function Hero() {
         </h1>
         <NameFx targetId={NAME_ID} />
 
-        <div className="mt-5 grid gap-7 pb-10 md:mt-12 md:grid-cols-12 md:gap-10 md:pb-16">
-          <div className="md:col-span-7">
+        <div className="mt-5 grid gap-7 pb-10 md:mt-12 md:pb-16 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-7">
             <p className="max-w-[22ch] text-[1.5rem] font-semibold leading-[1.12] tracking-[-0.025em] sm:text-[2rem] lg:text-[2.6rem]">
               {profile.role} at{" "}
               <span className="sig whitespace-nowrap">{profile.current}</span>. I build
@@ -67,7 +67,7 @@ export function Hero() {
             </p>
           </div>
 
-          <div className="md:col-span-5 lg:col-span-4 lg:col-start-9">
+          <div className="max-w-[26rem] lg:col-span-5 lg:max-w-none xl:col-span-4 xl:col-start-9">
             <div className="faceplate theme-device p-2">
               <dl className="lcd grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 px-4 py-4 text-[1.125rem] leading-tight sm:px-5 sm:text-[1.3125rem]">
                 <dt>Now</dt>

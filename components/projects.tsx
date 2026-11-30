@@ -1,5 +1,6 @@
 import { projects, type Project } from "@/lib/content";
 import { ShotGallery } from "@/components/shot-gallery";
+import { blurFor } from "@/lib/shots";
 import { NotchDemo } from "@/components/notch-demo";
 import { ArrowDown, ArrowUpRight } from "@/components/icons";
 
@@ -21,10 +22,10 @@ function Spec({ p }: { p: Project }) {
       aria-labelledby={`${p.id}-h`}
       className="grid gap-x-10 gap-y-8 border-b border-line py-10 last:border-b-0 md:py-14 lg:grid-cols-12"
     >
-      <header className="lg:col-span-4">
+      <header className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
         <h3
           id={`${p.id}-h`}
-          className="text-[3.5rem] font-extrabold leading-[0.9] tracking-[-0.045em] sm:text-[5rem]"
+          className="h-display text-[3.5rem] font-extrabold leading-[0.9] tracking-normal sm:text-[clamp(3.25rem,6vw,5rem)]"
         >
           {p.name}
         </h3>
@@ -54,7 +55,7 @@ function Spec({ p }: { p: Project }) {
       </header>
 
       <div className="lg:col-span-8">
-        {wide && <ShotGallery shots={p.shots} labels={galleryLabels[p.id] ?? p.shots.map((s) => s.alt)} />}
+        {wide && <ShotGallery shots={p.shots.map((s) => ({ ...s, blur: blurFor(s.src) }))} labels={galleryLabels[p.id] ?? p.shots.map((s) => s.alt)} />}
 
         <div className={`grid gap-x-10 gap-y-8 ${wide ? "mt-9" : ""} ${p.id === "notch" ? "md:grid-cols-2" : ""}`}>
           {p.id === "notch" && <NotchDemo />}
@@ -102,17 +103,17 @@ export function Projects() {
             <li key={p.id} className="border-b border-line">
               <a
                 href={`#${p.id}`}
-                className="row-link grid min-h-14 grid-cols-[1fr_auto] items-center gap-x-6 px-1 py-2 sm:grid-cols-[14rem_1fr_9rem_4rem_auto] sm:px-3"
+                className="row-link grid min-h-14 grid-cols-[1fr_auto] items-center gap-x-6 px-1 py-2 md:grid-cols-[14rem_1fr_9rem_4rem_auto] md:px-3"
               >
-                <span className="text-xl font-bold tracking-[-0.02em] sm:text-2xl">{p.name}</span>
-                <span className="hidden text-[1.0625rem] text-muted sm:block">{p.kind}</span>
-                <span className="hidden items-center gap-2.5 text-[1.0625rem] sm:flex">
+                <span className="text-xl font-bold tracking-[-0.02em] md:text-2xl">{p.name}</span>
+                <span className="hidden text-[1.0625rem] text-muted md:block">{p.kind}</span>
+                <span className="hidden items-center gap-2.5 text-[1.0625rem] md:flex">
                   <span className="led" data-state={p.status} />
                   {statusLabel[p.status]}
                 </span>
-                <span className="data hidden text-muted sm:block">{p.year}</span>
+                <span className="data hidden text-muted md:block">{p.year}</span>
                 <span className="flex items-center gap-3 text-muted">
-                  <span className="text-[0.9375rem] sm:hidden">{p.kind}</span>
+                  <span className="text-[0.9375rem] md:hidden">{p.kind}</span>
                   <ArrowDown />
                 </span>
               </a>

@@ -197,8 +197,22 @@ li {
   font-size: clamp(4.5rem, 19vw, 15rem);
   font-weight: 800;
   line-height: 0.8;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.01em;
   margin-left: -0.04em;
+}
+/* Display type. The face has an optical-size axis: left on auto, glyphs
+   widen as the type shrinks, so "sized to span the column" only holds at
+   one width. Pinned, the formulas below are linear in the viewport.
+   Kerning and ligatures are off because at weight 800 the kerned pairs
+   (ly, fi, je) close up until the letters touch. Tracking on these is
+   tuned so the tightest pair keeps a visible gap; do not go tighter. */
+.name,
+.mail-xl,
+.h-section,
+.h-display {
+  font-variation-settings: "opsz" 96, "wdth" 100;
+  font-kerning: none;
+  font-variant-ligatures: none;
 }
 
 /* inline text link */
@@ -313,11 +327,10 @@ li {
 .name {
   --wght: 800;
   font-weight: var(--wght);
-  font-variation-settings: "wdth" 100;
   /* two lines on phones: sized so "Dadlani" spans the column */
-  font-size: min(calc((100vw - var(--gutter) * 2) / 3.08), 11rem);
+  font-size: min(calc((100vw - var(--gutter) * 2) / 3.15), 11rem);
   line-height: 0.84;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
   text-wrap: nowrap;
   white-space: nowrap;
   user-select: none;
@@ -326,7 +339,7 @@ li {
 @media (min-width: 768px) {
   .name {
     /* one line: sized so the full name spans the column */
-    font-size: calc((min(100vw, 1440px) - var(--gutter) * 2) / 5.78);
+    font-size: calc((min(100vw, 1440px) - var(--gutter) * 2) / 5.99);
   }
   .name br {
     display: none;
@@ -444,8 +457,8 @@ li {
 
 .knob {
   position: relative;
-  width: 5.5rem;
-  height: 5.5rem;
+  width: calc(100% - 1.5rem);
+  height: calc(100% - 1.5rem);
   border-radius: 50%;
   touch-action: none;
   cursor: grab;
@@ -576,14 +589,15 @@ li {
 
 /* email in the contact block: sized to span the column */
 .mail-xl {
-  font-size: calc((100vw - var(--gutter) * 2) / 6.95);
+  /* two lines until 1024: sized so "mehuldadlani13" spans the column */
+  font-size: min(calc((100vw - var(--gutter) * 2) / 6.9), 7rem);
   font-weight: 800;
   line-height: 0.9;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.005em;
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .mail-xl {
-    font-size: calc((min(100vw, 1440px) - var(--gutter) * 2) / 11.45);
+    font-size: calc((min(100vw, 1440px) - var(--gutter) * 2) / 12.45);
   }
   .mail-xl br {
     display: none;

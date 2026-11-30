@@ -18,7 +18,7 @@ export function HeroControls({ targetId }: { targetId: string }) {
   }, [targetId, weight]);
 
   return (
-    <div className="flex items-center gap-4 px-4 py-3 sm:gap-5 sm:px-5">
+    <div className="flex min-w-0 items-center gap-4 px-4 py-3 sm:gap-5 sm:px-5">
       <Knob
         label="Name weight"
         min={MIN}

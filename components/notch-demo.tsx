@@ -46,14 +46,14 @@ export function NotchDemo() {
           </span>
         </div>
       </div>
-      <div role="group" aria-label="Cutout type" className="mt-3 flex flex-wrap gap-2">
+      <div role="group" aria-label="Cutout type" className="mt-3 grid grid-cols-3 gap-2">
         {shapes.map((shape, i) => (
           <button
             key={shape.id}
             type="button"
             aria-pressed={i === active}
             onClick={() => setActive(i)}
-            className={`press min-h-11 rounded-[10px] border px-4 text-[0.9375rem] font-semibold transition-colors ${
+            className={`press min-h-11 rounded-[10px] border px-2 text-[0.875rem] leading-tight font-semibold transition-colors ${
               i === active
                 ? "border-signal bg-signal text-ink"
                 : "border-line text-muted hover:border-line-strong hover:text-fg"

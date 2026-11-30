@@ -25,9 +25,9 @@ export function Receipts() {
                 <a
                   href={r.href}
                   {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-                  className="row-link grid min-h-[5.5rem] grid-cols-[8.75rem_1fr_auto] items-center gap-x-4 px-1 py-3 sm:grid-cols-[13rem_1fr_auto] sm:px-3"
+                  className="row-link grid min-h-[5.5rem] grid-cols-[8.75rem_1fr_auto] items-center gap-x-6 px-1 py-3 sm:grid-cols-[13rem_1fr_auto] sm:px-3"
                 >
-                  <span className="dot text-[2.25rem] leading-none sm:text-[3.75rem]">{r.value}</span>
+                  <span className="dot text-[2.25rem] leading-none sm:text-[3.25rem]">{r.value}</span>
                   <span className="text-[1.0625rem] font-medium leading-snug sm:text-xl">
                     {r.label}
                   </span>

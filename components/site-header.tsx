@@ -15,19 +15,17 @@ export function SiteHeader() {
   return (
     <header className="theme-device pointer-events-none fixed inset-x-0 top-0 z-50">
       <div className="wrap pt-3">
-        <div className="pointer-events-auto flex h-14 items-center gap-1 rounded-[14px] border border-white/12 bg-[#151516] pl-2 pr-1.5 shadow-[0_12px_32px_-16px_rgb(0_0_0/0.7)]">
+        <div className="pointer-events-auto flex h-14 min-w-0 items-center gap-1 rounded-[14px] border border-white/12 bg-[#151516] pl-2 pr-1.5 shadow-[0_12px_32px_-16px_rgb(0_0_0/0.7)]">
           <Link
             href="/#top"
             aria-label={`${profile.name}, back to top`}
             className="press flex h-11 items-center gap-2.5 rounded-[10px] px-2.5 font-extrabold tracking-[-0.03em] hover:bg-white/8"
           >
             <span className="led" />
-            <span className="text-[1.0625rem]">
-              MD<span className="sr-only"> {profile.name}</span>
-            </span>
+            <span className="text-[1.0625rem]">MD</span>
           </Link>
 
-          <nav aria-label="Sections" className="ml-2 hidden md:flex">
+          <nav aria-label="Sections" className="ml-2 hidden lg:flex">
             {nav.map((n) => (
               <a
                 key={n.href}
