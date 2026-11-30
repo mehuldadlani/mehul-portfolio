@@ -1,4 +1,4 @@
-import { projects, type Project } from "@/lib/content";
+import { profile, projects, type Project } from "@/lib/content";
 import { ShotGallery } from "@/components/shot-gallery";
 import { blurFor } from "@/lib/shots";
 import { NotchDemo } from "@/components/notch-demo";
@@ -58,7 +58,7 @@ function Spec({ p }: { p: Project }) {
         {wide && <ShotGallery shots={p.shots.map((s) => ({ ...s, blur: blurFor(s.src) }))} labels={galleryLabels[p.id] ?? p.shots.map((s) => s.alt)} />}
 
         <div className={`grid gap-x-10 gap-y-8 ${wide ? "mt-9" : ""} ${p.id === "notch" ? "md:grid-cols-2" : ""}`}>
-          {p.id === "notch" && <NotchDemo />}
+          {p.id === "notch" && <NotchDemo cv={profile.cv} />}
           <div>
             <p className="max-w-[40ch] text-[1.375rem] font-medium leading-snug tracking-[-0.015em] sm:text-[1.625rem]">
               {p.pitch}
