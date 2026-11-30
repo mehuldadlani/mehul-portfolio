@@ -3,6 +3,8 @@ import { profile, projects, receipts, work } from "@/lib/content";
 import { ArrowUpRight, Mail } from "@/components/icons";
 import { DragSheet } from "@/components/drag-sheet";
 import { Measure } from "@/components/measure";
+import { Marked, Note, markPhrase } from "@/components/markup";
+import { StampRow } from "@/components/stamp";
 
 const letters = (word: string) =>
   word.split("").map((c, i) => (
@@ -18,34 +20,41 @@ const currentRev = String.fromCharCode(64 + work.length);
 function TitleBlock() {
   const cell = "min-w-0 border-line px-2.5 py-2.5 [&>dd]:whitespace-nowrap";
   return (
+    <>
     <dl className="grid grid-cols-20 border border-line bg-deep/60 text-[0.95rem] leading-snug">
-      <div className={`${cell} col-span-14 border-b border-r`}>
+      <div data-cell className={`${cell} col-span-14 border-b border-r`}>
         <dt className="field">Drawn by</dt>
         <dd className="mt-1 font-medium">{profile.name}</dd>
       </div>
-      <div className={`${cell} col-span-6 border-b`}>
+      <div data-cell className={`${cell} col-span-6 border-b`}>
         <dt className="field">Dwg no.</dt>
         <dd className="num mt-1 text-sm">MD-01</dd>
       </div>
-      <div className={`${cell} col-span-10 border-b border-r`}>
+      <div data-cell className={`${cell} col-span-10 border-b border-r`}>
         <dt className="field">Role</dt>
         <dd className="mt-1 font-medium">{profile.role}</dd>
       </div>
-      <div className={`${cell} col-span-4 border-b border-r`}>
+      <div data-cell className={`${cell} col-span-4 border-b border-r`}>
         <dt className="field">Rev</dt>
-        <dd className="num mt-1 text-sm text-accent">{currentRev}</dd>
+        <dd className="num mt-1 text-sm text-accent">
+          <Marked kind="circle">{currentRev}</Marked>
+        </dd>
       </div>
-      <div className={`${cell} col-span-6 border-b`}>
+      <div data-cell className={`${cell} col-span-6 border-b`}>
         <dt className="field">Date</dt>
         <dd className="num mt-1 text-sm">{builtOn}</dd>
       </div>
-      <div className={`${cell} col-span-10 border-b border-r`}>
+      <div data-cell className={`${cell} col-span-10 border-b border-r`}>
         <dt className="field">Currently</dt>
         <dd className="mt-1 font-medium">{profile.current}</dd>
       </div>
-      <div className={`${cell} col-span-10 border-b`}>
+      <div data-cell className={`${cell} col-span-10 border-b`}>
         <dt className="field">Location</dt>
         <dd className="mt-1 font-medium">{profile.location}</dd>
+      </div>
+      <div data-qa="stamp-row" className="relative col-span-full border-b border-line px-2.5 pb-1.5 pt-2">
+        <dt className="field absolute left-2.5 top-2">Checked by</dt>
+        <StampRow />
       </div>
       <div className="col-span-full">
         <dt className="sr-only">CV</dt>
@@ -63,6 +72,8 @@ function TitleBlock() {
         </dd>
       </div>
     </dl>
+    <Note>rev {currentRev} and still tidy.</Note>
+    </>
   );
 }
 
@@ -135,7 +146,7 @@ export function Hero() {
 
   return (
     <section id="top" className="relative overflow-x-clip">
-      <div className="wrap pb-14 pt-8 md:pt-12 xl:pb-5 xl:pt-7">
+      <div className="wrap pb-10 pt-8 md:pb-14 md:pt-12 xl:pb-5 xl:pt-7">
         <div className="relative inline-block max-w-full xl:pr-12">
           <h1 className="name">
             <span className="sr-only">{profile.name}</span>
@@ -163,6 +174,7 @@ export function Hero() {
             <span className="dim-arrow end" />
           </div>
         </div>
+        <Note className="!mt-3">measured it myself. it&rsquo;s correct. R.</Note>
 
         <div className="mt-7 grid gap-x-10 gap-y-8 md:grid-cols-2 xl:mt-6 xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_minmax(300px,3fr)] xl:gap-x-8">
           <div className="min-w-0">
@@ -171,8 +183,12 @@ export function Hero() {
               <span className="text-muted">, {profile.location.split(",")[0]}</span>
             </p>
             <p className="mt-3 max-w-[26ch] font-display text-[1.7rem] font-medium leading-[1.12] tracking-[-0.01em] md:text-[2rem]">
-              {profile.lead}
+              {markPhrase(profile.lead, "the release train", "wavy")}
             </p>
+            <Note>
+              he owns the train too?
+              <small>yes. see Klydo.</small>
+            </Note>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
               <a href={profile.cv} target="_blank" rel="noreferrer" className="btn btn-redline">
                 Read the CV <ArrowUpRight width={16} height={16} aria-hidden />
@@ -230,13 +246,21 @@ export function Hero() {
               </DragSheet>
             </div>
             <p className="num text-xs text-faint md:hidden">3 sheets. Swipe →</p>
-            <p className="mt-2 hidden text-sm text-faint xl:[@media(pointer:fine)]:block">Pick up a sheet. It squares to the grid where you drop it.</p>
+            <p data-ruler-hint className="mt-2 hidden text-sm text-faint xl:[@media(pointer:fine)]:block">
+              Pick up a sheet. Hold Shift to measure anything.
+            </p>
           </div>
         </div>
       </div>
     </section>
   );
 }
+
+/* what the reviewer wrote next to two of the numbers */
+const receiptNotes: Record<string, string> = {
+  "50+": "50+?? checked. fine.",
+  "2,600+": "for a side project. noted.",
+};
 
 export function Receipts() {
   return (
@@ -247,15 +271,18 @@ export function Receipts() {
         </h2>
         <ul className="grid grid-cols-2 lg:grid-cols-4">
           {receipts.map((r, i) => (
-            <li key={r.label} className={`border-line-soft ${i % 2 ? "border-l pl-4 md:pl-6" : "pr-4 md:pr-6"} ${i === 2 ? "lg:pl-6" : ""} ${i > 1 ? "border-t lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
-              <a href={r.href} className="group flex h-full flex-col gap-2 py-6 md:py-8 xl:[@media(max-height:920px)]:py-5" {...(r.href?.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>
-                <span className="num text-[2.1rem] font-medium leading-none tracking-tight md:text-5xl">{r.value}</span>
+            <li key={r.label} className={`flex flex-col border-line-soft ${i % 2 ? "border-l pl-4 md:pl-6" : "pr-4 md:pr-6"} ${i === 2 ? "lg:pl-6" : ""} ${i > 1 ? "border-t lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
+              <a href={r.href} className="group flex flex-1 flex-col gap-2 py-6 md:py-8 xl:[@media(max-height:920px)]:py-5" {...(r.href?.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>
+                <span className="num text-[2.1rem] font-medium leading-none tracking-tight md:text-5xl">
+                  {receiptNotes[r.value] ? <Marked kind="circle">{r.value}</Marked> : r.value}
+                </span>
                 <span className="text-[0.95rem] leading-snug text-muted">{r.label}</span>
                 <span className="mt-auto inline-flex items-center gap-1 pt-1 text-sm text-faint transition-colors group-hover:text-accent">
                   {r.href?.startsWith("http") ? "Case study" : "See it below"}
                   <ArrowUpRight width={14} height={14} aria-hidden className={r.href?.startsWith("http") ? "" : "rotate-90"} />
                 </span>
               </a>
+              {receiptNotes[r.value] && <Note className="!mt-0 pb-5">{receiptNotes[r.value]}</Note>}
             </li>
           ))}
         </ul>

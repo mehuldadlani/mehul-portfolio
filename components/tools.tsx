@@ -4,6 +4,9 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { profile } from "@/lib/content";
 import { play, setSound, soundEnabled, subscribe } from "@/lib/sound";
 import { isVellum, subscribePrint, togglePrint } from "@/lib/print";
+import { drawMarks, isMarkup, subscribeMarkup, toggleMarkup } from "@/lib/markup";
+import { clearStamps } from "@/lib/stamp";
+import { PenIcon } from "@/components/markup-chip";
 
 type Cmd = {
   id: string;
@@ -17,6 +20,8 @@ type Cmd = {
 
 const emit = () => () => {};
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
+const finePointer = () => window.matchMedia("(pointer: fine)").matches;
+const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.matches("input,textarea,select") || t.isContentEditable);
 
 /* ⌘K chip, sound toggle and the palette itself. Sits in the nav. */
 export function Tools() {
@@ -29,6 +34,8 @@ export function Tools() {
   const sound = useSyncExternalStore(subscribe, soundEnabled, () => false);
   const mac = useSyncExternalStore(emit, isMac, () => true);
   const vellum = useSyncExternalStore(subscribePrint, isVellum, () => false);
+  const markup = useSyncExternalStore(subscribeMarkup, isMarkup, () => false);
+  const fine = useSyncExternalStore(emit, finePointer, () => false);
 
   const cmds = useMemo<Cmd[]>(() => {
     // a real anchor click, so smooth scrolling and scroll-margin both apply
@@ -79,6 +86,28 @@ export function Tools() {
         },
       },
       {
+        id: "markup",
+        group: "Do",
+        label: markup ? "Hide reviewer's markup" : "Show reviewer's markup",
+        words: "red pen notes review annotations",
+        hint: fine ? "M" : undefined,
+        run: () => {
+          toggleMarkup();
+          play("tick");
+        },
+      },
+      ...(fine ? [{ id: "ruler", group: "Do" as const, label: "Ruler (hold Shift)", words: "measure dimension pixels", hint: "hold Shift, move the pointer", run: () => {} }] : []),
+      {
+        id: "stamps",
+        group: "Do",
+        label: "Clear stamps",
+        words: "approval approve title block reset",
+        run: () => {
+          clearStamps();
+          play("snap");
+        },
+      },
+      {
         id: "sound",
         group: "Do",
         label: sound ? "Turn sound off" : "Turn sound on",
@@ -89,7 +118,7 @@ export function Tools() {
         stay: true,
       },
     ];
-  }, [sound, vellum]);
+  }, [sound, vellum, markup, fine]);
 
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -107,10 +136,52 @@ export function Tools() {
         if (!d) return;
         if (d.open) d.close();
         else show();
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || dlg.current?.open) return;
+      if (e.key.toLowerCase() === "m" && !e.repeat) {
+        toggleMarkup();
+        play("tick");
       }
     };
     window.addEventListener("keydown", onKey);
+    // a tab that reloads with markup on still needs its marks drawn
+    if (isMarkup()) drawMarks();
     return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  /* the ruler is its own chunk, fetched on the first Shift press with a mouse */
+  useEffect(() => {
+    if (!finePointer()) return;
+    const at = { x: 0, y: 0 };
+    let held = false;
+    let asked = false;
+    const move = (e: PointerEvent) => {
+      at.x = e.clientX;
+      at.y = e.clientY;
+    };
+    const stop = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.key === "Shift") held = false;
+    };
+    const down = (e: KeyboardEvent) => {
+      if (e.key !== "Shift") return;
+      held = true;
+      if (asked) return;
+      asked = true;
+      void import("@/components/ruler").then((m) => {
+        m.startRuler(at.x, at.y, held);
+        stop();
+      });
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return stop;
   }, []);
 
   function show() {
@@ -177,6 +248,22 @@ export function Tools() {
           <path d="M4 20 20 4v16Z" fill="currentColor" />
         </svg>
         <span className="sr-only lg:not-sr-only">{vellum ? "Vellum" : "Cyanotype"}</span>
+      </button>
+
+      <button
+        type="button"
+        data-qa="markup-btn"
+        onClick={() => {
+          toggleMarkup();
+          play("tick");
+        }}
+        aria-pressed={markup}
+        aria-label="Reviewer's markup"
+        aria-keyshortcuts="M"
+        className={`nav-tool hidden items-center gap-2 whitespace-nowrap px-2 text-sm transition-colors hover:text-ink md:inline-flex ${markup ? "text-accent" : "text-muted"}`}
+      >
+        <PenIcon />
+        <span className="sr-only xl:not-sr-only">Markup</span>
       </button>
 
       <button

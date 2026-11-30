@@ -1,6 +1,9 @@
 import Image from "next/image";
 import { work } from "@/lib/content";
 import { ArrowUpRight } from "@/components/icons";
+import { Mark, Note, markPhrase } from "@/components/markup";
+import { MarkupChip } from "@/components/markup-chip";
+import { Coffee } from "@/components/coffee";
 
 /* revision symbols on a drawing are triangles with the letter inside */
 function RevMark({ letter, current }: { letter: string; current: boolean }) {
@@ -16,10 +19,12 @@ function RevMark({ letter, current }: { letter: string; current: boolean }) {
 
 export function Work() {
   return (
-    <section id="work" className="paper">
+    <section id="work" className="paper relative overflow-clip">
       <div className="wrap py-20 md:py-28">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
           <h2 className="font-display text-6xl font-bold leading-none tracking-[-0.02em] md:text-8xl">Work</h2>
+          <Coffee />
+          <MarkupChip />
           <p className="max-w-sm text-muted">Revision history, newest first. Each job is a revision of the same drawing.</p>
         </div>
 
@@ -34,7 +39,8 @@ export function Work() {
             const letter = String.fromCharCode(64 + work.length - i);
             const current = w.end === null;
             return (
-              <li key={w.id} id={w.id} className="grid gap-x-0 gap-y-3 border-b border-line py-8 lg:grid-cols-[5rem_13rem_1fr] lg:py-10">
+              <li key={w.id} id={w.id} className="relative grid gap-x-0 gap-y-3 border-b border-line py-8 lg:grid-cols-[5rem_13rem_1fr] lg:grid-rows-[auto_1fr] lg:py-10">
+                {current && <Mark kind="cloud" />}
                 <div className="flex items-center gap-4 lg:block">
                   <RevMark letter={letter} current={current} />
                   <span className="sr-only">Revision {letter}</span>
@@ -44,7 +50,7 @@ export function Work() {
                   <p className="num pt-1 text-sm">{w.period}</p>
                   <p className="mt-1.5 max-w-[11rem] text-sm text-faint">{w.mode}</p>
                 </div>
-                <div>
+                <div className="lg:col-start-3 lg:row-span-2 lg:row-start-1">
                   <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                     <h3 className="font-display text-3xl font-bold leading-none md:text-4xl">{w.company}</h3>
                     {current ? (
@@ -61,7 +67,10 @@ export function Work() {
                       {w.points.map((p) => (
                         <li key={p} className="grid grid-cols-[1.25rem_1fr]">
                           <span aria-hidden className="mt-[0.72em] h-px w-2.5 bg-current" />
-                          <span>{p}</span>
+                          <span>
+                            {markPhrase(p, "weeks to hours", "underline")}
+                            {p.includes("weeks to hours") && <Note className="!mt-4">this one. lead with this.</Note>}
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -100,6 +109,8 @@ export function Work() {
                   )}
                   {w.note && <p className="mt-2 max-w-[62ch] text-sm text-faint">{w.note}</p>}
                 </div>
+                {/* from lg the note sits in the free gutter under the date */}
+                {current && <Note className="!mt-0 lg:col-start-2 lg:row-start-2 lg:max-w-[11rem]">latest rev. ask him in person.</Note>}
               </li>
             );
           })}

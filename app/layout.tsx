@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { Caveat, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { SITE, profile } from "@/lib/content";
 import { printBootScript } from "@/lib/print";
+import { markupBootScript } from "@/lib/markup";
 import "./globals.css";
 
 const nippo = localFont({
@@ -26,6 +27,16 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "700"],
   display: "swap",
+});
+
+/* the reviewer's handwriting. Not preloaded: only .note uses it, so the file
+   is fetched the first time markup is switched on */
+const caveat = Caveat({
+  variable: "--font-caveat",
+  subsets: ["latin"],
+  weight: ["600"],
+  display: "swap",
+  preload: false,
 });
 
 const title = `${profile.name}, ${profile.role}`;
@@ -63,9 +74,9 @@ const personJsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${nippo.variable} ${plex.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${nippo.variable} ${plex.variable} ${jetbrainsMono.variable} ${caveat.variable}`} suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: printBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: printBootScript + ";" + markupBootScript }} />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:bg-redline focus:px-4 focus:py-3 focus:font-semibold focus:text-night"

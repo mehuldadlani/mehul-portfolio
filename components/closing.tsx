@@ -1,13 +1,19 @@
 import { awards, education, profile, stack, currentYear } from "@/lib/content";
 import { ArrowUpRight, GitHub, LinkedIn } from "@/components/icons";
 import { CopyEmail, LocalTime } from "@/components/measure";
+import { Mark, Marked, Note } from "@/components/markup";
 
 export function Awards() {
   return (
     <section id="awards" className="border-t border-line bg-deep">
       <div className="wrap grid gap-x-16 gap-y-16 py-20 md:py-28 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <h2 className="font-display text-6xl font-bold leading-none tracking-[-0.02em] md:text-8xl">Awards</h2>
+          <h2 className="font-display text-6xl font-bold leading-none tracking-[-0.02em] md:text-8xl">
+            <Marked kind="tick" className="pr-[0.5em]">
+              Awards
+            </Marked>
+          </h2>
+          <Note className="!mt-5">5 podiums. no notes.</Note>
           <p className="mt-4 max-w-md text-muted">Five hackathon and capture-the-flag podiums.</p>
           <table className="mt-10 w-full border-collapse text-left">
             <thead>
@@ -57,7 +63,7 @@ const [mailUser, mailDomain] = profile.email.split("@");
 
 export function Contact() {
   return (
-    <section id="contact" className="redfield">
+    <section id="contact" className="redfield overflow-clip">
       <div className="wrap py-20 md:py-28">
         <h2 className="font-display text-6xl font-bold leading-none tracking-[-0.02em] md:text-8xl">Contact</h2>
         <p className="mt-5 max-w-xl text-lg font-medium">
@@ -66,11 +72,13 @@ export function Contact() {
 
         <a
           href={`mailto:${profile.email}`}
-          className="mt-10 block w-fit max-w-full font-display text-[11vw] font-bold leading-none tracking-[-0.02em] underline decoration-transparent decoration-2 underline-offset-[0.12em] transition-[text-decoration-color] duration-200 hover:decoration-current sm:whitespace-nowrap sm:text-[min(6.1vw,92px)]"
+          className="relative mt-10 block w-fit max-w-full font-display text-[11vw] font-bold leading-none tracking-[-0.02em] underline decoration-transparent decoration-2 underline-offset-[0.12em] transition-[text-decoration-color] duration-200 hover:decoration-current sm:whitespace-nowrap sm:text-[min(6.1vw,92px)]"
         >
           {mailUser}
           <wbr />@{mailDomain}
+          <Mark kind="arrow" />
         </a>
+        <Note className="!mt-7 mb-5">just email him.</Note>
         <div className="dim mt-5 !text-night" aria-hidden>
           <span className="dim-arrow" />
           <span className="dim-rule !animate-none" />
@@ -82,9 +90,7 @@ export function Contact() {
         </div>
 
         <ul className="mt-10 flex flex-wrap gap-3">
-          <li>
-            <CopyEmail />
-          </li>
+          <CopyEmail />
           <li>
             <a href={profile.cv} target="_blank" rel="noreferrer" className="btn !border-night !bg-night !text-[#f3f6fb]">
               Read the CV <ArrowUpRight width={16} height={16} aria-hidden />

@@ -551,6 +551,316 @@ dialog.palette::backdrop {
   }
 }
 
+/* ============================================================
+   Approval stamp
+   ============================================================ */
+.stamp-btn {
+  width: 100%;
+}
+.stamp-btn:not(:disabled):active {
+  transform: scale(0.97);
+}
+.stamp-in {
+  animation: stamp-in 180ms ease-out both;
+}
+@keyframes stamp-in {
+  from {
+    opacity: 0.4;
+    transform: scale(1.35);
+  }
+}
+
+/* ============================================================
+   Reviewer's markup. Notes are flow text, hidden until it is on.
+   Marks live inside what they mark.
+   ============================================================ */
+.note {
+  display: none;
+  max-width: 28ch;
+  margin-top: 0.9rem;
+  font-weight: 600;
+  font-size: 1.6rem;
+  line-height: 1.02;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+  color: var(--accent);
+  transform: rotate(-1.5deg);
+}
+.note small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 1.35rem;
+}
+.marked {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.mark {
+  display: none;
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--accent);
+  /* drawn like a pen stroke: wiped in from the left */
+  clip-path: inset(-12px 100% -12px -12px);
+}
+.mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+/* the handwriting is named only once markup is on, so the font file is not
+   fetched for hidden notes */
+html[data-markup] .note {
+  display: block;
+  font-family: var(--font-caveat), "Bradley Hand", "Segoe Print", cursive;
+}
+html[data-markup] .mark {
+  display: block;
+}
+.mark[data-drawn] {
+  clip-path: inset(-12px);
+  transition: clip-path 300ms ease-out var(--d, 0ms);
+}
+.mark-circle {
+  inset: -0.12em -0.32em -0.14em;
+  width: calc(100% + 0.64em);
+  height: calc(100% + 0.26em);
+}
+.mark-wavy,
+.mark-underline {
+  left: 0;
+  top: calc(100% - 0.06em);
+  width: 100%;
+  height: 0.24em;
+  min-height: 7px;
+}
+.mark-tick {
+  right: 0;
+  top: 0.08em;
+  width: 0.42em;
+  height: 0.42em;
+}
+.mark-arrow {
+  left: 0.9rem;
+  top: calc(100% + 1px);
+  width: 44px;
+  height: 15px;
+}
+/* revision cloud: four strips of scallops that repeat to fit any row */
+.mark-cloud {
+  inset: 5px -14px 6px;
+}
+.mark-cloud i {
+  position: absolute;
+  background: currentColor;
+}
+.mark-cloud i:nth-child(1),
+.mark-cloud i:nth-child(2) {
+  left: 9px;
+  right: 9px;
+  height: 9px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 9'%3E%3Cpath d='M0 8A13 7 0 0 1 26 8' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3C/svg%3E") 0 0 / 26px 9px round;
+}
+.mark-cloud i:nth-child(1) {
+  top: 0;
+}
+.mark-cloud i:nth-child(2) {
+  bottom: 0;
+  transform: scaleY(-1);
+}
+.mark-cloud i:nth-child(3),
+.mark-cloud i:nth-child(4) {
+  top: 9px;
+  bottom: 9px;
+  width: 9px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 26'%3E%3Cpath d='M8 0A7 13 0 0 0 8 26' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3C/svg%3E") 0 0 / 9px 26px round;
+}
+.mark-cloud i:nth-child(3) {
+  left: 0;
+}
+.mark-cloud i:nth-child(4) {
+  right: 0;
+  transform: scaleX(-1);
+}
+html[data-vt="markup"]::view-transition-new(root) {
+  animation: vt-in 150ms ease-out both;
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ============================================================
+   The ruler (hold Shift)
+   ============================================================ */
+.ruler {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ruler .dim {
+  position: absolute;
+  left: 0;
+  top: 0;
+  justify-content: center;
+  color: var(--redline);
+  filter: drop-shadow(0 0 1px var(--night));
+}
+.ruler .dim-rule {
+  min-width: 0;
+  min-height: 0;
+  animation: none;
+}
+.ruler .dim-label {
+  position: relative;
+  flex: none;
+  margin-inline: 0.4rem;
+  padding: 3px 6px;
+  background: var(--night);
+  color: #ffb3a0;
+}
+.ruler .dim-v .dim-label {
+  margin: 0.4rem 0;
+  padding: 6px 3px;
+}
+.ruler b {
+  font-weight: 500;
+}
+.ruler i {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 2px);
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  background: var(--night);
+  color: #f3f6fb;
+  font-style: normal;
+  white-space: nowrap;
+}
+.ruler i:empty {
+  display: none;
+}
+/* extension lines reach toward the thing being measured */
+.ruler .dim:not(.dim-v)::before,
+.ruler .dim:not(.dim-v)::after {
+  top: 2px;
+  bottom: -14px;
+  background: var(--redline);
+}
+.ruler .dim[data-below="true"]::before,
+.ruler .dim[data-below="true"]::after {
+  top: -4px;
+  bottom: 2px;
+}
+.ruler .dim-v::before,
+.ruler .dim-v::after {
+  left: -6px;
+  right: 2px;
+  background: var(--redline);
+}
+.ruler .dim-v[data-left="true"]::before,
+.ruler .dim-v[data-left="true"]::after {
+  left: 2px;
+  right: -6px;
+}
+
+/* ============================================================
+   Paper plane, coffee ring, exploded plate
+   ============================================================ */
+.plane {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  color: var(--night);
+  pointer-events: none;
+}
+
+.coffee {
+  position: absolute;
+  right: 0;
+  top: 0.4rem;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: calc(100% - 1.25rem);
+}
+.coffee-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+}
+/* in the cyanotype print the Work sheet is still paper; in vellum it is blue */
+html[data-print="vellum"] .coffee-ring {
+  mix-blend-mode: multiply;
+}
+.coffee-second {
+  transform: translate(13px, 9px) scale(0.82) rotate(40deg);
+  animation: vt-in 300ms ease-out both;
+}
+@media (min-width: 768px) {
+  .coffee {
+    top: 1.25rem;
+  }
+}
+@media (min-width: 1024px) {
+  /* between the heading and its intro, in the flow, so it can never cover either */
+  .coffee {
+    position: static;
+    flex: 1 1 0;
+    flex-direction: row;
+    align-items: flex-end;
+    min-width: 0;
+    max-width: none;
+    padding-left: 0.5rem;
+  }
+}
+
+.exploded {
+  view-timeline: --plate block;
+}
+.xp-lead {
+  stroke-dasharray: 1;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .xp-layer {
+      animation: explode linear both;
+      animation-timeline: --plate;
+      animation-range: entry 20% cover 50%;
+    }
+    .xp-lead {
+      animation: xp-draw linear both;
+      animation-timeline: --plate;
+      animation-range: entry 20% cover 50%;
+    }
+  }
+}
+@keyframes explode {
+  from {
+    transform: translateY(calc(var(--n) * 28px));
+  }
+}
+@keyframes xp-draw {
+  0%,
+  60% {
+    stroke-dashoffset: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* switching print: the new print wipes out from the switch, like a lamp moved */
 ::view-transition-old(root),
 ::view-transition-new(root) {
