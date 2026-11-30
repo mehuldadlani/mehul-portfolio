@@ -1,49 +1,55 @@
-# Design
+# Design: Pocket
 
-## Theme
+## Concept
 
-Dark only. A deep navy "blueprint" canvas with a faint 64px grid, layered surfaces for depth, lit by a single pale-blue accent. Mood: "midnight control room — a blueprint under glass, one instrument glowing pale blue, precise and quiet." Cinematic and premium without theatrics. Color strategy: **Restrained** (tinted-neutral architecture + one accent used deliberately, well under ~10% of surface).
+The portfolio of a mobile engineer, told through a phone. On screens 768px and wider, a large CSS-drawn phone (titanium frame, bezel, side buttons, Dynamic Island cutout) sits sticky beside the page. Each section of the page drives what the phone shows, so scrolling the résumé plays through a set of app screens:
 
-## Color
+| Section | `data-screen` | Phone shows | Island live activity |
+|---|---|---|---|
+| Hero | `lock` | Lock screen: IST clock, Screen Time widget, notifications (new job, 100K+ installs, Résumé.pdf) | compact |
+| Confido Health | `confido` | Lock screen | "New job: Confido Health 2026" |
+| Klydo, 3 steps | `klydo-feed` / `klydo-cats` / `klydo-ship` | Real Klydo screenshots | "Shipping v50…" with progress, then "Shipped v50 ✓" |
+| Earlier jobs | `update` | Settings › Software Update: "MehulOS 2026, now running Confido Health" | – |
+| OpenArc | `openarc` | Handoff: Mac window + "Continue on Mac" banner | "Handoff: OpenArc on Mac" |
+| notch | `notch` | Rings radiating from the cutout; the hardware cutout itself morphs between Dynamic Island, notch and hole-punch (auto-cycles, or use the segmented control in the section) | – |
+| ApplyOS | `applyos` | "Your reviewed shortlist is ready" notification | – |
+| Awards | `awards` | Each award as a notification | "Battery 12%. Coffee recommended." |
+| Contact | `contact` | Share sheet | "hi, recruiter 👋" |
 
-OKLCH throughout. One accent only (pale blue); neutrals carry everything else (Color Consistency Lock). Tokens live in `app/globals.css`.
+Below 768px the visitor is already holding a phone, so there is no phone-in-a-phone. The page itself behaves like an app: large titles, iOS grouped lists, a compact navigation bar that fades in once the hero title scrolls away, a bottom tab bar (Home, Work, Projects, Awards, Contact) with the active tab tracking scroll, the island as a toast at the top that announces each live activity once, and the contact section styled as a share sheet.
 
-| Role | OKLCH | Use |
-|---|---|---|
-| `--bg` | `oklch(0.155 0.014 262)` | Page canvas, deep navy |
-| `--bg-deep` | `oklch(0.115 0.012 262)` | Recessed fills, nav glass, panel bases |
-| `--surface` | `oklch(0.205 0.016 262)` | Panels, elevated sections |
-| `--surface-2` | `oklch(0.26 0.018 262)` | Higher elevation, hover fills |
-| `--ink` | `oklch(0.96 0.006 250)` | Primary text (>= 7:1 on bg) |
-| `--muted` | `oklch(0.73 0.012 250)` | Secondary text (>= 4.5:1 on bg) |
-| `--faint` | `oklch(0.55 0.014 252)` | Tertiary labels, metadata |
-| `--accent` | `oklch(0.83 0.13 230)` | Pale-blue accent: links, key marks, ticks, status |
-| `--accent-bright` | `oklch(0.91 0.12 224)` | Accent hover |
-| `--line` | `oklch(0.95 0.02 250 / 0.1)` | Hairline borders |
-| `--line-strong` | `oklch(0.95 0.02 250 / 0.22)` | Emphasis borders |
-| `--grid-line` | `oklch(0.95 0.02 250 / 0.045)` | Blueprint background grid |
+The phone is `aria-hidden`: everything it shows is also in the real HTML content beside it.
 
-Deliberately NOT violet (the web3 reflex) and NOT matrix green (the security reflex). The accent is never the sole carrier of meaning.
+## Humour
 
-## Typography
+Dry and clearly labelled. Screen Time ("14h coding, 2m social media", marked "self-reported"), "Your Mehul is up to date", "Battery 12%. Coffee recommended.", and a five-star review from "Mehul's mom" tagged "a joke review, not a real user". Tapping things that are not buttons (the phone screen, the Screen Time card, the review) gives a small haptic-style shake (plus `navigator.vibrate` where supported) and the island says "Scroll to unlock." / "Not a button. Nice try."
 
-Pairing on a real contrast axis: a display grotesk for headlines, a true monospace for everything else — body, labels, metrics, tags, wayfinding. The mono-dominant body is the "operational manifest" voice; body copy stays short (bullets, dossier lines), never long-form prose.
+## Colour
 
-- **Display:** Nippo (`--font-display`, via Fontshare), weights 400/500/700. Headlines and section titles only.
-- **Mono + Body:** JetBrains Mono (`--font-mono`, via next/font), weights 400/500/700.
-- Display clamp ceiling ~5.2rem; letter-spacing floor -0.02em.
+Light only: a porcelain page, white grouped surfaces, one raspberry accent. The wallpaper (wine to raspberry to tangerine) appears only inside the phone, on avatars and on the notch icon.
+
+| Token | Value | Use | Contrast |
+|---|---|---|---|
+| `--bg` | `#f3f4f7` | Page | – |
+| `--surface` | `#ffffff` | Grouped lists, cards, sheet | – |
+| `--fill` | `#e8eaef` | Chips, segmented control | – |
+| `--ink` | `#0d0e12` | Primary text | 17.5:1 on bg |
+| `--muted` | `#525866` | Secondary text | 6.5:1 on bg |
+| `--faint` | `#646a78` | Meta, chevrons, inactive tabs | 4.9:1 on bg |
+| `--accent` | `#c8175a` | Primary button, active tab, Screen Time bar | 5.1:1 on bg; white on it 5.6:1 |
+| `--accent-strong` | `#a3114a` | Text on the accent tint, receipt numbers | > 6:1 |
+
+## Type
+
+Funnel Display (headings, numbers, the lock-screen clock) and Funnel Sans (body, 17px, the iOS body size), both via `next/font/google`. Tabular numerals on every number.
 
 ## Motion
 
-Tasteful reveals + micro-interactions (Motion / `motion`). Scroll-reveal on sections (fade + small rise, staggered within a group, 2s visibility failsafe), hero entrance stagger, scramble-decode on headline text, magnetic pull on CTAs, hairline/underline sweeps on links, custom reticle cursor (pointer-fine only). Easing: ease-out-quint / expo, ~0.5-0.7s reveals. No bounce. Full `prefers-reduced-motion` fallbacks (instant/crossfade, no transforms; the WebGL shader freezes at a fixed frame and repaints on resize).
+One focal moment: the phone rises in on load (760ms, ease-out) and its notifications stack in. After that, motion only reports state: screen crossfades (300ms), the island morphs with `clip-path` on an iOS drawer curve (480ms), the release-train progress bar, the notch rings (paused when that screen is not showing). No rAF loops; the IST clock ticks every 15s. With `prefers-reduced-motion`, transforms, rings and the load animation are off and screens simply crossfade.
 
-Ambient: the hero WebGL dither shader (FBM noise + 8x8 Bayer dithering, mouse-aware warp) is the page's single piece of imagery; everything else stays flat.
+## Files
 
-## Layout & Components
-
-- Max content width 1280px, generous vertical rhythm (sections ~ py-20/28), varied not uniform.
-- **Shape Consistency Lock:** panels are square-cornered with 7px accent corner ticks (`.panel.tick` + `.tick-b`); chips/tags are square-cornered hairline boxes. No rounded cards.
-- Section families are deliberately distinct: asymmetric hero dossier (gantt + status grid + shader panel), metric ledger (one panel, hairline-divided columns), indexed work rows, GitHub activity heatmap, intersection triad, artifact split + pinned-repo index, awards ledger, contact statement.
-- Cards used sparingly; grouping prefers hairlines, indices, and negative space. No nested cards. No side-stripe borders. No gradient text. Glass used at most once (nav), purposefully.
-- Z-index scale: base 0, nav 50, overlay 60, grain 70, skip-link 80.
-- Live data: GitHub contributions + pinned-repo metadata fetched server-side, revalidated daily, with graceful static fallbacks.
+- `components/sections.tsx`: all real content, server-rendered.
+- `components/pocket.tsx`: the phone, scroll-linking (IntersectionObserver on `[data-screen]` / `[data-tab]` at the viewport midline), the mobile tab bar, navigation bar and island toast.
+- `components/bits.tsx`: copy-email button and the cutout picker (talk to the phone through window events).
+- `components/icons.tsx`: one authored SVG icon set.

@@ -14,7 +14,7 @@ A personal-brand portfolio that makes Mehul look unmistakably impressive at a gl
 
 ## Brand Personality
 
-Confident, precise, and quietly cinematic. Voice is plain and concrete: numbers and shipped outcomes, not adjectives. Three words: **engineered, premium, distinctive**. It should feel like a focused instrument built by someone who sweats details, not a templated dev portfolio. Emotional goal: respect first, then intrigue.
+Confident, precise, and a little funny: the portfolio of a mobile engineer, told through a phone. Voice is plain and concrete: numbers and shipped outcomes, not adjectives. Three words: **engineered, premium, distinctive**. It should feel like a focused instrument built by someone who sweats details, not a templated dev portfolio. Emotional goal: respect first, then intrigue.
 
 ## Anti-references
 
@@ -27,11 +27,11 @@ Confident, precise, and quietly cinematic. Voice is plain and concrete: numbers 
 ## Design Principles
 
 1. **Show the receipts.** Lead with hard, verifiable numbers (100K+ users, 50+ releases, $2K+ won) over soft claims. Evidence is the design.
-2. **One sharp signal.** A single amber accent and one type system carry the whole identity. Restraint reads as confidence.
+2. **One sharp signal.** A single raspberry accent and one type family carry the page; the phone's wallpaper is the only loud colour. Restraint reads as confidence.
 3. **Own the intersection.** The mobile + web3 + security blend is the differentiator and must be unmissable, not buried in a skills list.
 4. **Depth, not decoration.** Motion and layering exist to create a premium, cinematic feel and guide attention, never as filler.
 5. **Dodge the category reflex.** If the aesthetic is guessable from "web3 + security portfolio," rework it.
 
 ## Accessibility & Inclusion
 
-WCAG AA minimum for all text (body >= 4.5:1, large text >= 3:1); target AAA for primary copy. Full `prefers-reduced-motion` support: every reveal and micro-interaction degrades to instant/crossfade. Keyboard-navigable, visible focus states, semantic landmarks, and meaningful alt text. The single amber accent is never the sole carrier of meaning (paired with text/weight).
+WCAG AA minimum for all text (body >= 4.5:1, large text >= 3:1); target AAA for primary copy. Full `prefers-reduced-motion` support: every reveal and micro-interaction degrades to instant/crossfade. Keyboard-navigable, visible focus states, semantic landmarks, and meaningful alt text. The raspberry accent is never the sole carrier of meaning (paired with text/weight).

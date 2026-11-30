@@ -1,97 +1,59 @@
-import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Funnel_Display, Funnel_Sans } from "next/font/google";
+import { SITE, profile, work } from "@/lib/content";
 import "./globals.css";
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
+const display = Funnel_Display({
+  variable: "--font-funnel-display",
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
   display: "swap",
 });
 
-const SITE = "https://mehuldadlani.dev";
+const sans = Funnel_Sans({
+  variable: "--font-funnel-sans",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const title = `${profile.name} — ${profile.role}`;
+const description = `${profile.role} in Bangalore, now at ${profile.current}. Took the Klydo app to 100K+ installs and 50+ releases, builds native Mac software in Swift, and wrote the notch Flutter plugin.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: "Mehul Dadlani — Product Engineer",
-  description:
-    "Product engineer who ships mobile end-to-end. Flutter at 100K+ user scale, a Web3 and security spine, and a string of hackathon wins. Based in Bangalore.",
-  keywords: [
-    "Mehul Dadlani",
-    "Product Engineer",
-    "Flutter Developer",
-    "Web3",
-    "Mobile Engineer",
-    "Bangalore",
-  ],
-  authors: [{ name: "Mehul Dadlani" }],
-  openGraph: {
-    title: "Mehul Dadlani — Product Engineer",
-    description:
-      "Ships mobile end-to-end. Flutter at 100K+ scale, a Web3 + security spine, hackathon wins.",
-    type: "website",
-    url: SITE,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Mehul Dadlani — Product Engineer",
-    description:
-      "Ships mobile end-to-end. Flutter at 100K+ scale, a Web3 + security spine, hackathon wins.",
-  },
-  alternates: {
-    canonical: "/",
-  },
+  title,
+  description,
+  keywords: [profile.name, "Product Engineer", "Mobile Engineer", "Flutter", "Swift", "Bangalore"],
+  authors: [{ name: profile.name, url: SITE }],
+  openGraph: { title, description, type: "website", url: SITE, siteName: profile.name },
+  twitter: { card: "summary_large_image", title, description },
+  alternates: { canonical: "/" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f3f4f7",
+  colorScheme: "light",
+  viewportFit: "cover",
 };
 
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Mehul Dadlani",
+  name: profile.name,
   url: SITE,
-  jobTitle: "Product Engineer",
-  worksFor: { "@type": "Organization", name: "Klydo" },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Bangalore",
-    addressCountry: "IN",
-  },
-  sameAs: [
-    "https://github.com/mehuldadlani",
-    "https://www.linkedin.com/in/mehuldadlani/",
-  ],
-  knowsAbout: [
-    "Flutter",
-    "Mobile Engineering",
-    "Server-Driven UI",
-    "Web3",
-    "Application Security",
-  ],
+  email: `mailto:${profile.email}`,
+  jobTitle: profile.role,
+  worksFor: { "@type": "Organization", name: work[0].company },
+  address: { "@type": "PostalAddress", addressLocality: "Bangalore", addressCountry: "IN" },
+  sameAs: [profile.github, profile.linkedin, profile.cv],
+  knowsAbout: ["Flutter", "Mobile engineering", "Server-driven UI", "Swift", "SwiftUI", "Release engineering"],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={jetbrainsMono.variable}>
-      <head>
-        <link
-          rel="preconnect"
-          href="https://api.fontshare.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://api.fontshare.com/v2/css?f[]=nippo@400,500,700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:border focus:border-accent focus:bg-[var(--bg-deep)] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-accent"
-        >
-          [ SKIP TO CONTENT ]
+        <a href="#main" className="skip">
+          Skip to content
         </a>
         {children}
         <script
