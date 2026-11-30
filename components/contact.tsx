@@ -1,5 +1,6 @@
 import { currentYear, profile } from "@/lib/content";
 import { CopyEmail } from "@/components/copy-email";
+import { ReleaseTrain } from "@/components/release-train";
 import { ArrowUpRight } from "@/components/icons";
 
 const [user, domain] = profile.email.split("@");
@@ -40,12 +41,15 @@ export function Contact() {
           </a>
         </div>
 
-        <div className="mt-20 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t-2 border-ink pt-5 text-[0.9375rem] font-medium md:mt-28">
+        <ReleaseTrain />
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t-2 border-ink pt-5 text-[0.9375rem] font-medium">
           <p>
             © {currentYear} {profile.name}. {profile.location}.
           </p>
           <p className="hidden items-center gap-2 md:flex">
-            <span className="kbd">⌘K</span> runs everything on this page
+            <span className="kbd">⌘K</span> runs everything on this page.{" "}
+            <span className="kbd">Q</span> prints the short version.
           </p>
         </div>
       </div>
