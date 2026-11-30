@@ -1,0 +1,92 @@
+import { profile } from "@/lib/content";
+import { Clock } from "@/components/clock";
+import { HeroControls } from "@/components/hero-controls";
+import { NameFx } from "@/components/name-fx";
+import { ArrowUpRight } from "@/components/icons";
+
+const NAME_ID = "name";
+const city = profile.location.split(",")[0];
+
+function Letters({ word, offset }: { word: string; offset: number }) {
+  return (
+    <>
+      {[...word].map((ch, i) => (
+        <span
+          key={i}
+          className="ch"
+          data-ch={ch.toUpperCase()}
+          style={{ "--i": offset + i } as React.CSSProperties}
+        >
+          {ch}
+        </span>
+      ))}
+    </>
+  );
+}
+
+export function Hero() {
+  return (
+    <section id="top" className="theme-dark relative overflow-clip pt-[5.75rem] md:pt-28">
+      <div className="wrap">
+        <h1 id={NAME_ID} className="name -ml-[0.04em] touch-pan-y" aria-label={profile.name}>
+          <span aria-hidden>
+            <Letters word={profile.first} offset={0} />
+            <span className="sp" />
+            <br />
+            <Letters word={profile.last} offset={profile.first.length} />
+          </span>
+        </h1>
+        <NameFx targetId={NAME_ID} />
+
+        <div className="mt-5 grid gap-7 pb-10 md:mt-12 md:grid-cols-12 md:gap-10 md:pb-16">
+          <div className="md:col-span-7">
+            <p className="max-w-[22ch] text-[1.5rem] font-semibold leading-[1.12] tracking-[-0.025em] sm:text-[2rem] lg:text-[2.6rem]">
+              {profile.role} at{" "}
+              <span className="sig whitespace-nowrap">{profile.current}</span>. I build
+              products end to end: mobile, native and the release train behind them.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3 md:mt-8">
+              <a href={profile.cv} target="_blank" rel="noreferrer" className="btn btn-signal">
+                Résumé <ArrowUpRight />
+              </a>
+              <a href={`mailto:${profile.email}`} className="btn btn-ghost">
+                {profile.email}
+              </a>
+            </div>
+            <p className="mt-5 hidden flex-wrap gap-x-5 gap-y-1 text-[0.9375rem] text-muted sm:flex">
+              <a href={profile.github} target="_blank" rel="noreferrer" className="link py-2">
+                GitHub
+              </a>
+              <a href={profile.linkedin} target="_blank" rel="noreferrer" className="link py-2">
+                LinkedIn
+              </a>
+              <a href="#work" className="link py-2">
+                Work history
+              </a>
+            </p>
+          </div>
+
+          <div className="md:col-span-5 lg:col-span-4 lg:col-start-9">
+            <div className="faceplate theme-device p-2">
+              <dl className="lcd grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 px-4 py-4 text-[1.125rem] leading-tight sm:px-5 sm:text-[1.3125rem]">
+                <dt>Now</dt>
+                <dd>{profile.current}</dd>
+                <dt>Loc</dt>
+                <dd>{city}</dd>
+                <dt>IST</dt>
+                <dd>
+                  <Clock fallback="UTC+5:30" />
+                </dd>
+              </dl>
+              <HeroControls targetId={NAME_ID} />
+            </div>
+            <p className="mt-3 px-1 text-[0.875rem] text-faint">
+              Turn the dial to reweigh the name. Run a pointer over the letters.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
