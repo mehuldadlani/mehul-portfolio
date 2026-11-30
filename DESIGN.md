@@ -1,49 +1,63 @@
-# Design
+# Design: Arcade (MD-26 Pocket)
 
-## Theme
+## Concept
 
-Dark only. A deep navy "blueprint" canvas with a faint 64px grid, layered surfaces for depth, lit by a single pale-blue accent. Mood: "midnight control room — a blueprint under glass, one instrument glowing pale blue, precise and quiet." Cinematic and premium without theatrics. Color strategy: **Restrained** (tinted-neutral architecture + one accent used deliberately, well under ~10% of surface).
+The portfolio is an original handheld console, the **MD-26 Pocket** (no real console's branding, logos or characters). The hero is the device itself: a cream LCD title screen with the player card, a second backlit screen with stats, a d-pad and two console buttons that are the real links ([A] Résumé, [B] Email). Below it, the game continues: Work is a world map / level select, Projects are inventory items, Awards are trophies, Contact is the "Continue?" screen, and the footer is the credits.
+
+Everything is server-rendered HTML that reads fine with JS off. The game layer is garnish on top.
 
 ## Color
 
-OKLCH throughout. One accent only (pale blue); neutrals carry everything else (Color Consistency Lock). Tokens live in `app/globals.css`.
+Dark theme chosen for the scene (a game at night), not by habit. Hex tokens in `app/globals.css`; contrast checked with `pal.py` on the final values.
 
-| Role | OKLCH | Use |
-|---|---|---|
-| `--bg` | `oklch(0.155 0.014 262)` | Page canvas, deep navy |
-| `--bg-deep` | `oklch(0.115 0.012 262)` | Recessed fills, nav glass, panel bases |
-| `--surface` | `oklch(0.205 0.016 262)` | Panels, elevated sections |
-| `--surface-2` | `oklch(0.26 0.018 262)` | Higher elevation, hover fills |
-| `--ink` | `oklch(0.96 0.006 250)` | Primary text (>= 7:1 on bg) |
-| `--muted` | `oklch(0.73 0.012 250)` | Secondary text (>= 4.5:1 on bg) |
-| `--faint` | `oklch(0.55 0.014 252)` | Tertiary labels, metadata |
-| `--accent` | `oklch(0.83 0.13 230)` | Pale-blue accent: links, key marks, ticks, status |
-| `--accent-bright` | `oklch(0.91 0.12 224)` | Accent hover |
-| `--line` | `oklch(0.95 0.02 250 / 0.1)` | Hairline borders |
-| `--line-strong` | `oklch(0.95 0.02 250 / 0.22)` | Emphasis borders |
-| `--grid-line` | `oklch(0.95 0.02 250 / 0.045)` | Blueprint background grid |
-
-Deliberately NOT violet (the web3 reflex) and NOT matrix green (the security reflex). The accent is never the sole carrier of meaning.
+| Token | Hex | Use | Contrast |
+|---|---|---|---|
+| `--night` | `#15123A` | Page | |
+| `--night-2` | `#1F1A4E` | Panels, cards | |
+| `--night-3` | `#2A2370` | Chips, raised fills | |
+| `--device` | `#2C2575` | Console body | |
+| `--void` | `#0E0B26` | Bezels, slots, pixel outlines | |
+| `--line` | `#3D3590` | Pixel borders | |
+| `--cream` | `#F8EED8` | Primary text | 15.4 on night, 13.5 on panel |
+| `--muted` | `#C9C1E6` | Secondary text | 10.4 / 9.1 |
+| `--faint` | `#A39BD0` | Meta, hints | 6.9 / 6.0 / 5.2 on night-3 |
+| `--hot` | `#FF6B8B` | The one accent: A/B buttons, boss, LED | 6.6 / 5.7 |
+| `--gold` | `#FFC940` | Material: trophies, cursor, links | 11.6 |
+| `--mint` | `#7EE0B0` | Material: cleared, item stats, stat bars | 11.2 |
+| `--screen` | `#F4E9CF` | LCD screens, Continue panel | |
+| `--ink` / `--ink-2` | `#1B1645` / `#4A4280` | Text on the LCD | 14.0 / 7.3 |
+| `--hot-ink` | `#C2214A` | Accent on the LCD | 4.8 |
 
 ## Typography
 
-Pairing on a real contrast axis: a display grotesk for headlines, a true monospace for everything else — body, labels, metrics, tags, wayfinding. The mono-dominant body is the "operational manifest" voice; body copy stays short (bullets, dossier lines), never long-form prose.
+- **Pixel display:** Jersey 10 (`--font-pixel`, next/font), headings, labels, buttons only. Single weight; `font-synthesis-weight: none` so it never faux-bolds. Chosen over Pixelify Sans because Pixelify's `C` and `5` read as `O` and `S` at small sizes ("Oyber Delta OTF").
+- **Body:** Atkinson Hyperlegible Next, 17px, `text-wrap: pretty`, measure ≤ 68ch.
+- **Data:** Atkinson Hyperlegible Mono for periods; `tabular-nums` on every number.
 
-- **Display:** Nippo (`--font-display`, via Fontshare), weights 400/500/700. Headlines and section titles only.
-- **Mono + Body:** JetBrains Mono (`--font-mono`, via next/font), weights 400/500/700.
-- Display clamp ceiling ~5.2rem; letter-spacing floor -0.02em.
+## Pixel language
+
+- Boxes use the four-flat-shadow notched border (`.px-box`), the native shape of the world. Corners of the console use a stepped `clip-path`.
+- Sprites (player, trophies, lock, arrow, flag, skull, phone, anvil) are string maps rendered to merged SVG `<rect>` runs (`components/sprite.tsx`), `shape-rendering: crispEdges`. No sprite sheets.
+- Backgrounds: a sparse static star field (2px squares, ≤ 35% opacity). No glows, no gradients, no grain over text.
 
 ## Motion
 
-Tasteful reveals + micro-interactions (Motion / `motion`). Scroll-reveal on sections (fade + small rise, staggered within a group, 2s visibility failsafe), hero entrance stagger, scramble-decode on headline text, magnetic pull on CTAs, hairline/underline sweeps on links, custom reticle cursor (pointer-fine only). Easing: ease-out-quint / expo, ~0.5-0.7s reveals. No bounce. Full `prefers-reduced-motion` fallbacks (instant/crossfade, no transforms; the WebGL shader freezes at a fixed frame and repaints on resize).
+- **The one authored moment:** the title screen powers on like a CRT (clip-path line → full screen, 700ms ease-out, `both`). Content is in the HTML at rest.
+- Small, state-driven bits: "Press start" blinks five times and stops; the level cursor bobs in 2-frame steps; level cards and toasts enter in 240–320ms; console buttons press down 3px.
+- Keyboard moves on the map are instant (no animation on repeated keyboard actions).
+- `prefers-reduced-motion`: boot, blink and bob off; cards and toasts crossfade only; smooth scroll off.
 
-Ambient: the hero WebGL dither shader (FBM noise + 8x8 Bayer dithering, mouse-aware warp) is the page's single piece of imagery; everything else stays flat.
+## Interaction
 
-## Layout & Components
+- **Level select:** roving tabindex. ←/→ (or A/D, W/S, Home/End) move the cursor, Enter/click opens the level card. Without JS every level card is shown.
+- **Just the facts:** header switch toggles `html[data-view=facts]`, showing a plain summary and hiding the game. Persisted. "Skip cutscene" links to `#facts`, which also works without JS via `:target`.
+- **Secret achievements:** Due Diligence (open the résumé), Thorough Recruiter (scroll to the credits), Completionist (open all four levels), Cheater (respect) (Konami code). Saved in `localStorage` (`md26.save`), counter in the header, toast via an `aria-live` region.
+- **Sound:** off by default. Web Audio square/triangle blips (`lib/sfx.ts`), AudioContext created inside the first user gesture.
+- **CRT:** off by default. Scanlines and a vignette only on the two hero screens and the map.
 
-- Max content width 1280px, generous vertical rhythm (sections ~ py-20/28), varied not uniform.
-- **Shape Consistency Lock:** panels are square-cornered with 7px accent corner ticks (`.panel.tick` + `.tick-b`); chips/tags are square-cornered hairline boxes. No rounded cards.
-- Section families are deliberately distinct: asymmetric hero dossier (gantt + status grid + shader panel), metric ledger (one panel, hairline-divided columns), indexed work rows, GitHub activity heatmap, intersection triad, artifact split + pinned-repo index, awards ledger, contact statement.
-- Cards used sparingly; grouping prefers hairlines, indices, and negative space. No nested cards. No side-stripe borders. No gradient text. Glass used at most once (nav), purposefully.
-- Z-index scale: base 0, nav 50, overlay 60, grain 70, skip-link 80.
-- Live data: GitHub contributions + pinned-repo metadata fetched server-side, revalidated daily, with graceful static fallbacks.
+## Layout
+
+- Max width 1200px. Hero device: two screens side by side ≥ 960px; stacked below with controls between them so the A/B buttons sit in the first phone viewport.
+- Section headings say what they are (Work, Projects, Awards, Contact) with the game name as a small tag after them.
+- Inventory: one large legendary slot (OpenArc with screenshots) beside a column of two smaller items. Awards: trophy rows. Contact: the cream "Continue?" screen with four big buttons.
+- Header sticky ≥ 860px only. Z-index: header 50, toast 60, skip link 80.

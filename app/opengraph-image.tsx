@@ -42,18 +42,18 @@ export default async function OpengraphImage() {
             MD-26 POCKET
           </div>
           <div style={{ flex: 1, display: "flex", background: VOID, padding: 14 }}>
-            <div style={{ flex: 1, display: "flex", justifyContent: "space-between", background: SCREEN, padding: "40px 48px", color: INK }}>
+            <div style={{ flex: 1, display: "flex", justifyContent: "space-between", background: SCREEN, padding: "32px 48px", color: INK }}>
               <div style={{ display: "flex", flexDirection: "column" }}>
                 <div style={{ fontSize: 34, color: HOT_INK }}>PLAYER 1</div>
-                <div style={{ fontSize: 140, lineHeight: 0.95, marginTop: 8, display: "flex", flexDirection: "column" }}>
+                <div style={{ fontSize: 118, lineHeight: 0.82, marginTop: 10, display: "flex", flexDirection: "column" }}>
                   <span>{profile.first}</span>
                   <span style={{ color: HOT_INK }}>{profile.last}</span>
                 </div>
-                <div style={{ display: "flex", gap: 28, marginTop: 28, fontSize: 34 }}>
+                <div style={{ display: "flex", gap: 28, marginTop: 22, fontSize: 30 }}>
                   <span style={{ color: INK2 }}>CLASS</span>
                   <span>Product Engineer</span>
                 </div>
-                <div style={{ display: "flex", gap: 28, marginTop: 6, fontSize: 34 }}>
+                <div style={{ display: "flex", gap: 28, marginTop: 2, fontSize: 30 }}>
                   <span style={{ color: INK2 }}>GUILD</span>
                   <span>Confido Health</span>
                 </div>

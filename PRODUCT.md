@@ -14,7 +14,7 @@ A personal-brand portfolio that makes Mehul look unmistakably impressive at a gl
 
 ## Brand Personality
 
-Confident, precise, and quietly cinematic. Voice is plain and concrete: numbers and shipped outcomes, not adjectives. Three words: **engineered, premium, distinctive**. It should feel like a focused instrument built by someone who sweats details, not a templated dev portfolio. Emotional goal: respect first, then intrigue.
+Confident, playful and precise. The site is an original handheld game, the **MD-26 Pocket**: a title screen, a world map, an inventory and a trophy case. The humour is dry engineer humour (boss fights against app-store review, self-reported stat bars with linked receipts, a Konami code that earns "Cheater (respect)"), never at the expense of competence. Voice stays plain and concrete: numbers and shipped outcomes, not adjectives. Three words: **crafted, funny, legible**. Emotional goal: a grin first, then respect.
 
 ## Anti-references
 
@@ -27,11 +27,11 @@ Confident, precise, and quietly cinematic. Voice is plain and concrete: numbers 
 ## Design Principles
 
 1. **Show the receipts.** Lead with hard, verifiable numbers (100K+ users, 50+ releases, $2K+ won) over soft claims. Evidence is the design.
-2. **One sharp signal.** A single amber accent and one type system carry the whole identity. Restraint reads as confidence.
+2. **One sharp signal.** Deep indigo night, warm cream LCD and one hot pink accent carry the identity; gold and mint are material colours (trophies, cleared levels), never decoration.
 3. **Own the intersection.** The mobile + web3 + security blend is the differentiator and must be unmissable, not buried in a skills list.
-4. **Depth, not decoration.** Motion and layering exist to create a premium, cinematic feel and guide attention, never as filler.
+4. **The game never blocks the facts.** Everything renders as plain server HTML without JS; a "Just the facts" switch shows a plain summary; the game layer (SFX, CRT, secrets) is opt-in garnish.
 5. **Dodge the category reflex.** If the aesthetic is guessable from "web3 + security portfolio," rework it.
 
 ## Accessibility & Inclusion
 
-WCAG AA minimum for all text (body >= 4.5:1, large text >= 3:1); target AAA for primary copy. Full `prefers-reduced-motion` support: every reveal and micro-interaction degrades to instant/crossfade. Keyboard-navigable, visible focus states, semantic landmarks, and meaningful alt text. The single amber accent is never the sole carrier of meaning (paired with text/weight).
+WCAG AA minimum for all text (body >= 4.5:1, large text >= 3:1); target AAA for primary copy. Full `prefers-reduced-motion` support: every reveal and micro-interaction degrades to instant/crossfade. Keyboard-navigable, visible focus states, semantic landmarks, and meaningful alt text. The hot accent is never the sole carrier of meaning (paired with text). Pixel type is only for headings and labels; body copy is Atkinson Hyperlegible Next at 17px.

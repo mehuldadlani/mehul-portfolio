@@ -647,6 +647,11 @@ html[data-crt="on"] .crt-target::after {
   padding: 88px 16px 0;
   scroll-margin-top: 72px;
 }
+@media (min-width: 640px) {
+  .section {
+    padding-inline: 32px;
+  }
+}
 .sec-head {
   margin-bottom: 32px;
   max-width: 62ch;
