@@ -6,8 +6,8 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const PAPER = "#f4f1ea";
-const INK = "#141412";
-const MUTED = "#5e5b54";
+const INK = "#1a1917";
+const MUTED = "#5e5a52";
 const ACCENT = "#1f3bff";
 
 /* Google serves TTF to non-browser user agents, which satori can embed. */
@@ -26,13 +26,13 @@ async function loadFont(family: string, axis = ""): Promise<ArrayBuffer | null> 
 
 export default async function OpengraphImage() {
   const [serif, serifItalic, sans] = await Promise.all([
-    loadFont("Instrument+Serif"),
-    loadFont("Instrument+Serif", ":ital@1"),
+    loadFont("Fraunces", ":opsz,wght@144,400"),
+    loadFont("Fraunces", ":ital,opsz,wght@1,144,400"),
     loadFont("Schibsted+Grotesk", ":wght@500"),
   ]);
   const fonts = [
-    serif && { name: "Instrument Serif", data: serif, style: "normal" as const, weight: 400 as const },
-    serifItalic && { name: "Instrument Serif", data: serifItalic, style: "italic" as const, weight: 400 as const },
+    serif && { name: "Fraunces", data: serif, style: "normal" as const, weight: 400 as const },
+    serifItalic && { name: "Fraunces", data: serifItalic, style: "italic" as const, weight: 400 as const },
     sans && { name: "Schibsted Grotesk", data: sans, style: "normal" as const, weight: 500 as const },
   ].filter(Boolean) as { name: string; data: ArrayBuffer; style: "normal" | "italic"; weight: 400 | 500 }[];
 
@@ -68,8 +68,8 @@ export default async function OpengraphImage() {
           <div
             style={{
               display: "flex",
-              fontFamily: "Instrument Serif",
-              fontSize: 196,
+              fontFamily: "Fraunces",
+              fontSize: 156,
               lineHeight: 0.9,
               letterSpacing: -4,
             }}

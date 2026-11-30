@@ -38,7 +38,7 @@ export function Colophon() {
     <footer className="colophon wrap">
       <h2 className="colophon-title">Colophon</h2>
       <p>
-        Set in Instrument Serif, Schibsted Grotesk and JetBrains Mono. Built with Next.js and
+        Set in Fraunces, Schibsted Grotesk and IBM Plex Mono. Built with Next.js and
         published from Bangalore ({profile.timezone}).
       </p>
       <p className="meta">© {currentYear} {profile.name}</p>

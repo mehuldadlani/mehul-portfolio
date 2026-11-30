@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Schibsted_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Fraunces, Schibsted_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import { SITE, profile } from "@/lib/content";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
-const serif = Instrument_Serif({
+/* Fraunces at its display optical size with the wonky forms off. */
+const serif = Fraunces({
   variable: "--font-serif",
   subsets: ["latin"],
-  weight: "400",
   style: ["normal", "italic"],
+  axes: ["opsz", "SOFT", "WONK"],
   display: "swap",
 });
 
@@ -18,7 +20,7 @@ const sans = Schibsted_Grotesk({
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
+const mono = IBM_Plex_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
   weight: ["400", "500"],
@@ -40,8 +42,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#f4f1ea",
-  colorScheme: "light",
+  colorScheme: "light dark",
 };
+
+/* Apply a saved (or ?edition=ink linked) "ink edition" before first paint. */
+const editionScript = `try{var e=new URLSearchParams(location.search).get("edition")||localStorage.getItem("edition");if(e==="ink")document.documentElement.dataset.theme="dark"}catch(e){}`;
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -58,7 +63,14 @@ const personJsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      className={`${serif.variable} ${sans.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: editionScript }} />
+      </head>
       <body>
         <a href="#main" className="skip">
           Skip to content
