@@ -19,7 +19,8 @@ export function SiteHeader() {
           <Link
             href="/#top"
             aria-label={`${profile.name}, back to top`}
-            className="press flex h-11 items-center gap-2.5 rounded-[10px] px-2.5 font-extrabold tracking-[-0.03em] hover:bg-white/8"
+            data-qa="logo"
+            className="press flex h-11 select-none items-center gap-2.5 rounded-[10px] px-2.5 font-extrabold [-webkit-touch-callout:none] tracking-[-0.03em] hover:bg-white/8"
           >
             <span className="led" />
             <span className="text-[1.0625rem]">MD</span>

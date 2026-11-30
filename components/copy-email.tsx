@@ -10,7 +10,7 @@ export function CopyEmail({ email, className = "" }: { email: string; className?
 
   useEffect(() => {
     if (!copied) return;
-    const t = window.setTimeout(() => setCopied(false), 1600);
+    const t = window.setTimeout(() => setCopied(false), 2200);
     return () => window.clearTimeout(t);
   }, [copied]);
 
@@ -29,7 +29,7 @@ export function CopyEmail({ email, className = "" }: { email: string; className?
       }}
     >
       {copied ? <Check /> : <Copy />}
-      <span aria-live="polite">{copied ? "Copied" : "Copy email"}</span>
+      <span aria-live="polite">{copied ? "Copied. No pressure." : "Copy email"}</span>
     </button>
   );
 }

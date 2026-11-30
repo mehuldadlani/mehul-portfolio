@@ -1,7 +1,9 @@
 import { profile } from "@/lib/content";
 import { Clock } from "@/components/clock";
 import { HeroControls } from "@/components/hero-controls";
+import { LcdLog } from "@/components/lcd-log";
 import { NameFx } from "@/components/name-fx";
+import { ReceiptButton } from "@/components/receipt-button";
 import { ArrowUpRight } from "@/components/icons";
 
 const NAME_ID = "name";
@@ -53,6 +55,7 @@ export function Hero() {
               <a href={`mailto:${profile.email}`} className="btn btn-ghost">
                 {profile.email}
               </a>
+              <ReceiptButton className="btn btn-ghost w-full sm:hidden" />
             </div>
             <p className="mt-5 hidden flex-wrap gap-x-5 gap-y-1 text-[0.9375rem] text-muted sm:flex">
               <a href={profile.github} target="_blank" rel="noreferrer" className="link py-2">
@@ -64,6 +67,7 @@ export function Hero() {
               <a href="#work" className="link py-2">
                 Work history
               </a>
+              <ReceiptButton className="link py-2" />
             </p>
           </div>
 
@@ -78,11 +82,14 @@ export function Hero() {
                 <dd>
                   <Clock fallback="UTC+5:30" />
                 </dd>
+                <dt>Log</dt>
+                <LcdLog />
               </dl>
               <HeroControls targetId={NAME_ID} />
             </div>
             <p className="mt-3 px-1 text-[0.875rem] text-faint">
-              Turn the dial to reweigh the name. Run a pointer over the letters.
+              Turn the dial to reweigh the name. It has an end stop. Try it.
+              <span className="hidden lg:inline"> Or run a pointer over the letters.</span>
             </p>
           </div>
         </div>

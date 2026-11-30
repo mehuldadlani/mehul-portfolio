@@ -32,7 +32,7 @@ export function Receipts() {
                     {r.label}
                   </span>
                   <span className="flex items-center gap-1.5 text-[0.9375rem] font-semibold">
-                    <span className="hidden sm:inline">{proofFor(r.href)}</span>
+                    <span className="hidden sm:inline lg:hidden xl:inline">{proofFor(r.href)}</span>
                     {external ? <ArrowUpRight className="arrow" /> : <ArrowDown />}
                   </span>
                 </a>

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Doto, Geist_Mono } from "next/font/google";
-import { SITE, profile } from "@/lib/content";
+import { SITE, profile, receipts } from "@/lib/content";
 import { commands } from "@/lib/commands";
 import { SiteHeader } from "@/components/site-header";
 import { Console } from "@/components/console";
@@ -80,7 +80,20 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div className="progress" aria-hidden />
         <SiteHeader />
         {children}
-        <Console commands={commands} email={profile.email} />
+        <Console
+          commands={commands}
+          email={profile.email}
+          slip={{
+            name: profile.name,
+            role: profile.role,
+            current: profile.current,
+            city: profile.location.split(",")[0],
+            cv: profile.cv,
+            email: profile.email,
+            // the receipt is narrow: drop the aside from "tests in OpenArc, my Mac browser"
+            rows: receipts.map((r) => ({ ...r, label: r.label.split(",")[0] })),
+          }}
+        />
         <SmoothScroll />
         <script
           type="application/ld+json"
