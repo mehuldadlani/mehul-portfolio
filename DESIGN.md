@@ -1,49 +1,79 @@
-# Design
+# Design: Editorial Folio
 
 ## Theme
 
-Dark only. A deep navy "blueprint" canvas with a faint 64px grid, layered surfaces for depth, lit by a single pale-blue accent. Mood: "midnight control room — a blueprint under glass, one instrument glowing pale blue, precise and quiet." Cinematic and premium without theatrics. Color strategy: **Restrained** (tinted-neutral architecture + one accent used deliberately, well under ~10% of surface).
+A printed annual / independent magazine issue. Warm paper, one ink, one accent
+(International Klein Blue), and exactly one dark spread (OpenArc). Light by
+design: the reader is a recruiter or hiring manager skimming on a laptop in
+daylight, and print conventions (masthead, cover, index, features, ledger,
+colophon) give them a structure they already know how to scan.
+
+Mood: "the cover of a confident small-press magazine — huge serif, plenty of
+paper, one blue mark."
 
 ## Color
 
-OKLCH throughout. One accent only (pale blue); neutrals carry everything else (Color Consistency Lock). Tokens live in `app/globals.css`.
+Tokens live in `app/globals.css` (`:root`). Contrast ratios are measured, not
+estimated.
 
-| Role | OKLCH | Use |
-|---|---|---|
-| `--bg` | `oklch(0.155 0.014 262)` | Page canvas, deep navy |
-| `--bg-deep` | `oklch(0.115 0.012 262)` | Recessed fills, nav glass, panel bases |
-| `--surface` | `oklch(0.205 0.016 262)` | Panels, elevated sections |
-| `--surface-2` | `oklch(0.26 0.018 262)` | Higher elevation, hover fills |
-| `--ink` | `oklch(0.96 0.006 250)` | Primary text (>= 7:1 on bg) |
-| `--muted` | `oklch(0.73 0.012 250)` | Secondary text (>= 4.5:1 on bg) |
-| `--faint` | `oklch(0.55 0.014 252)` | Tertiary labels, metadata |
-| `--accent` | `oklch(0.83 0.13 230)` | Pale-blue accent: links, key marks, ticks, status |
-| `--accent-bright` | `oklch(0.91 0.12 224)` | Accent hover |
-| `--line` | `oklch(0.95 0.02 250 / 0.1)` | Hairline borders |
-| `--line-strong` | `oklch(0.95 0.02 250 / 0.22)` | Emphasis borders |
-| `--grid-line` | `oklch(0.95 0.02 250 / 0.045)` | Blueprint background grid |
+| Token | Hex | Use | Contrast |
+|---|---|---|---|
+| `--paper` | `#f4f1ea` | Page | — |
+| `--paper-2` | `#ebe7dd` | Klydo spread table | — |
+| `--ink` | `#141412` | Text, rules, buttons | 16.4:1 on paper |
+| `--muted` | `#5e5b54` | Secondary text | 6.0:1 on paper |
+| `--faint` | `#6b675f` | Mono metadata | 5.0:1 on paper |
+| `--accent` | `#1f3bff` | Links on hover, status, the Contact band | 5.95:1 on paper |
+| `--dark-muted` | `#a7a399` | Secondary text on the dark spread | 7.3:1 on ink |
+| `--dark-accent` | `#8e9bff` | Accent on the dark spread | 7.3:1 on ink |
 
-Deliberately NOT violet (the web3 reflex) and NOT matrix green (the security reflex). The accent is never the sole carrier of meaning.
+The accent is used deliberately: hover states, the "live" status mark, the
+serif-italic words on the dark spread, and one big moment — the blue Contact
+band with the email set huge. Never the only carrier of meaning.
 
 ## Typography
 
-Pairing on a real contrast axis: a display grotesk for headlines, a true monospace for everything else — body, labels, metrics, tags, wayfinding. The mono-dominant body is the "operational manifest" voice; body copy stays short (bullets, dossier lines), never long-form prose.
+- **Display:** Instrument Serif, roman + italic (`--font-serif`). The name,
+  section titles, feature headlines, numbers. Italic words are mixed into
+  headings for voice ("*without* a store release").
+- **Text:** Schibsted Grotesk 400/500/600 (`--font-sans`). Body, standfirsts,
+  UI. A newspaper grotesk that stays precise at large sizes.
+- **Metadata:** JetBrains Mono 400/500 (`--font-mono`), 12.5px, sentence case.
+  Dates, stacks, captions, folio. Never as a costume for headings.
 
-- **Display:** Nippo (`--font-display`, via Fontshare), weights 400/500/700. Headlines and section titles only.
-- **Mono + Body:** JetBrains Mono (`--font-mono`, via next/font), weights 400/500/700.
-- Display clamp ceiling ~5.2rem; letter-spacing floor -0.02em.
+All via `next/font/google`, self-hosted at build. Headings `text-wrap: balance`,
+paragraphs `pretty`, numbers `tabular-nums`.
+
+## Layout
+
+- 12-column grid, max 1440px, gutter `clamp(16px, 4vw, 56px)`.
+- **Masthead:** folio line ("Issue №26", Bangalore) + section nav.
+- **Cover (≥1200px):** the name set across two lines at ~22vw — "Mehul" flush
+  right, "*Dadlani*" flush left — with the standfirst in the space left of
+  "Mehul" and the current company, Résumé and email in the space right of
+  "Dadlani". Below 1200px it stacks. Receipts (100K+, 50+, 2,600+, 5) sit under
+  the name, each linking to its proof.
+- **Work:** Klydo as a feature with the three phone screens laid out as a
+  spread (sticky on desktop), then an Experience ledger.
+- **Projects:** an index table (Project / Kind / Year / Status), OpenArc as the
+  full-bleed dark feature with the "hard constraint" as a pull quote, notch and
+  ApplyOS as two column pieces.
+- **Awards:** compact ledger + education.
+- **Contact:** full-bleed Klein Blue band. **Colophon** footer.
+
+No cards, no eyebrows, no section numbers, no gradients, no glass.
 
 ## Motion
 
-Tasteful reveals + micro-interactions (Motion / `motion`). Scroll-reveal on sections (fade + small rise, staggered within a group, 2s visibility failsafe), hero entrance stagger, scramble-decode on headline text, magnetic pull on CTAs, hairline/underline sweeps on links, custom reticle cursor (pointer-fine only). Easing: ease-out-quint / expo, ~0.5-0.7s reveals. No bounce. Full `prefers-reduced-motion` fallbacks (instant/crossfade, no transforms; the WebGL shader freezes at a fixed frame and repaints on resize).
-
-Ambient: the hero WebGL dither shader (FBM noise + 8x8 Bayer dithering, mouse-aware warp) is the page's single piece of imagery; everything else stays flat.
-
-## Layout & Components
-
-- Max content width 1280px, generous vertical rhythm (sections ~ py-20/28), varied not uniform.
-- **Shape Consistency Lock:** panels are square-cornered with 7px accent corner ticks (`.panel.tick` + `.tick-b`); chips/tags are square-cornered hairline boxes. No rounded cards.
-- Section families are deliberately distinct: asymmetric hero dossier (gantt + status grid + shader panel), metric ledger (one panel, hairline-divided columns), indexed work rows, GitHub activity heatmap, intersection triad, artifact split + pinned-repo index, awards ledger, contact statement.
-- Cards used sparingly; grouping prefers hairlines, indices, and negative space. No nested cards. No side-stripe borders. No gradient text. Glass used at most once (nav), purposefully.
-- Z-index scale: base 0, nav 50, overlay 60, grain 70, skip-link 80.
-- Live data: GitHub contributions + pinned-repo metadata fetched server-side, revalidated daily, with graceful static fallbacks.
+- **Focal entrance:** the name reveals with a clip-path wipe (820ms,
+  `cubic-bezier(0.16,1,0.3,1)`), second word 110ms later. CSS keyframes with
+  `both`, so content is never server-rendered invisible.
+- **Scroll moment:** the OpenArc plate opens from inset to full bleed
+  (scroll-driven `animation-timeline: view()`, progressive; static elsewhere).
+- **Hover details (pointer-fine only):** nav and index names swap to serif
+  italic in blue; underlines redraw; Klydo screens fan out; receipts turn blue.
+- **Index preview:** cursor-follow plate on the project index (OpenArc
+  screenshot, or a blue typographic plate with the key number). rAF runs only
+  while the plate catches up; never required to read the table.
+- `prefers-reduced-motion`: no name wipe, no plate opening, no fan; word swaps
+  become crossfades.
