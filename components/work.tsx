@@ -1,9 +1,11 @@
 import Image from "next/image";
 import { receipts, work } from "@/lib/content";
 import { CountUp } from "./count-up";
+import { Halftone } from "./halftone";
 import { Out, Stack, Strip, commas } from "./bits";
 
 const klydo = work.find((w) => w.id === "klydo")!;
+const now = work[0];
 
 const RECEIPT_GO: Record<string, string> = {
   "#openarc": "See OpenArc ↓",
@@ -55,7 +57,7 @@ export function WorkIndex() {
   return (
     <section className="poster" id="work" aria-labelledby="h-work">
       <div className="inner">
-        <Strip left={<p className="strip-h">Four companies, newest first</p>} right="2023 – now" />
+        <Strip left={<p className="strip-h">The tour so far: four venues, newest first</p>} right="2023 – now" />
         <h2 className="d d-x work-title" id="h-work">
           Work
         </h2>
@@ -67,7 +69,12 @@ export function WorkIndex() {
                 <p className="meta nums row-when">{w.period.replace("Now", "now")}</p>
                 <h3 className="row-co">
                   {w.company}
-                  {current ? <span className="tag">Now</span> : null}
+                  {current ? <span className="tag">On now</span> : null}
+                  {w.id === "klydo" ? (
+                    <span className="d d-c sold" data-k>
+                      Sold out*
+                    </span>
+                  ) : null}
                 </h3>
                 <p className="meta row-role">
                   {current ? null : (
@@ -98,6 +105,9 @@ export function WorkIndex() {
             );
           })}
         </ol>
+        <p className="note sold-note">
+          * {receipts[0].value} {receipts[0].label}. The venue has since closed; the next poster has the details.
+        </p>
       </div>
     </section>
   );
@@ -108,6 +118,13 @@ export function Klydo() {
   return (
     <section className="poster ink" id="klydo" aria-labelledby="h-klydo">
       <div className="inner">
+        {/* pasted over the top edge of this poster, the way a newer gig covers an older one */}
+        <a className="bill" href="#tonight">
+          <i className="tape" />
+          <span className="label">Now showing</span>
+          <strong>{now.company}</strong>
+          <span className="meta nums">{now.period.toLowerCase()}. Posted over this one.</span>
+        </a>
         <Strip
           left={<p className="strip-h">Work, continued</p>}
           right={`${klydo.role}, ${klydo.period}`}
@@ -135,14 +152,9 @@ export function Klydo() {
           <div className="phones-wrap fit">
             <div className="phones">
               {klydo.shots?.map((s) => (
-                <Image
-                  key={s.src}
-                  src={s.src}
-                  alt={s.alt}
-                  width={s.w}
-                  height={s.h}
-                  sizes="(min-width: 900px) 16vw, 30vw"
-                />
+                <Halftone key={s.src} label={s.alt}>
+                  <Image src={s.src} alt="" width={s.w} height={s.h} sizes="(min-width: 900px) 16vw, 30vw" />
+                </Halftone>
               ))}
             </div>
             <p className="d d-c stamp" data-k>

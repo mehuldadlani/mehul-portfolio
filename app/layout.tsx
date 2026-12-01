@@ -52,6 +52,9 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const INK_BOOT =
+  '(function(d){d.classList.add("js");try{var i=localStorage.getItem("ink");if(i==="pink"||i==="teal")d.dataset.ink=i}catch(e){}})(document.documentElement)';
+
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
@@ -67,7 +70,11 @@ const personJsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${text.variable} ${display.variable}`}>
+    <html lang="en" className={`${text.variable} ${display.variable}`} suppressHydrationWarning>
+      <head>
+        {/* before first paint: mark JS as running and restore the chosen ink */}
+        <script dangerouslySetInnerHTML={{ __html: INK_BOOT }} />
+      </head>
       <body>
         <a href="#main" className="skip">
           Skip to content

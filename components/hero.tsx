@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { profile, work } from "@/lib/content";
 import { Out } from "./bits";
+import { Press } from "./press";
 
 const NAV = [
   { href: "#work", label: "Work" },
@@ -44,7 +45,13 @@ export function Hero() {
             <Letters word={profile.last} />
           </span>
         </h1>
-        <p className="note fig">Fig. 1. The name, set large enough to survive a 20-second skim.</p>
+        <div className="under">
+          <Press />
+          <p className="note fig">
+            Fig. 1. The name, set large enough to survive a 20-second skim.
+            <span className="js-only"> It is a variable font: run a cursor across it.</span>
+          </p>
+        </div>
 
         <div className="grid hero-cap">
           <div className="hc-role">

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { projects } from "@/lib/content";
 import { Out, Stack, Strip } from "./bits";
+import { Halftone } from "./halftone";
 
 const byId = (id: string) => projects.find((p) => p.id === id)!;
 const facts = (p: { kind: string; year: string; status: string }) => `${p.kind}, ${p.year}, ${p.status}`;
@@ -45,7 +46,10 @@ export function OpenArc() {
         <div className="grid oa-thumbs">
           {thumbs.map((s) => (
             <figure key={s.src}>
-              <Image src={s.src} alt="" width={s.w} height={s.h} sizes="(min-width: 900px) 32vw, 100vw" />
+              <i className="tape" />
+              <Halftone label={s.alt}>
+                <Image src={s.src} alt="" width={s.w} height={s.h} sizes="(min-width: 900px) 32vw, 100vw" />
+              </Halftone>
               <figcaption>{s.alt}</figcaption>
             </figure>
           ))}

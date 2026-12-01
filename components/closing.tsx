@@ -1,5 +1,15 @@
 import { awards, currentYear, education, profile, stack } from "@/lib/content";
-import { Out, Strip } from "./bits";
+import { Strip } from "./bits";
+import { TearTabs, type Tab } from "./flyer";
+
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+const TABS: Tab[] = [
+  { id: "email", label: "Email", value: profile.email, href: `mailto:${profile.email}`, copy: profile.email },
+  { id: "cv", label: "Résumé", value: bare(profile.cv), href: profile.cv },
+  { id: "github", label: "GitHub", value: bare(profile.github), href: profile.github },
+  { id: "linkedin", label: "LinkedIn", value: bare(profile.linkedin), href: profile.linkedin },
+];
 
 export function Awards() {
   return (
@@ -74,15 +84,18 @@ export function Hire() {
             <p>
               <strong>Yes</strong> opens an email to {profile.email}. <strong>Also yes</strong> opens the résumé.*
             </p>
-            <p className="note">* There is no third button. This was a design decision.</p>
-            <div className="links">
-              <a className="lnk" href={profile.github}>
-                GitHub <Out />
-              </a>
-              <a className="lnk" href={profile.linkedin}>
-                LinkedIn <Out />
-              </a>
+            <p className="note">* There is no third button. There is a flyer, though.</p>
+          </div>
+
+          <div className="flyer">
+            <i className="tape" />
+            <div className="flyer-top">
+              <p className="d d-c flyer-h">Have you seen this engineer?</p>
+              <p className="flyer-p">
+                Last seen at {profile.current}, {profile.location.split(",")[0]}. Answers to email. Take a tab.
+              </p>
             </div>
+            <TearTabs tabs={TABS} />
           </div>
         </div>
 
@@ -90,7 +103,7 @@ export function Hire() {
           <p>
             © {currentYear} {profile.name}
           </p>
-          <p>Set in Archivo. One family, every width.</p>
+          <p>Set in Archivo. One family, every width. Printed in your choice of ink.</p>
           <a className="lnk" href="#top">
             Back to the top ↑
           </a>
