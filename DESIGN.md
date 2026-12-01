@@ -17,6 +17,7 @@ The site is one engineering drawing on a drafting table. The table is a cyanotyp
 | Pinned sheet, general notes | "Off the clock": a live revision log, plus scale bar, north arrow and a "Do not scale drawing" stamp |
 | Tracing paper | An overlay on OpenArc plate 1 that carries the architecture notes |
 | Hard copy | A print stylesheet with a cover sheet |
+| Inspection | "Freehand tolerance", the footer game: four shapes drawn by hand and graded against the fitted ideal |
 
 Colour strategy: **Committed**. Whole regions belong to one colour: blue table, paper Work sheet, blue Projects table with paper sheets, deep-blue Awards, and a full redline Contact field.
 
@@ -61,6 +62,7 @@ Tokens live in `app/globals.css`. Two token sets share the same names; `.paper` 
 - `components/off-clock.tsx` + `lib/live.ts`: the pinned "Off the clock" sheet and its server fetches. `components/scale-stamp.tsx`: the zoom-aware stamp.
 - `components/rev-drawer.tsx`: the REV letter and its drawer (the table itself is server-rendered in `hero.tsx`).
 - `components/tracing.tsx`: tracing paper over OpenArc plate 1. `components/pencil.ts`: pencil mode, its own chunk. `components/print-cover.tsx`: the printed cover sheet.
+- `components/freehand-sheet.tsx` (server HTML, the panel at rest), `components/freehand-start.tsx` (the one button that ships with the page) and `components/freehand.ts` (the game, its own chunk): see Footer game.
 - `components/work.tsx`: revision table. `components/projects.tsx`: drawing sheets. `components/closing.tsx`: awards, education, stack, contact.
 - Custom classes sit in `@layer components` so Tailwind utilities can override them.
 
@@ -102,6 +104,31 @@ A paper sheet pinned to the table between Awards and Contact. It is the personal
 Copy: `One sheet pinned to the edge of the table. Machines fill in the live rows, hourly.` `No revisions were reverted in the making of this log.` Parts list: `Substitutions require written approval.` Route map: `Not to scale. Stops are in filing order, not travel order.`
 
 Sounds (all through `lib/sound.ts`, which fires a `sfx` window event when sound is on so tests can observe it): `stamp` (a low thud), `whoosh` (the plane), plus the existing `tick`, `snap` and `ok`.
+
+## Footer game: Freehand tolerance
+
+The last thing on the page: a paper sheet with a drawing border inside the redline footer, above the copyright line. A board on the left, a title block on the right (stacked below 700px). At rest it is server HTML: a specimen circle that has already been inspected and stamped REVISE, the first task, and one button. Height at rest is about 350px on desktop and 510px on a phone.
+
+- **Loading.** `components/freehand.ts` (about 4.9 kB gzipped, no dependencies beyond `lib/sound.ts`) is fetched on the first press of `Pick up the pencil`. Nothing of the game runs before that.
+- **Round.** Four sheets: a circle, a straight line, a right angle, a square. 20 s each (the redline bar along the bottom of the board), one stroke each. A stroke under 70px across is refused and can be redrawn. The clock running out files a blank sheet. Then `Next sheet`, and after the fourth `Final inspection`: total out of 400, a final stamp, the best total kept in `localStorage` (`md-freehand`).
+- **Inspection.** The stroke is resampled every 4px and the ideal shape is fitted to it: mean-radius circle, least-squares line, two least-squares legs split at the corner, and a square found by searching its rotation. The reading is the RMS deviation in CSS px converted to mm at 96 px/in, plus the fitted diameter, length, angle or side. The fit is drawn over the stroke in dashed redline. Circles and squares also lose marks for not closing or for going round more than once; the angle loses marks per degree off 90. 80 and up is APPROVED, 50 and up REVISE, below that REJECTED.
+- **Pointer.** Mouse, pen or finger draws on the board. `touch-action: none` applies to the board only while a sheet is on the clock; at rest and between sheets a swipe over it scrolls the page.
+- **Keyboard.** Space or Enter puts the pen down at a marked spot; it then moves by itself at 80 px/s. Left/Right (or A/D) steer, Space lifts it. Every stroke pulls slightly to one side, so a straight line needs a corrective tap or two and a circle is drawn by feathering one key. Running off the board ends the stroke. Enter or Space also deals the next sheet and restarts. Esc quits and returns focus to the start button.
+- **Keys stay local.** The listener is on the sheet, not the window, and does nothing while the game is idle. Handled keys stop there, so Esc does not wipe a doodle and the arrows do not scroll mid-stroke. `M`, `P`, Shift and ⌘K are not game keys and keep working.
+- **Pausing.** The frame loop only runs while a sheet is on the clock, and stops when the sheet is off screen (IntersectionObserver) or the tab is hidden.
+- **Accessibility.** The sheet is a labelled region; the board becomes `role="application"` with the instructions as its description only while a round is on, and leaves the tab order at rest. Each result and the final total are announced through one polite live region. Reduced motion removes the stamp's landing; nothing else moves. Sounds (`tick` pen down, `stamp` per verdict, `ok` on a new best) only play if sound is on.
+- **Print.** The game is not printed.
+
+Copy. At rest: `Awaiting a draughtsman.` Without JS: `The pencil needs JavaScript. The rest of the drawing does not.` Results read `Circle: ±0.8 mm, within tolerance.` (or `outside` / `well outside tolerance`) followed by the reviewer:
+
+| Sheet | APPROVED | REVISE | REJECTED |
+|---|---|---|---|
+| Circle | `Round. Suspiciously round.` | `Roughly a circle. Roughly.` | `Compass privileges revoked.` |
+| Line | `Straight. The ruler is nervous.` | `Straight-ish. The ruler stays employed.` | `That line has opinions.` |
+| Right angle | `Ninety degrees. You could build on it.` | `Call it ninety. The set square won't.` | `That is an angle. Not the right one.` |
+| Square | `Four sides, all on speaking terms.` | `A rectangle with ambitions.` | `Counted the corners. Lost count.` |
+
+Other lines: `Too small to inspect. Draw it bigger.` `Ran off the sheet.` `Blank sheet. Bold, but no.` `Pencil down. The sheet stays blank.` Final: `Drawing set approved. Frame it.` / `Revise and resubmit. Bring a ruler.` / `Rejected. The table sends its regards.` then `New best on file.` or `Best on file: N.` The game makes no claim about Mehul.
 
 ## Rules
 
