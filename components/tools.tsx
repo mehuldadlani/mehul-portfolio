@@ -21,7 +21,7 @@ type Cmd = {
 const emit = () => () => {};
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 const finePointer = () => window.matchMedia("(pointer: fine)").matches;
-const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.matches("input,textarea,select") || t.isContentEditable);
+const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.matches("input:not([type=range]),textarea,select") || t.isContentEditable);
 
 /* ⌘K chip, sound toggle and the palette itself. Sits in the nav. */
 export function Tools() {
@@ -96,6 +96,30 @@ export function Tools() {
           play("tick");
         },
       },
+      {
+        id: "pencil",
+        group: "Do",
+        label: "Pencil: doodle on the table",
+        words: "draw sketch scribble pen eraser",
+        hint: fine ? "P" : undefined,
+        run: () => {
+          void import("@/components/pencil").then((m) => m.togglePencil());
+        },
+      },
+      {
+        id: "print-set",
+        group: "Do",
+        label: "Print the drawing set",
+        words: "printer paper pdf cover sheet hard copy",
+        hint: "with a cover sheet",
+        run: () => {
+          // plates further down are lazy; a print must not have holes in it
+          const imgs = [...document.images];
+          imgs.forEach((i) => (i.loading = "eager"));
+          const loaded = Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+          void Promise.race([loaded, new Promise((r) => window.setTimeout(r, 2500))]).then(() => window.print());
+        },
+      },
       ...(fine ? [{ id: "ruler", group: "Do" as const, label: "Ruler (hold Shift)", words: "measure dimension pixels", hint: "hold Shift, move the pointer", run: () => {} }] : []),
       {
         id: "stamps",
@@ -139,10 +163,12 @@ export function Tools() {
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || dlg.current?.open) return;
-      if (e.key.toLowerCase() === "m" && !e.repeat) {
+      if (e.repeat) return;
+      if (e.key.toLowerCase() === "m") {
         toggleMarkup();
         play("tick");
       }
+      if (e.key.toLowerCase() === "p") void import("@/components/pencil").then((m) => m.togglePencil());
     };
     window.addEventListener("keydown", onKey);
     // a tab that reloads with markup on still needs its marks drawn

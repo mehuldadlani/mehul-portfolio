@@ -5,6 +5,7 @@ import { DragSheet } from "@/components/drag-sheet";
 import { Measure } from "@/components/measure";
 import { Marked, Note, markPhrase } from "@/components/markup";
 import { StampRow } from "@/components/stamp";
+import { RevDrawer } from "@/components/rev-drawer";
 
 const letters = (word: string) =>
   word.split("").map((c, i) => (
@@ -16,6 +17,42 @@ const letters = (word: string) =>
 const builtOn = new Date().toISOString().slice(0, 7);
 // work is listed newest first; the oldest entry is revision A
 const currentRev = String.fromCharCode(64 + work.length);
+
+/* the drawer behind the REV letter: the same history as Work, as a real revision table */
+function RevTable() {
+  return (
+    <>
+      <table className="w-full border-collapse text-left">
+        <thead>
+          <tr className="border-y border-line">
+            <th scope="col" className="field w-11 py-2.5 pr-3 font-normal">Rev</th>
+            <th scope="col" className="field py-2.5 pr-3 font-normal">Change</th>
+            <th scope="col" className="field py-2.5 text-right font-normal">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {work.map((w, i) => {
+            const current = w.end === null;
+            return (
+              <tr key={w.id} data-qa="rev-row" className="border-b border-line-soft align-baseline">
+                <td className={`num py-3.5 pr-3 text-sm font-bold ${current ? "text-accent" : ""}`}>{String.fromCharCode(64 + work.length - i)}</td>
+                <td className="py-3.5 pr-3">
+                  <span className="font-display text-xl font-bold leading-none">{w.company}</span>
+                  <span className={`block text-sm ${current ? "font-semibold text-accent" : "text-muted"}`}>{current ? "Current revision" : w.role}</span>
+                </td>
+                <td className="num whitespace-nowrap py-3.5 text-right text-sm text-muted">{w.period}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="mt-4 text-sm text-muted">Superseded revisions stay on file. Nothing was drawn over.</p>
+      <a href="#work" className="btn mt-5">
+        Full history, with plates
+      </a>
+    </>
+  );
+}
 
 function TitleBlock() {
   const cell = "min-w-0 border-line px-2.5 py-2.5 [&>dd]:whitespace-nowrap";
@@ -34,10 +71,12 @@ function TitleBlock() {
         <dt className="field">Role</dt>
         <dd className="mt-1 font-medium">{profile.role}</dd>
       </div>
-      <div data-cell className={`${cell} col-span-4 border-b border-r`}>
+      <div data-cell className={`${cell} relative col-span-4 border-b border-r`}>
         <dt className="field">Rev</dt>
         <dd className="num mt-1 text-sm text-accent">
-          <Marked kind="circle">{currentRev}</Marked>
+          <RevDrawer letter={currentRev} label={<Marked kind="circle">{currentRev}</Marked>}>
+            <RevTable />
+          </RevDrawer>
         </dd>
       </div>
       <div data-cell className={`${cell} col-span-6 border-b`}>
@@ -247,7 +286,7 @@ export function Hero() {
             </div>
             <p className="num text-xs text-faint md:hidden">3 sheets. Swipe →</p>
             <p data-ruler-hint className="mt-2 hidden text-sm text-faint xl:[@media(pointer:fine)]:block">
-              Pick up a sheet. Hold Shift to measure anything.
+              Pick up a sheet. Hold Shift to measure. Press P to doodle.
             </p>
           </div>
         </div>

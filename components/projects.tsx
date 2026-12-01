@@ -3,6 +3,7 @@ import { projects, type Project } from "@/lib/content";
 import { ArrowUpRight } from "@/components/icons";
 import { CutoutDrawing } from "@/components/hero";
 import { Mark, Marked, Note } from "@/components/markup";
+import { TracedPlate } from "@/components/tracing";
 
 function TitleStrip({ p }: { p: Project }) {
   return (
@@ -160,7 +161,18 @@ export function Projects() {
         <article id={openarc.id} className="sheet paper mt-12">
           <div className="grid gap-8 p-4 md:p-8 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-7">
-              <figure>
+              <TracedPlate
+                caption={
+                  <>
+                    <span className="num">Plate 1.</span> {openarc.shots[0].alt}
+                  </>
+                }
+                notes={[
+                  "Sidebar: Favorites, pinned tabs and Today tabs.",
+                  "Web content. WebKit by default; Chromium sits behind the same engine protocol, for Chrome extensions.",
+                  `Under all of it: every behaviour lives in a plain Swift library with no UI and no engine. ${openarc.stats[0].value} built, ${openarc.stats[1].value} tests, run without a window.`,
+                ]}
+              >
                 <Image
                   src={openarc.shots[0].src}
                   alt={openarc.shots[0].alt}
@@ -169,10 +181,7 @@ export function Projects() {
                   sizes="(min-width: 1024px) 56vw, 92vw"
                   className="plate h-auto w-full"
                 />
-                <figcaption className="mt-2 text-sm text-faint">
-                  <span className="num">Plate 1.</span> {openarc.shots[0].alt}
-                </figcaption>
-              </figure>
+              </TracedPlate>
               <ul className="mt-5 grid grid-cols-2 gap-4 md:gap-5">
                 {openarc.shots.slice(1).map((s, n) => (
                   <li key={s.src}>
