@@ -58,6 +58,19 @@ The posters are now treated as printed objects: stamped, taped, pasted over and 
 
 Without JS the press controls are hidden (`html:not(.js)`), prints are plain images, and tabs are plain links. Under reduced motion there is no wipe, no fall and no stamp landing; every control still works.
 
+## Paste-up, the footer game (round 4)
+
+The last thing on the page, inside `<footer class="foot">` above the colophon: a black wall stencilled "Post no bills", a stack of posters, and one more sliding in.
+
+- **Play.** A poster slides across the wall. Tap the wall, or press Space, Enter, the down arrow or S, to paste it on the stack. Whatever overhangs is trimmed and falls away, so the next poster is that much narrower, and each one moves a little faster. Land within 1.6% of the wall's width and it counts as "Registration perfect": the poster sits square and wins back some width. Miss the stack entirely and the round ends with "Bill posters will be prosecuted." Score is posters pasted; the best is kept in `localStorage` (`pasteup-best`). Esc, or the Quit button, puts the wall back.
+- **Different from the kerning test.** That one is slow and exact, drag and nudge, no clock. This one is one button and timing.
+- **Files.** `components/paste-up.tsx` is the static panel, server-rendered, and the only part in the page bundle. `components/paste-up-game.tsx` is fetched on the first press (about 1.9 kB gzipped). No canvas, no assets, no dependencies.
+- **Ink.** Wall, posters and offcuts use `--ink`, `--paper` and `--red`, so the game re-inks with the toggle, mid-round included.
+- **Type.** The posters carry the tour dates: company and period from `work`, then project name and year from `projects`, passed in from `closing.tsx`. The type is generated content (`attr()`) on boxless spans, repeated so a trimmed poster still shows some, and the whole stack is `aria-hidden`.
+- **Measures.** Everything horizontal is in `cqw` of the wall, so a resize mid-round changes nothing. Rows are `--row` (34px, 38px from 900px).
+- **Manners.** The wall is a `<button>` with a label that states the current action. Keys are only read while it has focus, and `touch-action: none` applies only while a poster is moving. The loop is one `requestAnimationFrame` that runs only in the playing state; the round pauses when the wall is less than 40% on screen, when the tab is hidden, or when the wall loses focus. The result is announced through a `role="status"` line. Reduced motion keeps the game and drops the falling offcut and the camera slide. There is no sound, because this direction has no sound toggle.
+- Without JS the panel is a static wall with a note; the play prompts are hidden.
+
 ## Rules
 
 - Words and numbers come from `lib/content.ts`. Footnote jokes are the only added copy.
