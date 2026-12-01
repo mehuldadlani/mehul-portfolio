@@ -1,0 +1,36 @@
+# Mehul Dadlani
+
+Product engineer in Bangalore, India (IST, UTC+5:30). Now at Confido Health.
+I build products end to end: mobile, native and the release train behind them.
+
+Résumé: https://cv.mehuldadlani.dev
+Email: mehuldadlani13@gmail.com
+GitHub: https://github.com/mehuldadlani
+LinkedIn: https://www.linkedin.com/in/mehuldadlani/
+
+## Receipts
+- 100K+ installs on the Klydo app (https://klydo.mehuldadlani.dev)
+- 50+ production releases shipped (https://klydo.mehuldadlani.dev)
+- 2,600+ tests in OpenArc, a native Mac browser
+- 5 hackathon and CTF podiums
+
+## Work
+- Confido Health, 2026 – now, Bangalore.
+- Klydo, Product Engineer, Oct 2025 – Jul 2026. Server-driven UI framework in Flutter (STAC), 5+ full-stack features, and the release train (Shorebird code-push, GitHub Actions) across 50+ production releases. Klydo paused its consumer app in July 2026. Case study: https://klydo.mehuldadlani.dev
+- Avex, Software Development Engineer, Jun 2024 – Jul 2025. Decentralized identity and real-time data for a DeFi mobile app.
+- GoGlobally, Flutter Developer, Aug – Dec 2023. 10+ features for Soul, an AI mood-analysis app.
+
+## Projects
+- OpenArc (macOS browser, 2026, released): the Arc workflow rebuilt as a native Mac app. 319 Arc behaviours built, 2,600+ tests. Swift 6, SwiftUI, AppKit, WebKit, Chromium.
+- notch (Flutter plugin, 2026, live): finds the phone's camera cutout and turns it into the origin for overlays and animations. 1.0 on pub.dev, 0 dependencies. https://pub.dev/packages/notch and https://github.com/mehuldadlani/notch
+- ApplyOS (agent tooling, 2026, in progress): a self-hosted job-search copilot that never auto-applies. Kotlin/Ktor backend covered by 51 tests.
+
+## Awards
+- 1st, $1,000, Unfold 2023 by CoinDCX
+- Winner, $500, ETHIndia (Quantitative Voting)
+- Winner, $500, Mozo Hack
+- 3rd, 5ireChain (Router track)
+- 2nd, Cyber Delta CTF
+
+## Education
+SRM University, B.Tech, Computer Science (Cyber Security), 2021 – 2025

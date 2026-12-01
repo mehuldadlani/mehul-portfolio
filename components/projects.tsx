@@ -1,147 +1,149 @@
-import { projects, repos } from "@/lib/content";
-import { Reveal } from "@/components/motion";
-import { SectionHead } from "@/components/section-head";
-import { SpotlightCard } from "@/components/spotlight-card";
-import { ArrowUpRight, GitHub } from "@/components/icons";
+import Image from "next/image";
+import { projects } from "@/lib/content";
+import { Out, Stack, Strip } from "./bits";
+import { Halftone } from "./halftone";
 
-type RepoMeta = {
-  stars: number;
-  description: string | null;
-  lang: string | null;
-};
+const byId = (id: string) => projects.find((p) => p.id === id)!;
+const facts = (p: { kind: string; year: string; status: string }) => `${p.kind}, ${p.year}, ${p.status}`;
 
-/* live metadata per pinned repo — tokenless, cached for a day,
-   falls back to the static entry in content.ts when rate-limited */
-async function getRepoMeta(name: string): Promise<RepoMeta | null> {
-  try {
-    const res = await fetch(`https://api.github.com/repos/mehuldadlani/${name}`, {
-      next: { revalidate: 86400 },
-      headers: { Accept: "application/vnd.github+json" },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      stargazers_count?: number;
-      description?: string | null;
-      language?: string | null;
-    };
-    return {
-      stars: data.stargazers_count ?? 0,
-      description: data.description ?? null,
-      lang: data.language ?? null,
-    };
-  } catch {
-    return null;
-  }
-}
-
-export async function Projects() {
-  const meta = await Promise.all(repos.map((r) => getRepoMeta(r.name)));
-
+export function OpenArc() {
+  const p = byId("openarc");
+  const [main, ...thumbs] = p.shots;
   return (
-    <section
-      id="projects"
-      className="border-t border-[var(--line)] px-4 py-20 sm:px-6 md:py-28"
-    >
-      <div className="mx-auto max-w-[1280px]">
-        <SectionHead
-          index="04"
-          title="Artifacts"
-          meta={`output_index · ${projects.length + repos.length}`}
-        />
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {projects.map((p, i) => (
-            <Reveal key={p.name} delay={i * 0.08}>
-              <SpotlightCard
-                as="article"
-                tilt
-                className="panel tick group flex h-full flex-col p-6"
-              >
-                <span className="tick-b" />
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-[11px] text-accent">
-                      A{String(i + 1).padStart(2, "0")}
-                    </span>
-                    <h3 className="font-display text-xl font-medium text-ink">
-                      {p.name}
-                    </h3>
-                  </div>
-                  <div className="flex gap-3">
-                    {p.links.map((l) => (
-                      <a
-                        key={l.label}
-                        href={l.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="link-sweep inline-flex items-center gap-1 font-mono text-[11px] text-muted transition-colors hover:text-accent"
-                      >
-                        {l.label}
-                        <ArrowUpRight className="h-3 w-3" />
-                      </a>
-                    ))}
-                  </div>
+    <section className="poster cobalt" id="projects" aria-labelledby="h-projects">
+      <div className="inner">
+        <Strip left={<h2 id="h-projects">Projects</h2>} right="Three of them. One is on pub.dev, two are private repos." />
+        <h3 className="d d-c oa-title" id="openarc">
+          {p.name}
+        </h3>
+        <div className="grid oa-grid">
+          <div className="oa-copy">
+            <p className="meta">{facts(p)}</p>
+            <p className="lede">{p.pitch}</p>
+            <p className="body">{p.constraint}</p>
+            <dl className="stats">
+              {p.stats.map((s) => (
+                <div key={s.label}>
+                  <dd className="d d-c stat-n">{s.value}</dd>
+                  <dt className="stat-l">{s.label}</dt>
                 </div>
-                <p className="mt-4 flex-1 font-mono text-[12.5px] leading-relaxed text-muted">
-                  {p.blurb}
-                </p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {p.stack.map((t) => (
-                    <span
-                      key={t}
-                      className="border border-[var(--line)] px-2.5 py-1 font-mono text-[10.5px] text-faint"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </SpotlightCard>
-            </Reveal>
+              ))}
+            </dl>
+            <Stack items={p.stack} />
+            <p className="note">The repo is private. The screenshots are real.</p>
+          </div>
+          <div className="oa-shot" data-k data-scroll-x>
+            <Image
+              className="tilt"
+              src={main.src}
+              alt={main.alt}
+              width={main.w}
+              height={main.h}
+              sizes="(min-width: 900px) 62vw, 100vw"
+            />
+          </div>
+        </div>
+        <div className="grid oa-thumbs">
+          {thumbs.map((s) => (
+            <figure key={s.src}>
+              <i className="tape" />
+              <Halftone label={s.alt}>
+                <Image src={s.src} alt="" width={s.w} height={s.h} sizes="(min-width: 900px) 32vw, 100vw" />
+              </Halftone>
+              <figcaption>{s.alt}</figcaption>
+            </figure>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
 
-        <Reveal className="mt-10">
-          <div className="flex items-center gap-3">
-            <GitHub className="h-4 w-4 text-faint" />
-            <span className="label">Source · pinned</span>
-            <span className="dash flex-1" />
+export function Notch() {
+  const p = byId("notch");
+  return (
+    <section className="poster yellow" id="notch" aria-labelledby="h-notch">
+      <div className="inner">
+        <Strip left={<p className="strip-h">Projects, continued</p>} right={facts(p)} />
+        <h3 className="pill" id="h-notch" data-k>
+          <span>{p.name}</span>
+        </h3>
+        <div className="grid notch-grid">
+          <div className="notch-col notch-a">
+            <p className="lede">{p.pitch}</p>
+            <ul className="shapes" aria-label="Shapes notch derives when the platform gives no exact path">
+              <li>
+                <i className="shape-capsule" />
+                capsule
+              </li>
+              <li>
+                <i className="shape-oval" />
+                oval
+              </li>
+              <li>
+                <i className="shape-rect" />
+                rounded rect
+              </li>
+            </ul>
           </div>
-          <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-            {repos.map((r, i) => {
-              const m = meta[i];
-              return (
-                <li key={r.name}>
-                  <a
-                    href={r.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group flex h-full flex-col gap-1.5 border-b border-[var(--line)] py-3.5 font-mono transition-colors hover:text-accent sm:[&:nth-child(odd)]:lg:border-r sm:[&:nth-child(odd)]:lg:border-[var(--line)] sm:[&:nth-child(odd)]:lg:pr-4 lg:pr-4"
-                  >
-                    <span className="flex items-center justify-between gap-3">
-                      <span className="flex items-center gap-2 text-[13px] text-ink transition-colors group-hover:text-accent">
-                        <span className="text-[10px] text-faint">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        {r.name}
-                      </span>
-                      <span className="flex items-center gap-2 text-[10.5px] text-faint">
-                        {m && m.stars > 0 && (
-                          <span className="text-accent">★ {m.stars}</span>
-                        )}
-                        {m?.lang ?? r.lang}
-                      </span>
-                    </span>
-                    {m?.description && (
-                      <span className="truncate pl-6 text-[10.5px] leading-relaxed text-faint">
-                        {m.description}
-                      </span>
-                    )}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </Reveal>
+          <div className="notch-col notch-b">
+            <p className="body">{p.constraint}</p>
+            <dl className="stats">
+              {p.stats.map((s) => (
+                <div key={s.label}>
+                  <dd className="d d-c stat-n">{s.value}</dd>
+                  <dt className="stat-l">
+                    {s.label}
+                    {s.label === "dependencies" ? "*" : ""}
+                  </dt>
+                </div>
+              ))}
+            </dl>
+            <p className="note">* Beyond the Flutter SDK. That one seemed fair.</p>
+            <Stack items={p.stack} />
+            <div className="links">
+              {p.links.map((l) => (
+                <a key={l.href} className="lnk" href={l.href}>
+                  {l.label} <Out />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ApplyOS() {
+  const p = byId("applyos");
+  const tests = p.stats[0];
+  return (
+    <section className="poster" id="applyos" aria-labelledby="h-applyos">
+      <div className="inner">
+        <Strip left={<p className="strip-h">Projects, continued</p>} right={facts(p)} />
+        <div className="grid ap-head">
+          <div className="fit ap-word">
+            <h3 className="d d-c ap-title" id="h-applyos">
+              {p.name}
+            </h3>
+          </div>
+          <div className="fit ap-num">
+            <p className="d d-c ap-51">{tests.value}</p>
+            <p className="stat-l">{tests.label}</p>
+          </div>
+        </div>
+        <div className="grid ap-grid">
+          <p className="lede">{p.pitch}*</p>
+          <div className="ap-side">
+            <p className="body">{p.constraint}</p>
+            <Stack items={p.stack} />
+            <p className="note">
+              * A job-search tool, on a portfolio. The irony has been noted and left in. The repo is private while
+              it is in progress.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

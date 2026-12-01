@@ -1,29 +1,25 @@
-import { Nav } from "@/components/nav";
 import { Hero } from "@/components/hero";
-import { Work } from "@/components/work";
-import { Activity } from "@/components/activity";
-import { Pillars } from "@/components/pillars";
-import { Projects } from "@/components/projects";
-import { Achievements } from "@/components/achievements";
-import { Contact } from "@/components/contact";
-import { Cursor } from "@/components/cursor";
-import { ConsoleSig } from "@/components/telemetry";
+import { Klydo, Receipts, Releases, WorkIndex } from "@/components/work";
+import { ApplyOS, Notch, OpenArc } from "@/components/projects";
+import { Awards, Hire } from "@/components/closing";
+import { Tonight } from "@/components/tonight";
+import { Kinetic } from "@/components/kinetic";
 
 export default function Home() {
   return (
-    <>
-      <ConsoleSig />
-      <Cursor />
-      <Nav />
-      <main id="main">
-        <Hero />
-        <Work />
-        <Activity />
-        <Pillars />
-        <Projects />
-        <Achievements />
-        <Contact />
-      </main>
-    </>
+    <main id="main">
+      <Hero />
+      <Receipts />
+      <WorkIndex />
+      <Klydo />
+      <Releases />
+      <OpenArc />
+      <Notch />
+      <ApplyOS />
+      <Awards />
+      <Tonight />
+      <Hire />
+      <Kinetic />
+    </main>
   );
 }
