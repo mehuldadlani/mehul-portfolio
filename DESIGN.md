@@ -37,13 +37,13 @@ Oxide is the only UI accent. Mustard and teal never carry meaning on their own.
 
 - **Funnel Display 700**: the name, window headings.
 - **Funnel Sans**: all UI and body. Body 15-16px, meta never below 12px.
-- **Spline Sans Mono**: Terminal only (monospace is used for code, not as costume).
+- **Spline Sans Mono**: Terminal and the kernel panic only (monospace is used for code, not as costume).
 
 ## Shape and depth
 
 Every surface (window, dock, notification, menu, button, icon tile) has a 1.5px ink outline and a 9-14px radius. Depth is one soft offset shadow; the front window gets a deeper one. Window controls are three small rounded squares (oxide close, mustard minimise, grey-teal zoom) with glyphs on hover.
 
-Wallpaper is two sets of hard-edged concentric arcs drawn with `radial-gradient` (a nod to OpenArc). No images.
+Wallpapers are hard-edged shapes drawn with gradients, no images: Arcs (default, a nod to OpenArc), Sunrise, Bands and Plain. They are written against one unit, `--u` (1vmax on the desktop, 1.1px in the Settings thumbnails), so each thumbnail is the real drawing, smaller.
 
 Icons are original SVG: flat tiles, one stroke weight (`components/os/icons.tsx`).
 
@@ -51,10 +51,13 @@ Icons are original SVG: flat tiles, one stroke weight (`components/os/icons.tsx`
 
 - Windows open and close with a 180-220ms opacity + scale(0.96) transition (`@starting-style` + `allow-discrete`), ease-out `cubic-bezier(0.16,1,0.3,1)`.
 - One authored moment at load: the Klydo crash notification slides in after the About window settles.
+- Late banners: at most two per visit (coffee at 16s, then one of Shorebird / OpenArc tests / notch at 48s), desktop only, each dismissible. A kernel-panic recovery banner is the only extra, and only if you caused it.
+- Empty Trash: rows leave with a 45ms stagger (240ms each), then one file restores itself.
+- Screen saver: the M tile drifts on two linear transform loops (17s and 11s). It starts after 60s idle on mouse-and-keyboard desktops only, never under reduced motion, and can be switched off in System Settings.
 - Phone sheets rise 28px with the iOS drawer curve.
 - Dock icons lift 4px on hover (hover-capable pointers only). Buttons press to scale(0.97).
 - Dragging writes `translate` directly; no transition while dragging.
-- `prefers-reduced-motion`: all durations collapse to 1ms.
+- `prefers-reduced-motion`: all durations collapse to 1ms; the screen saver never auto-starts and holds still if started by hand; the panic recovery prints all at once.
 
 ## Interaction and accessibility
 
@@ -63,7 +66,26 @@ Icons are original SVG: flat tiles, one stroke weight (`components/os/icons.tsx`
 - Menus: arrow keys, Esc, outside click. "Restart Career..." is a native modal `<dialog>`.
 - Hit targets are >= 44px on phones. 2px accent focus ring everywhere.
 - Notifications sit under windows so a banner never blocks an open app.
+- Spotlight (Cmd/Ctrl+K, the menu-bar magnifier, or the Search tile on phones) is a combobox over every app, job, project, receipt, award, skill and link, plus a few commands. Arrow keys, Enter, Esc.
+- Spotlight, the screen saver and the kernel panic are native modal `<dialog>`s: focus is trapped, the desktop is inert, Esc always exits and focus returns to where it was.
+- The Terminal's shell is a separate module fetched on first use. Tab completes only when there is something typed, so an empty prompt never traps keyboard focus.
+- Sound is off by default. System Settings has the only switch; effects are synthesised with Web Audio (no audio files).
+- The Trash sits on the desktop (bottom left, under the windows) on desktop widths and in the app grid on phones. It is the same list item either way.
+
+## Live and personal data
+
+`lib/live.ts` runs on the server and is cached by Next: the last public GitHub push (hourly, skipping private project names), the notch version on pub.dev (hourly) and, only when `LASTFM_API_KEY` and `LASTFM_USER` are set, the last played track (5 minutes). Any source that fails returns `null` and its row softens or disappears; the build never depends on the network.
+
+It feeds the menu-bar status item, the optional music item, Activity Monitor, one banner and a few Terminal commands. `offClock` in `lib/content.ts` (on repeat, reading, places, rig, hobbies) is empty by default; each slot renders in Activity Monitor only once it is filled.
+
+## Easter eggs
+
+- Terminal: `git log` (work history as commits), `npm test`, `neofetch`, `sudo hire mehul`, `sudo rm -rf /`.
+- Konami code anywhere outside a text field: kernel panic, a recovery log that checks every receipt, then a restart.
+- "Restart Career…" in the M menu. Empty Trash. The coffee battery.
+
+Rule for all of them: jokes are about the OS conceit, never a new claim about Mehul.
 
 ## Z-index
 
-wallpaper -1, notifications 5, windows 10+, dock 400, menu bar 600, phone sheets 700, skip link 900.
+wallpaper -1, notifications 5, desktop Trash 6, windows 10+, dock 400, menu bar 600, phone sheets 700, skip link 900. Dialogs (alert, Spotlight, screen saver, panic) use the browser top layer.
