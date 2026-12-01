@@ -103,10 +103,23 @@ Details:
 - The header LCD adds `PUSH <age>` from 1500 px up, linking to `#now`. Below that the header is unchanged.
 - Env vars are documented in `.env.example`. `GITHUB_TOKEN` is optional and only raises the rate limit.
 
+## Footer game: Lock the signal
+
+`components/signal-game.tsx` (the resting panel, in the first-load bundle) and `lib/lock-game.ts` (the game, about 2.5 kB gzipped, fetched with `import()` on the first press of Start). It sits in the contact footer between the release train and the copyright line: a `.faceplate` with a dot-matrix scope on the left and a readout column on the right (stacked on phones). About 350 px tall on desktop, 500 px on phones.
+
+- **The game.** A dim target wave drifts on the scope. The visitor's bright wave has two dials, frequency (1 to 4 cycles) and amplitude. Inside the lock zone (6 % of dial travel) the bar along the bottom row fills in 1.2 s; outside it drains at half speed. A full bar is one lock. Each lock moves the target, widens and speeds its drift, and from the third target on adds noise to its trace. One round is 60 seconds; the score is the number of locks. Best is kept in `localStorage` (`signal:lock-best`).
+- **Controls.** Arrow keys or WASD (a tap is a fine step, a hold accelerates), or drag on the scope (260 px is a dial's full travel; sideways is frequency, vertical is amplitude). Space pauses and resumes, Enter or the Again button restarts, Esc or Quit ends the round and returns focus to Start.
+- **Keys stay in the game.** They are read only from the focused scope while a round is open, and stopped there, so W, A and S do not reach the page's single-letter shortcuts. `⌘K` and Tab pass through. `touch-action: none` applies to the scope only while `data-phase="playing"`; a swipe over the resting or paused scope scrolls the page.
+- **Pauses on its own** when focus leaves the scope, when less than a quarter of it is on screen, or when the tab is hidden. It never resumes by itself. The `requestAnimationFrame` loop only runs while playing.
+- **Readouts.** Time, locks, best, and the tuner's five signal bars. The LCD line under them is `role="status"`: `LOCK THE SIGNAL · 60 S · PRESS START` / `MATCH THE DIM WAVE · HOLD TO LOCK` / `LOCKED · n` / `PAUSED · SPACE OR TAP TO RESUME`. Game over: `SIGNAL LOST · 7 LOCKS · BEST 9`, `SIGNAL LOST · 9 LOCKS · NEW BEST. THE DIAL IS SMUG`, or `SIGNAL LOST · 0 LOCKS · TRY THE OTHER KNOB`. No line says anything about Mehul.
+- **Sound** goes through `lib/sound.ts` and reuses existing tones (`on` at start, `ok` per lock and on a new best, `thunk` at game over). Silent unless the site's switch is on.
+- **Reduced motion.** The traces stand still instead of sweeping and the noise is drawn once per target instead of four times a second. The target still drifts, since that is the game. Nothing flashes or shakes in either mode; a lock lights the bar for 450 ms.
+- **Resting panel.** Server HTML: two mismatched dot-matrix waves as SVG patterns on the 6 px grid of `.lcd`. The canvas is empty until a round starts.
+
 ## Motion rules
 
 One entrance (the name). Everything else is feedback to something the visitor did: press scale 0.97, switch travel, 160 to 200ms ease-out state changes. The palette opens without animation. Nothing fades in on scroll. The reading-progress line is CSS scroll-driven where supported. `prefers-reduced-motion` removes the entrance, the wipe, the colon blink, the progress line and Lenis.
 
 ## Without JavaScript
 
-All content, the hero status and every link render as static HTML. The clock falls back to the UTC offset, the letter flip still works on hover (it is CSS), the first OpenArc screenshot stays visible. The dial, sound, palette, invert and everything under "Interactions" need JS; the receipt opener is hidden until hydration. Screenshots carry a build-time blur placeholder, and the OpenArc gallery mounts its second and third shots only when they are chosen.
+All content, the hero status and every link render as static HTML. The clock falls back to the UTC offset, the letter flip still works on hover (it is CSS), the first OpenArc screenshot stays visible. The dial, sound, palette, invert and everything under "Interactions" need JS; the receipt opener and the game's Start button are hidden until hydration, and the game panel says it needs JavaScript. Screenshots carry a build-time blur placeholder, and the OpenArc gallery mounts its second and third shots only when they are chosen.
