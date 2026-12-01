@@ -215,4 +215,24 @@ export const stack: { group: string; items: string[] }[] = [
   { group: "Web3 & security", items: ["Solidity", "DID", "Cryptography", "AppSec"] },
 ];
 
+/* ------------------------------------------------------------------
+   Off the clock. Personal slots: each one renders ONLY when filled.
+   TODO(mehul): fill these in yourself. Nothing here may be guessed.
+------------------------------------------------------------------ */
+export type OffClock = {
+  onRepeat: { track: string; artist: string }[];
+  reading: string;
+  places: string[];
+  rig: { group: string; label: string; value: string }[];
+  hobbies: string[];
+};
+
+export const offClock: OffClock = {
+  onRepeat: [],
+  reading: "",
+  places: [],
+  rig: [],
+  hobbies: [],
+};
+
 export const currentYear = new Date().getFullYear();
