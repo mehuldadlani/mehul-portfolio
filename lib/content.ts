@@ -208,11 +208,68 @@ export const education = {
   period: "2021 – 2025",
 };
 
-export const stack: { group: string; items: string[] }[] = [
-  { group: "Mobile", items: ["Flutter", "Dart", "Riverpod", "STAC (SDUI)", "Shorebird"] },
-  { group: "Native", items: ["Swift 6", "SwiftUI", "AppKit"] },
-  { group: "Backend", items: ["Kotlin / Ktor", "FastAPI", "Node", "PostgreSQL", "GraphQL"] },
-  { group: "Web3 & security", items: ["Solidity", "DID", "Cryptography", "AppSec"] },
+/* `proof` is one sentence per group, restating facts from `work`,
+   `projects`, `awards` and `education` above. Keep it that way. */
+export const stack: { group: string; proof: string; items: string[] }[] = [
+  {
+    group: "Mobile",
+    proof:
+      "Took a Flutter commerce app to 100K+ installs and 50+ production releases, on a server-driven UI that renders screens from backend JSON.",
+    items: ["Flutter", "Dart", "Riverpod", "STAC (SDUI)", "Shorebird"],
+  },
+  {
+    group: "Native",
+    proof: "OpenArc, a native Mac browser: 319 Arc behaviours built and 2,600+ tests behind them.",
+    items: ["Swift 6", "SwiftUI", "AppKit"],
+  },
+  {
+    group: "Backend",
+    proof:
+      "Shipped 5+ full-stack features at Klydo across backend, admin console and app. ApplyOS runs on a Kotlin/Ktor backend covered by 51 tests.",
+    items: ["Kotlin / Ktor", "FastAPI", "Node", "PostgreSQL", "GraphQL"],
+  },
+  {
+    group: "Web3 & security",
+    proof:
+      "Decentralized identity in a DeFi app at Avex, a Cyber Security degree, and five hackathon and CTF podiums.",
+    items: ["Solidity", "DID", "Cryptography", "AppSec"],
+  },
 ];
+
+/* ------------------------------------------------------------------
+   Off the clock: the hand-set channels of the "Right now" panel
+   (components/live.tsx).
+
+   TODO(mehul): fill these in. Every field is empty on purpose and an
+   empty field renders nothing, so the panel only ever shows what you
+   typed here. Nothing below is guessed for you.
+
+   - onRepeat  songs you have on repeat. Only shown when Last.fm is not
+               connected (LASTFM_API_KEY + LASTFM_USER, see .env.example).
+               e.g. [{ track: "Song title", artist: "Artist" }]
+   - reading   the book or paper you are on, e.g. "Title, Author"
+   - places    cities in order, last one is where you are now. They are
+               written as a route and pinned on a dot-matrix map of India.
+               A plain name works for the cities listed in lib/atlas.ts;
+               anywhere else: { name: "Hampi", lat: 15.3, lon: 76.5 }
+   - rig       hardware by group, e.g.
+               [{ group: "Compute", items: [{ label: "Laptop", value: "..." }] }]
+   - hobbies   short words, one switch each, e.g. ["Chess", "Running"]
+------------------------------------------------------------------ */
+export type OffClock = {
+  onRepeat: { track: string; artist: string }[];
+  reading?: string;
+  places: (string | { name: string; lat: number; lon: number })[];
+  rig: { group: string; items: { label: string; value: string }[] }[];
+  hobbies: string[];
+};
+
+export const offClock: OffClock = {
+  onRepeat: [],
+  reading: undefined,
+  places: [],
+  rig: [],
+  hobbies: [],
+};
 
 export const currentYear = new Date().getFullYear();

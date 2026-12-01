@@ -44,3 +44,25 @@ export function Clock({ fallback }: { fallback: string }) {
     </time>
   );
 }
+
+/* "2 h ago", recounted each minute. `at` is an ISO date; the fallback is
+   the absolute date the server wrote, which is what stays without JS. */
+const ago = (at: string) => {
+  const min = Math.floor(Math.max(0, Date.now() - Date.parse(at)) / 60_000);
+  if (min < 2) return "just now";
+  if (min < 60) return `${min} min ago`;
+  if (min < 48 * 60) return `${Math.floor(min / 60)} h ago`;
+  const days = Math.floor(min / 1440);
+  if (days < 60) return `${days} d ago`;
+  if (days < 730) return `${Math.floor(days / 30.44)} mo ago`;
+  return `${Math.floor(days / 365.25)} y ago`;
+};
+
+export function Ago({ at, fallback }: { at: string; fallback: string }) {
+  const text = useSyncExternalStore(subscribe, () => ago(at), () => null);
+  return (
+    <time dateTime={at} title={fallback}>
+      {text ?? fallback}
+    </time>
+  );
+}
