@@ -1,71 +1,69 @@
-import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Anybody, Azeret_Mono, Schibsted_Grotesk } from "next/font/google";
+import { SITE, profile } from "@/lib/content";
+import { CommandHost } from "@/components/command-host";
 import "./globals.css";
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  display: "swap",
-});
+const anybody = Anybody({ variable: "--font-anybody", subsets: ["latin"], axes: ["wdth"], display: "swap" });
+const schibsted = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"], display: "swap" });
+const azeret = Azeret_Mono({ variable: "--font-azeret", subsets: ["latin"], display: "swap", preload: false });
 
-const SITE = "https://mehuldadlani.dev";
+const TITLE = "Mehul Dadlani — Product Engineer (Flutter, mobile, native)";
+const DESCRIPTION =
+  "Product engineer in Bangalore. Took a Flutter commerce app to 100K+ installs and 50+ releases, built a server-driven UI, and builds native Mac software in Swift. Now at Confido Health.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: "Mehul Dadlani — Product Engineer",
-  description:
-    "Product engineer who ships mobile end-to-end. Flutter at 100K+ user scale, a Web3 and security spine, and a string of hackathon wins. Based in Bangalore.",
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: [
     "Mehul Dadlani",
     "Product Engineer",
     "Flutter Developer",
-    "Web3",
+    "Swift",
     "Mobile Engineer",
     "Bangalore",
   ],
-  authors: [{ name: "Mehul Dadlani" }],
+  authors: [{ name: profile.name, url: SITE }],
   openGraph: {
-    title: "Mehul Dadlani — Product Engineer",
-    description:
-      "Ships mobile end-to-end. Flutter at 100K+ scale, a Web3 + security spine, hackathon wins.",
+    title: TITLE,
+    description: DESCRIPTION,
     type: "website",
     url: SITE,
+    siteName: profile.name,
+    locale: "en_IN",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mehul Dadlani — Product Engineer",
-    description:
-      "Ships mobile end-to-end. Flutter at 100K+ scale, a Web3 + security spine, hackathon wins.",
+    title: TITLE,
+    description: DESCRIPTION,
   },
-  alternates: {
-    canonical: "/",
-  },
+  alternates: { canonical: "/" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f3f6fa",
+  colorScheme: "light",
 };
 
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Mehul Dadlani",
+  name: profile.name,
   url: SITE,
-  jobTitle: "Product Engineer",
-  worksFor: { "@type": "Organization", name: "Klydo" },
+  email: `mailto:${profile.email}`,
+  image: `${SITE}/opengraph-image`,
+  jobTitle: profile.role,
+  description: DESCRIPTION,
+  worksFor: { "@type": "Organization", name: profile.current },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "SRM University" },
   address: {
     "@type": "PostalAddress",
     addressLocality: "Bangalore",
     addressCountry: "IN",
   },
-  sameAs: [
-    "https://github.com/mehuldadlani",
-    "https://www.linkedin.com/in/mehuldadlani/",
-  ],
-  knowsAbout: [
-    "Flutter",
-    "Mobile Engineering",
-    "Server-Driven UI",
-    "Web3",
-    "Application Security",
-  ],
+  sameAs: [profile.github, profile.linkedin, profile.cv, "https://klydo.mehuldadlani.dev"],
+  knowsAbout: ["Flutter", "Swift", "Mobile Engineering", "Server-Driven UI", "Web3", "Application Security"],
 };
 
 export default function RootLayout({
@@ -74,26 +72,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={jetbrainsMono.variable}>
-      <head>
-        <link
-          rel="preconnect"
-          href="https://api.fontshare.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://api.fontshare.com/v2/css?f[]=nippo@400,500,700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={`${anybody.variable} ${schibsted.variable} ${azeret.variable}`}>
       <body>
+        <noscript>
+          <style>{".js-only{display:none!important}.plate-cover{animation:none;display:none}"}</style>
+        </noscript>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:border focus:border-accent focus:bg-[var(--bg-deep)] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-accent"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:border-2 focus:border-fg focus:bg-bg focus:px-4 focus:py-2 focus:font-semibold focus:text-fg"
         >
-          [ SKIP TO CONTENT ]
+          Skip to content
         </a>
         {children}
+        <CommandHost />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

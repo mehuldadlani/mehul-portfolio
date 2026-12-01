@@ -1,68 +1,82 @@
-import { work, currentYear } from "@/lib/content";
-import { Reveal } from "@/components/motion";
-import { SectionHead } from "@/components/section-head";
+import { work } from "@/lib/content";
+import { DitherImage } from "./dither-image";
+import { SectionHead } from "./section";
 
 export function Work() {
   return (
-    <section id="work" className="px-4 py-20 sm:px-6 md:py-28">
-      <div className="mx-auto max-w-[1280px]">
-        <SectionHead
-          index="01"
-          title="Active build"
-          meta={`selected work · 2023→${String(currentYear).slice(2)}`}
-        />
-
-        <div className="border-t border-[var(--line)]">
-          {work.map((w) => (
-            <Reveal key={w.company}>
-              <article className="group grid grid-cols-1 gap-5 border-b border-[var(--line)] py-9 transition-colors duration-500 hover:bg-[color-mix(in_oklab,var(--bg-deep)_45%,transparent)] md:grid-cols-12 md:gap-8 md:px-3">
-                <div className="md:col-span-4">
-                  <div className="flex items-baseline gap-3 font-mono">
-                    <span className="text-[12px] text-accent">{w.index}</span>
-                    <h3 className="font-display text-2xl font-medium text-ink md:text-[1.7rem]">
-                      {w.company}
-                    </h3>
-                  </div>
-                  <div className="mt-3 flex flex-col gap-1 pl-8 font-mono text-[11px] text-faint">
-                    <span className="text-muted">{w.role}</span>
-                    <span className="tabular-nums">{w.period}</span>
-                    <span>{w.mode}</span>
-                  </div>
-                </div>
-
-                <div className="md:col-span-8 md:pl-6">
-                  <p className="font-mono text-[13px] leading-relaxed text-ink/90">
-                    {w.summary}
+    <section id="work" className="wrap sect">
+      <SectionHead
+        title="Work"
+        aside="Screenshots are printed through the hero's Bayer matrix. Hover, focus or tap one to develop it in colour."
+      />
+      <ol>
+        {work.map((w, i) => {
+          const current = w.end === null;
+          return (
+            <li
+              key={w.id}
+              id={w.id}
+              className={`grid gap-x-10 gap-y-3 py-8 md:grid-cols-[13rem_minmax(0,1fr)] ${
+                w.shots ? "xl:grid-cols-[13rem_minmax(0,1fr)_minmax(0,27rem)]" : ""
+              } ${i ? "rule-thin" : ""}`}
+            >
+              <div className="meta">
+                <p className="tabular-nums">{current ? "2026 – now" : w.period}</p>
+                {!current && <p className="text-muted">{w.mode}</p>}
+                {current && (
+                  <p className="mt-2">
+                    <span className="bg-fg px-1.5 py-0.5 text-bg">Current</span>
                   </p>
-                  <ul className="mt-5 flex flex-col gap-3">
-                    {w.points.map((p, i) => (
-                      <li
-                        key={i}
-                        className="flex gap-3 font-mono text-[12.5px] leading-relaxed text-muted"
-                      >
-                        <span className="mt-0.5 flex-none text-accent">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
+                )}
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-display text-[1.75rem] font-extrabold leading-tight [font-stretch:112%]">
+                  {w.company}
+                </h3>
+                {/* Confido: title and start month are still to be confirmed, so it stays plain */}
+                {!current && <p className="mt-1 font-semibold text-accent">{w.role}</p>}
+                {!current && <p className="mt-3 max-w-[68ch]">{w.summary}</p>}
+                {w.points.length > 0 && (
+                  <ul className="mt-4 max-w-[68ch] space-y-3">
+                    {w.points.map((p) => (
+                      <li key={p} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2">
+                        <span aria-hidden className="tone-50 mt-[0.55em] size-2" />
                         <span>{p}</span>
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {w.stack.map((t) => (
-                      <span
-                        key={t}
-                        className="border border-[var(--line)] px-2.5 py-1 font-mono text-[10.5px] text-muted"
-                      >
-                        {t}
-                      </span>
+                )}
+                {w.stack.length > 0 && (
+                  <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Stack">
+                    {w.stack.map((s) => (
+                      <li key={s} className="chip">
+                        {s}
+                      </li>
                     ))}
-                  </div>
+                  </ul>
+                )}
+                {w.note && <p className="mt-6 max-w-[68ch]">{w.note}</p>}
+                {w.link && (
+                  <p className="mt-1">
+                    <a href={w.link.href} target="_blank" rel="noreferrer" className="link inline-flex min-h-11 items-center font-semibold">
+                      {w.link.label}&nbsp;<span aria-hidden>↗</span>
+                    </a>
+                  </p>
+                )}
+              </div>
+              {w.shots && (
+                <div className="mt-4 grid max-w-[640px] grid-cols-3 content-start gap-3 pr-1.5 sm:gap-5 md:col-start-2 xl:col-start-3 xl:mt-1">
+                    {w.shots.map((s) => (
+                      <div key={s.src} className="lift">
+                        <DitherImage shot={s} sizes="(min-width: 768px) 200px, 30vw" className="face" />
+                      </div>
+                    ))}
                 </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }

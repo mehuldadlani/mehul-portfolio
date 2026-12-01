@@ -1,29 +1,25 @@
 import { Nav } from "@/components/nav";
-import { Hero } from "@/components/hero";
+import { Hero, Receipts } from "@/components/hero";
 import { Work } from "@/components/work";
-import { Activity } from "@/components/activity";
-import { Pillars } from "@/components/pillars";
 import { Projects } from "@/components/projects";
-import { Achievements } from "@/components/achievements";
-import { Contact } from "@/components/contact";
-import { Cursor } from "@/components/cursor";
-import { ConsoleSig } from "@/components/telemetry";
+import { Awards } from "@/components/awards";
+import { Now } from "@/components/now";
+import { Contact, Footer } from "@/components/contact";
 
 export default function Home() {
   return (
     <>
-      <ConsoleSig />
-      <Cursor />
       <Nav />
       <main id="main">
         <Hero />
+        <Receipts />
         <Work />
-        <Activity />
-        <Pillars />
         <Projects />
-        <Achievements />
+        <Awards />
+        <Now />
         <Contact />
       </main>
+      <Footer />
     </>
   );
 }

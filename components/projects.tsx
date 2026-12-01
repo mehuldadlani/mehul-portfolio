@@ -1,147 +1,121 @@
-import { projects, repos } from "@/lib/content";
-import { Reveal } from "@/components/motion";
-import { SectionHead } from "@/components/section-head";
-import { SpotlightCard } from "@/components/spotlight-card";
-import { ArrowUpRight, GitHub } from "@/components/icons";
+import { projects, type Project } from "@/lib/content";
+import { DitherImage } from "./dither-image";
+import { SectionHead } from "./section";
 
-type RepoMeta = {
-  stars: number;
-  description: string | null;
-  lang: string | null;
+const STATUS: Record<Project["status"], string> = {
+  released: "Released",
+  live: "Live",
+  "in progress": "In progress",
 };
 
-/* live metadata per pinned repo — tokenless, cached for a day,
-   falls back to the static entry in content.ts when rate-limited */
-async function getRepoMeta(name: string): Promise<RepoMeta | null> {
-  try {
-    const res = await fetch(`https://api.github.com/repos/mehuldadlani/${name}`, {
-      next: { revalidate: 86400 },
-      headers: { Accept: "application/vnd.github+json" },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      stargazers_count?: number;
-      description?: string | null;
-      language?: string | null;
-    };
-    return {
-      stars: data.stargazers_count ?? 0,
-      description: data.description ?? null,
-      lang: data.language ?? null,
-    };
-  } catch {
-    return null;
-  }
+function Head({ p }: { p: Project }) {
+  return (
+    <>
+      <p className="meta flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="bg-fg px-1.5 py-0.5 text-bg">{STATUS[p.status]}</span>
+        <span>
+          {p.kind}, {p.year}
+        </span>
+      </p>
+      <h3 className="display mt-3 text-[clamp(2rem,4vw,3rem)] [text-transform:none]">{p.name}</h3>
+    </>
+  );
 }
 
-export async function Projects() {
-  const meta = await Promise.all(repos.map((r) => getRepoMeta(r.name)));
-
+function Stats({ p }: { p: Project }) {
   return (
-    <section
-      id="projects"
-      className="border-t border-[var(--line)] px-4 py-20 sm:px-6 md:py-28"
-    >
-      <div className="mx-auto max-w-[1280px]">
-        <SectionHead
-          index="04"
-          title="Artifacts"
-          meta={`output_index · ${projects.length + repos.length}`}
-        />
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {projects.map((p, i) => (
-            <Reveal key={p.name} delay={i * 0.08}>
-              <SpotlightCard
-                as="article"
-                tilt
-                className="panel tick group flex h-full flex-col p-6"
-              >
-                <span className="tick-b" />
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-[11px] text-accent">
-                      A{String(i + 1).padStart(2, "0")}
-                    </span>
-                    <h3 className="font-display text-xl font-medium text-ink">
-                      {p.name}
-                    </h3>
-                  </div>
-                  <div className="flex gap-3">
-                    {p.links.map((l) => (
-                      <a
-                        key={l.label}
-                        href={l.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="link-sweep inline-flex items-center gap-1 font-mono text-[11px] text-muted transition-colors hover:text-accent"
-                      >
-                        {l.label}
-                        <ArrowUpRight className="h-3 w-3" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-                <p className="mt-4 flex-1 font-mono text-[12.5px] leading-relaxed text-muted">
-                  {p.blurb}
-                </p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {p.stack.map((t) => (
-                    <span
-                      key={t}
-                      className="border border-[var(--line)] px-2.5 py-1 font-mono text-[10.5px] text-faint"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </SpotlightCard>
-            </Reveal>
-          ))}
+    <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
+      {p.stats.map((s) => (
+        <div key={s.label}>
+          <dd className="receipt-num !text-[2.25rem]">{s.value}</dd>
+          <dt className="meta mt-1">{s.label}</dt>
         </div>
+      ))}
+    </dl>
+  );
+}
 
-        <Reveal className="mt-10">
-          <div className="flex items-center gap-3">
-            <GitHub className="h-4 w-4 text-faint" />
-            <span className="label">Source · pinned</span>
-            <span className="dash flex-1" />
+function Tail({ p }: { p: Project }) {
+  return (
+    <>
+      <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Stack">
+        {p.stack.map((s) => (
+          <li key={s} className="chip">
+            {s}
+          </li>
+        ))}
+      </ul>
+      {p.links.length > 0 && (
+        <p className="mt-5 flex flex-wrap gap-x-6">
+          {p.links.map((l) => (
+            <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="link inline-flex min-h-11 items-center font-semibold">
+              {l.label}&nbsp;<span aria-hidden>↗</span>
+            </a>
+          ))}
+        </p>
+      )}
+    </>
+  );
+}
+
+/* The three cutouts notch handles, drawn as 1-bit pictograms. */
+function Cutouts() {
+  return (
+    <div aria-hidden className="flex gap-3">
+      {["M9 2h14v3a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z", "M16 4a2.5 2.5 0 1 1 0 5a2.5 2.5 0 0 1 0-5z", "M10 4h12a2.5 2.5 0 0 1 0 5h-12a2.5 2.5 0 0 1 0-5z"].map((d) => (
+        <svg key={d} viewBox="0 0 32 40" className="h-[4.5rem] w-14 border-2 border-fg">
+          <rect width="32" height="40" className="fill-tint" />
+          <path d={d} className="fill-[var(--c0)]" />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
+export function Projects() {
+  const [openarc, ...rest] = projects;
+  const [hero, ...more] = openarc.shots;
+  return (
+    <section id="projects" className="wrap sect !pt-0">
+      <SectionHead title="Projects" aside="A browser, a plugin and a work in progress." />
+
+      <article id={openarc.id} className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div>
+          <Head p={openarc} />
+          <p className="mt-4 text-[1.2rem] font-medium leading-snug">{openarc.pitch}</p>
+          <p className="mt-4">{openarc.constraint}</p>
+          <Stats p={openarc} />
+          <Tail p={openarc} />
+        </div>
+        <div className="min-w-0 pr-1.5">
+          <div className="lift w-full">
+            <DitherImage shot={hero} sizes="(min-width: 1024px) 720px, 94vw" className="face" />
           </div>
-          <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-            {repos.map((r, i) => {
-              const m = meta[i];
-              return (
-                <li key={r.name}>
-                  <a
-                    href={r.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group flex h-full flex-col gap-1.5 border-b border-[var(--line)] py-3.5 font-mono transition-colors hover:text-accent sm:[&:nth-child(odd)]:lg:border-r sm:[&:nth-child(odd)]:lg:border-[var(--line)] sm:[&:nth-child(odd)]:lg:pr-4 lg:pr-4"
-                  >
-                    <span className="flex items-center justify-between gap-3">
-                      <span className="flex items-center gap-2 text-[13px] text-ink transition-colors group-hover:text-accent">
-                        <span className="text-[10px] text-faint">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        {r.name}
-                      </span>
-                      <span className="flex items-center gap-2 text-[10.5px] text-faint">
-                        {m && m.stars > 0 && (
-                          <span className="text-accent">★ {m.stars}</span>
-                        )}
-                        {m?.lang ?? r.lang}
-                      </span>
-                    </span>
-                    {m?.description && (
-                      <span className="truncate pl-6 text-[10.5px] leading-relaxed text-faint">
-                        {m.description}
-                      </span>
-                    )}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </Reveal>
+          <div className="mt-5 grid grid-cols-2 gap-5">
+            {more.map((s) => (
+              <div key={s.src} className="lift">
+                <DitherImage shot={s} sizes="(min-width: 1024px) 350px, 46vw" className="face" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </article>
+
+      <div className="mt-14 grid gap-x-12 gap-y-12 border-t-2 border-fg pt-10 lg:grid-cols-2">
+        {rest.map((p) => (
+          <article key={p.id} id={p.id} className="flex flex-col">
+            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+              <div>
+                <Head p={p} />
+              </div>
+              {p.id === "notch" && <Cutouts />}
+            </div>
+            <p className="mt-4 text-[1.2rem] font-medium leading-snug">{p.pitch}</p>
+            <p className="mt-4">{p.constraint}</p>
+            <Stats p={p} />
+            <Tail p={p} />
+          </article>
+        ))}
       </div>
     </section>
   );

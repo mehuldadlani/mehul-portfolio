@@ -1,101 +1,67 @@
-import { profile, currentYear } from "@/lib/content";
-import { Reveal, Magnetic } from "@/components/motion";
-import { Scramble, Clock } from "@/components/telemetry";
-import { ArrowUpRight, GitHub, LinkedIn, Mail } from "@/components/icons";
+import { currentYear, profile } from "@/lib/content";
+import { CommandButton } from "./command-button";
+import { GamePanel } from "./game-panel";
 
 export function Contact() {
+  const links = [
+    { label: "GitHub", href: profile.github },
+    { label: "LinkedIn", href: profile.linkedin },
+    { label: "CV", href: profile.cv },
+  ];
   return (
-    <footer
-      id="contact"
-      className="border-t border-[var(--line)] px-4 pt-20 pb-8 sm:px-6 md:pt-28"
-    >
-      <div className="mx-auto max-w-[1280px]">
-        <div className="flex items-end gap-4">
-          <span className="label mb-1.5 text-accent">06</span>
-          <Scramble
-            as="h2"
-            text="CONTACT"
-            className="font-display text-[clamp(2.4rem,9vw,6rem)] font-medium leading-[0.9] tracking-[-0.02em] text-ink"
-          />
-          <span className="dash mb-3 hidden flex-1 sm:block" />
-          <span className="label mb-1.5 hidden sm:block">transmission open</span>
+    <section id="contact" className="wrap sect">
+      <div className="grid gap-x-12 gap-y-8 border-t-2 border-fg pt-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div>
+          <h2 className="display sect-title">Contact</h2>
+          <p className="mt-4 max-w-[36ch] text-muted">
+            Hiring, or building something that has to ship? Email is the lossless channel.
+          </p>
         </div>
-
-        <Reveal className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-12">
-          <div className="md:col-span-7">
-            <p className="max-w-md font-mono text-[13px] leading-relaxed text-muted">
-              <span className="text-accent">{">"}</span> Hiring, collaborating,
-              or just want to talk shop about Flutter or crypto? My inbox is
-              open.
-            </p>
-            <Magnetic className="mt-7 inline-flex">
-              <a
-                href={`mailto:${profile.email}`}
-                className="group inline-flex items-center gap-3 border border-[var(--line-strong)] bg-[var(--surface)] px-6 py-4 font-mono text-[14px] text-ink transition-colors hover:border-accent hover:text-accent"
-              >
-                <Mail className="h-5 w-5" />
-                {profile.email}
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
-            </Magnetic>
-            <div className="mt-7 flex items-center gap-6 font-mono text-[12px]">
-              <a
-                href={profile.github}
-                target="_blank"
-                rel="noreferrer"
-                className="link-sweep inline-flex items-center gap-2 text-muted transition-colors hover:text-accent"
-              >
-                <GitHub className="h-4 w-4" /> GitHub
-              </a>
-              <a
-                href={profile.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="link-sweep inline-flex items-center gap-2 text-muted transition-colors hover:text-accent"
-              >
-                <LinkedIn className="h-4 w-4" /> LinkedIn
-              </a>
-              <a
-                href="https://cv.mehuldadlani.dev"
-                target="_blank"
-                rel="noreferrer"
-                className="link-sweep inline-flex items-center gap-2 text-muted transition-colors hover:text-accent"
-              >
-                <ArrowUpRight className="h-4 w-4" /> CV
-              </a>
-            </div>
-          </div>
-
-          {/* colophon */}
-          <div className="md:col-span-5 md:border-l md:border-[var(--line)] md:pl-8">
-            <div className="label mb-4">Colophon</div>
-            <dl className="flex flex-col gap-2.5 font-mono text-[11.5px]">
-              <Row k="BUILD" v="Next.js · React" />
-              <Row k="SHADER" v="WebGL · FBM dither" />
-              <Row k="MOTION" v="Motion" />
-              <Row k="TYPE" v="Nippo · JetBrains Mono" />
-              <Row k="LOCATION" v="Bangalore, IN" />
-            </dl>
-          </div>
-        </Reveal>
-
-        <div className="mt-16 flex flex-col gap-2 border-t border-[var(--line)] pt-5 font-mono text-[10.5px] text-faint sm:flex-row sm:items-center sm:justify-between">
-          <span>© {currentYear} MEHUL DADLANI · END OF MANIFEST</span>
-          <span className="flex items-center gap-2 text-muted">
-            <span className="blink h-1.5 w-1.5 rounded-full bg-accent" />
-            <Clock />
-          </span>
+        <div className="lg:pt-2">
+          <a
+            href={`mailto:${profile.email}`}
+            className="link inline-block py-2 font-display text-[clamp(1.1rem,5.2vw,2.4rem)] font-extrabold leading-tight [font-stretch:112%] [overflow-wrap:anywhere] lg:text-[clamp(1.5rem,2.9vw,2.4rem)]"
+          >
+            {profile.email}
+          </a>
+          <ul className="mt-7 flex flex-wrap gap-x-4 gap-y-4 pr-1.5">
+            {links.map((l) => (
+              <li key={l.label}>
+                <a href={l.href} target="_blank" rel="noreferrer" className="lift">
+                  <span className="face btn btn-quiet">
+                    {l.label} <span aria-hidden>↗</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-    </footer>
+    </section>
   );
 }
 
-function Row({ k, v }: { k: string; v: string }) {
+export function Footer() {
   return (
-    <div className="flex items-baseline justify-between gap-6">
-      <dt className="text-faint">{k}</dt>
-      <dd className="text-right text-ink">{v}</dd>
-    </div>
+    <>
+      <div className="ramp ramp-up" aria-hidden />
+      <footer className="slab">
+        <div className="wrap pb-8 pt-10">
+          <GamePanel />
+          <div className="meta mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t-2 border-fg pt-4">
+            <p>
+              © {currentYear} {profile.name}
+            </p>
+            <p className="max-w-[62ch] text-muted">
+              Set in Anybody, Schibsted Grotesk and Azeret Mono. Every tone on this page is three inks and a Bayer matrix.
+            </p>
+            <CommandButton
+              label="Command palette"
+              className="js-only no-print link inline-flex min-h-11 items-center"
+            />
+          </div>
+        </div>
+      </footer>
+    </>
   );
 }

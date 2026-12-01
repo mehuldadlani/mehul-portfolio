@@ -1,0 +1,45 @@
+# Mehul Dadlani
+
+> Product engineer in Bangalore, India, now at Confido Health. Builds products end to end: mobile, native and the release train behind them.
+
+Site: https://www.mehuldadlani.dev
+CV: https://cv.mehuldadlani.dev
+Email: mehuldadlani13@gmail.com
+GitHub: https://github.com/mehuldadlani
+LinkedIn: https://www.linkedin.com/in/mehuldadlani/
+
+## Receipts
+
+- 100K+ installs on the Klydo app (case study: https://klydo.mehuldadlani.dev)
+- 50+ production releases shipped
+- 2,600+ tests in OpenArc, a native macOS browser
+- 5 hackathon and CTF podiums
+
+## Work
+
+- Confido Health, 2026 to now, Bangalore.
+- Klydo, Product Engineer, Oct 2025 to Jul 2026, Bangalore. Owned end-to-end product systems for a 100K+ install fashion-commerce app: a server-driven UI framework in Flutter (STAC) that took layout and campaign changes from weeks to hours, 5+ full-stack features, and the release train (Shorebird code-push, GitHub Actions) across 50+ production releases. Klydo paused its consumer app in July 2026.
+- Avex, Software Development Engineer, Jun 2024 to Jul 2025, remote. Decentralized identity and real-time data for a DeFi mobile app in Flutter; GraphQL integration that brought key screens under two seconds.
+- GoGlobally, Flutter Developer, Aug to Dec 2023, remote. Built 10+ features for Soul, an AI mood-analysis app, with Firebase auth and messaging.
+
+## Projects
+
+- OpenArc (macOS browser, 2026, released): the Arc workflow rebuilt as a native Mac app in Swift 6, SwiftUI and AppKit. 319 Arc behaviours built, 2,600+ tests. WebKit by default, Chromium behind the same engine protocol.
+- notch (Flutter plugin, 2026, live): finds the phone's camera cutout and turns it into the origin for overlays and animations. Zero dependencies beyond the Flutter SDK. https://pub.dev/packages/notch and https://github.com/mehuldadlani/notch
+- ApplyOS (agent tooling, 2026, in progress): a self-hosted job-search copilot that never auto-applies. Kotlin/Ktor backend covered by 51 tests.
+
+## Awards
+
+- 1st, Unfold 2023 by CoinDCX ($1,000)
+- Winner, ETHIndia, Quantitative Voting ($500)
+- Winner, Mozo Hack ($500)
+- 3rd, 5ireChain, Router track
+- 2nd, Cyber Delta CTF
+
+## Education
+
+SRM University, B.Tech, Computer Science (Cyber Security), 2021 to 2025.
+
+## Stack
+
+Mobile: Flutter, Dart, Riverpod, STAC (SDUI), Shorebird. Native: Swift 6, SwiftUI, AppKit. Backend: Kotlin / Ktor, FastAPI, Node, PostgreSQL, GraphQL. Web3 and security: Solidity, DID, Cryptography, AppSec.

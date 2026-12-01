@@ -1,220 +1,237 @@
+/* ------------------------------------------------------------------
+   Single source of truth for every word and number on the site.
+   Every claim here is sourced from the CV, the Klydo retrospective,
+   or the project READMEs. Do not invent figures.
+------------------------------------------------------------------ */
+
+export const SITE = "https://www.mehuldadlani.dev";
+
 export const profile = {
   name: "Mehul Dadlani",
+  first: "Mehul",
+  last: "Dadlani",
   role: "Product Engineer",
   location: "Bangalore, India",
+  timezone: "IST · UTC+5:30",
   email: "mehuldadlani13@gmail.com",
-  phone: "+91 7976 884 108",
   github: "https://github.com/mehuldadlani",
-  githubHandle: "github.com/mehuldadlani",
+  githubHandle: "mehuldadlani",
   linkedin: "https://www.linkedin.com/in/mehuldadlani/",
-  linkedinHandle: "linkedin.com/in/mehuldadlani",
-  current: "Klydo",
-  // The one-line positioning.
-  lead: "I build mobile products end to end.",
-  sub: "Product engineer working across Flutter, backend, and the release train, with a Web3 and security spine. Currently shipping at 100K+ user scale.",
+  cv: "https://cv.mehuldadlani.dev",
+  status: "Building at Confido Health",
+  current: "Confido Health",
+  // The one sentence a recruiter should be able to repeat.
+  lead: "I build products end to end — mobile, native and the release train behind them.",
+  bio: "Product engineer in Bangalore, now at Confido Health. Before that I took a Flutter commerce app to 100K+ installs and 50+ production releases, built a server-driven UI that cut ship time from weeks to hours, and build native Mac software in Swift on the side. Cyber Security degree, Web3 in production, a few hackathon wins.",
 };
 
-export const education = {
-  school: "SRM University",
-  degree: "B.Tech CS · Cyber Security",
-  period: "2021 → 2025",
-};
+export type Receipt = { value: string; label: string; href?: string };
 
-/* months between a start date and now (or an end date), for live gantt bars */
-function monthsSince(from: string, to?: string) {
-  const a = new Date(from);
-  const b = to ? new Date(to) : new Date();
-  return Math.max(
-    1,
-    (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth())
-  );
-}
-
-export const currentYear = new Date().getFullYear();
-
-/* compact hero timeline (newest first) — months drive the gantt bars */
-export const timeline = [
-  { org: "Klydo", role: "Product Engineer", period: "2025 → Now", months: monthsSince("2025-10-01"), live: true },
-  { org: "Avex", role: "SDE", period: "2024 → 2025", months: 13, live: false },
-  { org: "GoGlobally", role: "Flutter Dev", period: "2023", months: 5, live: false },
-  { org: "SRM University", role: "B.Tech CSE", period: "2021 → 2025", months: 48, live: false },
+/* hard numbers, each with a source behind the link */
+export const receipts: Receipt[] = [
+  { value: "100K+", label: "installs on the Klydo app", href: "https://klydo.mehuldadlani.dev" },
+  { value: "50+", label: "production releases shipped", href: "https://klydo.mehuldadlani.dev" },
+  { value: "2,600+", label: "tests in OpenArc, my Mac browser", href: "#openarc" },
+  { value: "5", label: "hackathon and CTF podiums", href: "#awards" },
 ];
 
+export type Shot = { src: string; alt: string; w: number; h: number };
+
 export type Work = {
-  index: string;
+  id: string;
   company: string;
   role: string;
   period: string;
+  start: string; // ISO month, drives timelines
+  end: string | null;
   mode: string;
   summary: string;
   points: string[];
   stack: string[];
+  link?: { label: string; href: string };
+  shots?: Shot[];
+  note?: string;
 };
 
 export const work: Work[] = [
   {
-    index: "01",
-    company: "Klydo",
-    role: "Product Engineer",
-    period: "Oct 2025 - Now",
-    mode: "Bangalore · Intern to Full-time",
-    summary:
-      "Own end-to-end product systems for a 100K+ install commerce app: a server-driven UI framework, full-stack features, and the entire release train.",
-    points: [
-      "Architected an SDUI framework in Flutter (STAC) that renders order, cart, search, and feed screens from backend JSON, cutting layout and campaign ship time from weeks to hours with no app-store release.",
-      "Shipped 5+ full-stack features (backend, admin console, Flutter): config-driven category-tree navigation, a spoof-resistant Mixpanel analytics proxy with per-user auth tokens, recommendation rails, and audience-targeted feed and search campaigns.",
-      "Owned the release train: Shorebird code-push plus a GitHub Actions CI/CD pipeline across 50+ production releases with store-review-free OTA hotfixes.",
-    ],
-    stack: ["Flutter", "STAC", "Shorebird", "GitHub Actions", "Mixpanel"],
+    // TODO(mehul): confirm exact title and start month
+    id: "confido",
+    company: "Confido Health",
+    role: "Engineer",
+    period: "2026 – Now",
+    start: "2026-08",
+    end: null,
+    mode: "Bangalore",
+    summary: "Building healthcare AI products.",
+    points: [],
+    stack: [],
   },
   {
-    index: "02",
+    id: "klydo",
+    company: "Klydo",
+    role: "Product Engineer",
+    period: "Oct 2025 – Jul 2026",
+    start: "2025-10",
+    end: "2026-07",
+    mode: "Bangalore · Intern to full-time",
+    summary:
+      "Owned end-to-end product systems for a 100K+ install fashion-commerce app: a server-driven UI framework, full-stack features, and the entire release train.",
+    points: [
+      "Architected a server-driven UI framework in Flutter (STAC) that renders order, cart, search and feed screens from backend JSON. Layout and campaign changes went from weeks to hours, with no app-store release.",
+      "Shipped 5+ full-stack features across backend, admin console and Flutter: config-driven category navigation, a spoof-resistant analytics proxy with per-user auth tokens, recommendation rails, and audience-targeted campaigns.",
+      "Owned the release train: Shorebird code-push and a GitHub Actions pipeline across 50+ production releases, with OTA hotfixes that skip store review.",
+    ],
+    stack: ["Flutter", "STAC", "Shorebird", "GitHub Actions", "Mixpanel"],
+    link: { label: "Read the case study", href: "https://klydo.mehuldadlani.dev" },
+    shots: [
+      { src: "/work/klydo-feed.webp", alt: "Klydo home feed rendered from server-driven UI", w: 834, h: 1804 },
+      { src: "/work/klydo-shop.webp", alt: "Klydo shop screen with category rails", w: 834, h: 1804 },
+      { src: "/work/klydo-search.webp", alt: "Klydo search with promoted results", w: 834, h: 1804 },
+    ],
+    note: "Klydo paused its consumer app in July 2026. The retrospective tells the full story.",
+  },
+  {
+    id: "avex",
     company: "Avex",
     role: "Software Development Engineer",
-    period: "Jun 2024 - Jul 2025",
-    mode: "Remote · Intern to Full-time",
-    summary:
-      "Built decentralized-identity and real-time data features for a DeFi mobile app.",
+    period: "Jun 2024 – Jul 2025",
+    start: "2024-06",
+    end: "2025-07",
+    mode: "Remote · Intern to full-time",
+    summary: "Decentralized identity and real-time data for a DeFi mobile app.",
     points: [
-      "Integrated decentralized identity (DID) into a DeFi mobile app in Flutter and Dart, letting users securely manage 5+ asset types and lifting platform engagement by 30%.",
-      "Optimized real-time data by wiring GraphQL APIs into core Flutter libraries, bringing load times on key features under 2 seconds.",
+      "Integrated decentralized identity (DID) into the Flutter app so users could manage 5+ asset types securely.",
+      "Wired GraphQL into core Flutter libraries and brought key screens under two seconds to load.",
     ],
     stack: ["Flutter", "Dart", "GraphQL", "DID", "DeFi"],
   },
   {
-    index: "03",
+    id: "goglobally",
     company: "GoGlobally",
     role: "Flutter Developer",
-    period: "Aug 2023 - Dec 2023",
+    period: "Aug – Dec 2023",
+    start: "2023-08",
+    end: "2023-12",
     mode: "Remote · Internship",
-    summary:
-      "Built features and backend infrastructure for an AI mood-analysis app.",
-    points: [
-      "Built 10+ features for 'Soul: AI Mood Analyser' with a distributed team, raising overall user interaction rates by ~40%.",
-      "Integrated Firebase for authentication, cloud messaging, and real-time updates, improving UX and cutting server response time by 50%.",
-    ],
-    stack: ["Flutter", "Firebase", "Cloud Messaging"],
-  },
-];
-
-export type Pillar = {
-  title: string;
-  tag: string;
-  body: string;
-  proof: string[];
-};
-
-export const pillars: Pillar[] = [
-  {
-    title: "Mobile",
-    tag: "flutter / dart",
-    body: "Flutter end to end: SDUI architecture, clean architecture, and the CI/CD release train behind a 100K+ install app.",
-    proof: ["SDUI with STAC", "Riverpod · Dio · GoRouter", "Shorebird OTA"],
-  },
-  {
-    title: "Web3",
-    tag: "solidity / defi",
-    body: "Shipped DeFi and decentralized-identity features in production, and a habit of winning crypto hackathons on the side.",
-    proof: ["DID + 5 asset types", "Solidity", "Unfold · ETHIndia winner"],
-  },
-  {
-    title: "Security",
-    tag: "appsec / crypto",
-    body: "A Cyber Security degree that shows up in the work: spoof-resistant analytics, auth tokens, and a CTF placement.",
-    proof: ["Spoof-resistant proxy", "Cryptography", "Cyber Delta CTF"],
+    summary: "Built 10+ features for Soul, an AI mood-analysis app, with Firebase auth and messaging.",
+    points: [],
+    stack: ["Flutter", "Firebase"],
   },
 ];
 
 export type Project = {
+  id: string;
   name: string;
-  blurb: string;
+  kind: string;
+  year: string;
+  status: "live" | "released" | "in progress";
+  pitch: string;
+  constraint: string; // why it was hard
+  stats: { value: string; label: string }[];
   stack: string[];
   links: { label: string; href: string }[];
+  shots: Shot[];
 };
 
 export const projects: Project[] = [
   {
-    name: "Research Assistant",
-    blurb:
-      "An AI-powered academic profile analyzer: a FastAPI backend and a Flutter app, with CrewAI and ChromaDB driving research analysis, real-time visualization, and multi-level academic summaries.",
-    stack: ["FastAPI", "Flutter", "CrewAI", "ChromaDB"],
-    links: [
-      {
-        label: "GitHub",
-        href: "https://github.com/mehuldadlani/AI-Powered-Research-Assistant",
-      },
+    id: "openarc",
+    name: "OpenArc",
+    kind: "macOS browser",
+    year: "2026",
+    status: "released",
+    pitch: "The Arc workflow, rebuilt as a native Mac app: sidebar tabs, Spaces, the Command Bar, Peek, split view and auto-archive.",
+    constraint:
+      "A browser is mostly behaviour, so every behaviour lives in a plain Swift library with no UI and no engine, tested without a window. WebKit ships by default; Chromium sits behind the same engine protocol for Chrome extensions.",
+    stats: [
+      { value: "319", label: "Arc behaviours built" },
+      { value: "2,600+", label: "tests" },
+    ],
+    stack: ["Swift 6", "SwiftUI", "AppKit", "WebKit", "Chromium"],
+    links: [],
+    shots: [
+      { src: "/work/openarc-hero-dark.jpg", alt: "OpenArc with Favorites, pinned tabs and Today tabs in the sidebar", w: 1600, h: 1025 },
+      { src: "/work/openarc-cmdbar-dark.jpg", alt: "OpenArc Command Bar ranking tabs, history and commands", w: 1600, h: 1025 },
+      { src: "/work/openarc-split-dark.jpg", alt: "OpenArc split view with two panes", w: 1600, h: 1025 },
     ],
   },
   {
-    name: "Xfinitive",
-    blurb:
-      "A Bluetooth IoT app that detects hand motion and delivers real-time alerts to family. 90% of elderly users reported better medication adherence and less anxiety.",
-    stack: ["Flutter", "BLE", "IoT"],
+    id: "notch",
+    name: "notch",
+    kind: "Flutter plugin",
+    year: "2026",
+    status: "live",
+    pitch: "Finds the phone's camera cutout — notch, hole-punch or Dynamic Island — and turns it into the origin for overlays and animations.",
+    constraint:
+      "Every OEM reports cutouts differently. notch uses the exact platform path on Android 12+, derives a capsule, oval or rounded rect everywhere else, and stays reactive to rotation, with no dependencies beyond the Flutter SDK.",
+    stats: [
+      { value: "1.0", label: "on pub.dev" },
+      { value: "0", label: "dependencies" },
+    ],
+    stack: ["Flutter", "Dart", "Kotlin", "Swift"],
+    links: [
+      { label: "pub.dev", href: "https://pub.dev/packages/notch" },
+      { label: "GitHub", href: "https://github.com/mehuldadlani/notch" },
+    ],
+    shots: [],
+  },
+  {
+    id: "applyos",
+    name: "ApplyOS",
+    kind: "Agent tooling",
+    year: "2026",
+    status: "in progress",
+    pitch: "A self-hosted job-search copilot you plug into your own AI agent. It finds roles, runs them past a panel of adversarial hiring personas, and hands you a reviewed shortlist each morning.",
+    constraint:
+      "Human in the loop by design: it never auto-applies. The Kotlin/Ktor backend for auth, profiles, the review queue and agent-run logging is built and covered by 51 tests.",
+    stats: [{ value: "51", label: "backend tests" }],
+    stack: ["Kotlin", "Ktor", "PostgreSQL", "Next.js"],
     links: [],
+    shots: [],
   },
 ];
 
-/* pinned repos — lang is the static fallback; live metadata is fetched
-   from the GitHub API at build time in projects.tsx */
-export const repos = [
-  { name: "GateBounty", lang: "Dart", href: "https://github.com/mehuldadlani/GateBounty" },
-  { name: "DAO-Com", lang: "Dart", href: "https://github.com/mehuldadlani/DAO-Com" },
-  { name: "Twitt3r", lang: "C++", href: "https://github.com/mehuldadlani/Twitt3r" },
-  { name: "Firebase-Authentication", lang: "Dart", href: "https://github.com/mehuldadlani/Firebase-Authentication" },
-];
-
-export type Award = {
-  place: string;
-  title: string;
-  event: string;
-};
+export type Award = { place: string; prize?: string; event: string; note?: string };
 
 export const awards: Award[] = [
-  { place: "1st", title: "$1,000 prize", event: "Unfold 2023, by CoinDCX" },
-  { place: "3rd", title: "Router track", event: "5ireChain" },
-  { place: "Win", title: "$500 prize", event: "Mozo Hack" },
-  { place: "Win", title: "$500, Quantitative Voting", event: "ETHIndia" },
-  { place: "2nd", title: "Capture The Flag", event: "Cyber Delta CTF" },
+  { place: "1st", prize: "$1,000", event: "Unfold 2023", note: "by CoinDCX" },
+  { place: "Winner", prize: "$500", event: "ETHIndia", note: "Quantitative Voting" },
+  { place: "Winner", prize: "$500", event: "Mozo Hack" },
+  { place: "3rd", event: "5ireChain", note: "Router track" },
+  { place: "2nd", event: "Cyber Delta CTF", note: "Capture the flag" },
 ];
 
-export const skills: { group: string; items: string[] }[] = [
-  {
-    group: "Languages",
-    items: ["Python", "C", "C++", "Solidity", "Dart", "SQL", "JS"],
-  },
-  {
-    group: "Mobile",
-    items: [
-      "Flutter",
-      "Riverpod",
-      "Dio",
-      "GoRouter",
-      "Stac (SDUI)",
-      "Shorebird",
-      "Firebase",
-    ],
-  },
-  {
-    group: "Backend & Data",
-    items: [
-      "FastAPI",
-      "Flask",
-      "Node / Express",
-      "PostgreSQL",
-      "Supabase",
-      "GraphQL",
-      "ChromaDB",
-    ],
-  },
-  {
-    group: "Tooling & Security",
-    items: [
-      "AWS",
-      "Docker",
-      "GitHub Actions",
-      "Mixpanel",
-      "Sentry",
-      "Cryptography",
-    ],
-  },
+export const education = {
+  school: "SRM University",
+  degree: "B.Tech, Computer Science (Cyber Security)",
+  period: "2021 – 2025",
+};
+
+export const stack: { group: string; items: string[] }[] = [
+  { group: "Mobile", items: ["Flutter", "Dart", "Riverpod", "STAC (SDUI)", "Shorebird"] },
+  { group: "Native", items: ["Swift 6", "SwiftUI", "AppKit"] },
+  { group: "Backend", items: ["Kotlin / Ktor", "FastAPI", "Node", "PostgreSQL", "GraphQL"] },
+  { group: "Web3 & security", items: ["Solidity", "DID", "Cryptography", "AppSec"] },
 ];
+
+/* Off-the-clock slots for the "Right now" panel. Each one renders only when
+   it is filled, so empty values simply hide that cell.
+   TODO(mehul): fill in whichever of these you want public. */
+export type OffClock = {
+  onRepeat: { track: string; artist: string }[];
+  reading: string;
+  places: string[];
+  rig: { group: string; label: string; value: string }[];
+  hobbies: string[];
+};
+
+export const offClock: OffClock = {
+  onRepeat: [],
+  reading: "",
+  places: [],
+  rig: [],
+  hobbies: [],
+};
+
+export const currentYear = new Date().getFullYear();

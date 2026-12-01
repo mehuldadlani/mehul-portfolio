@@ -1,49 +1,88 @@
-# Design
+# Design: Dither
 
-## Theme
+The landing shader from the previous site is kept. Everything else is redesigned around it: the page is printed in the shader's three inks, and every tone that is not one of those inks is an ordered-dither pattern.
 
-Dark only. A deep navy "blueprint" canvas with a faint 64px grid, layered surfaces for depth, lit by a single pale-blue accent. Mood: "midnight control room — a blueprint under glass, one instrument glowing pale blue, precise and quiet." Cinematic and premium without theatrics. Color strategy: **Restrained** (tinted-neutral architecture + one accent used deliberately, well under ~10% of surface).
+## The one rule
 
-## Color
+`c0 → c1 → c2` is the colour ramp in `components/dither-shader.tsx`. The page uses exactly those three inks plus `paper`. There are no other colours and no opacity greys: a mid-tone is a 2px Bayer cell of two inks (`.tone-12/25/50/75`), a shadow is a 50% tone offset 6px (`.lift`), a section boundary is a Bayer gradient (`.ramp`).
 
-OKLCH throughout. One accent only (pale blue); neutrals carry everything else (Color Consistency Lock). Tokens live in `app/globals.css`.
+## Tokens (`app/globals.css`, `lib/plate.ts`)
 
-| Role | OKLCH | Use |
-|---|---|---|
-| `--bg` | `oklch(0.155 0.014 262)` | Page canvas, deep navy |
-| `--bg-deep` | `oklch(0.115 0.012 262)` | Recessed fills, nav glass, panel bases |
-| `--surface` | `oklch(0.205 0.016 262)` | Panels, elevated sections |
-| `--surface-2` | `oklch(0.26 0.018 262)` | Higher elevation, hover fills |
-| `--ink` | `oklch(0.96 0.006 250)` | Primary text (>= 7:1 on bg) |
-| `--muted` | `oklch(0.73 0.012 250)` | Secondary text (>= 4.5:1 on bg) |
-| `--faint` | `oklch(0.55 0.014 252)` | Tertiary labels, metadata |
-| `--accent` | `oklch(0.83 0.13 230)` | Pale-blue accent: links, key marks, ticks, status |
-| `--accent-bright` | `oklch(0.91 0.12 224)` | Accent hover |
-| `--line` | `oklch(0.95 0.02 250 / 0.1)` | Hairline borders |
-| `--line-strong` | `oklch(0.95 0.02 250 / 0.22)` | Emphasis borders |
-| `--grid-line` | `oklch(0.95 0.02 250 / 0.045)` | Blueprint background grid |
+| Ink set | c0 (ink) | c1 (mid) | c2 (tint) | paper |
+| --- | --- | --- | --- | --- |
+| Cobalt (default, the live shader's own colours) | `#0f1c36` | `#265790` | `#b8deff` | `#f3f6fa` |
+| Oxide | `#2b100a` | `#a8321c` | `#ffd0b8` | `#faf5f1` |
+| Moss | `#0c2414` | `#1e6b3a` | `#c4f0b2` | `#f4f8f1` |
+| Amber | `#2a1903` | `#8a5300` | `#ffd887` | `#fbf7ec` |
+| Toner | `#111111` | `#555555` | `#dcdcdc` | `#f6f6f4` |
 
-Deliberately NOT violet (the web3 reflex) and NOT matrix green (the security reflex). The accent is never the sole carrier of meaning.
+Semantic tokens: `--bg` paper, `--fg` c0, `--accent` c1, `--tint` c2, `--muted` c0 at 72% over paper. A `.slab` is the same sheet with paper and ink swapped (`--accent` becomes c2). "Negative" swaps the whole page and slabs swap back.
 
-## Typography
+Contrast is checked for every ink set, positive and negative, by `node scripts/contrast.mjs`. Lowest pair in the default set: muted on tint 5.0:1; accent on paper 6.8:1; body 15.6:1.
 
-Pairing on a real contrast axis: a display grotesk for headlines, a true monospace for everything else — body, labels, metrics, tags, wayfinding. The mono-dominant body is the "operational manifest" voice; body copy stays short (bullets, dossier lines), never long-form prose.
+## Type
 
-- **Display:** Nippo (`--font-display`, via Fontshare), weights 400/500/700. Headlines and section titles only.
-- **Mono + Body:** JetBrains Mono (`--font-mono`, via next/font), weights 400/500/700.
-- Display clamp ceiling ~5.2rem; letter-spacing floor -0.02em.
+- Display: **Anybody** 900 at 125% width, uppercase, for the name and section words. 800 at 112% for company names.
+- Text: **Schibsted Grotesk**, 17px body, 22–27px lead.
+- Meta: **Azeret Mono** 12–12.5px for dates, captions, plate labels and controls.
+- The name sits on a 50% dither of the mid ink, offset 0.06em. It is a CSS pseudo-element; the `h1` is plain text.
+
+## Layout
+
+Light sheet, 1320px max, 2px ink rules. Paper sections and ink slabs alternate and meet in 64px Bayer ramps:
+
+hero (paper) → receipts (slab) → Work, Projects (paper) → Awards, education, toolbox (slab) → Right now, Contact (paper) → footer with the game (slab).
+
+- **Hero:** role line, name, `profile.lead`, "Now building at Confido Health", CV button, email, GitHub, LinkedIn on the left; the plate on the right. On phones the text comes first and the plate follows.
+- **Receipts:** four numbers, each a link to its proof.
+- **Work:** date rail, company, role, points, stack. Confido Health is shown plainly (company, "2026 – now") until its title and start month are confirmed in `lib/content.ts`.
+- **Projects:** OpenArc as the feature with three screenshots; notch and ApplyOS side by side. No links to the private repos.
+- **Right now:** flex cells that grow to fill the row, so any number of them can render.
+
+## The plate (hero shader)
+
+Same algorithm as before: fbm domain-warped value noise, Bayer 8×8 ordered dither, three-ink ramp, pointer-reactive warp, ~30fps, paused off-screen and when the tab is hidden. Framed as a plate with its original labels (`ASCII_DITHER // FBM_WARP`, `30 FPS`, `SHADER_OUTPUT · 0x10`).
+
+Changes: the buffer is sized in dither cells (default 2 CSS px) and scaled with `image-rendering: pixelated`, so dots are square on any DPR; `u_levels` and `u_warp` are uniforms; the loop starts at t = 12, the poster's frame.
+
+Fallbacks: under reduced motion the canvas draws one still frame (label `STILL`). Without WebGL or without JS, a CSS poster shows instead (label `POSTER`): the t = 12 frame as three 1-bit PNG masks (`public/plate/l1–l3.png`, 8 kB total) coloured with the current inks, so it follows the ink set too. `scripts/dither-assets.mjs` regenerates the masks, the ramp tile, the OG plate and the icon.
+
+### Control panel (the one toy)
+
+Ink (five sets), Levels (2, 3, 4, 6), Dot (1, 2, 3px), Warp (0–6), Negative, Save frame (PNG at 4px cells), Reset. Ink and Negative re-ink the entire page, not just the canvas. Settings are not persisted.
 
 ## Motion
 
-Tasteful reveals + micro-interactions (Motion / `motion`). Scroll-reveal on sections (fade + small rise, staggered within a group, 2s visibility failsafe), hero entrance stagger, scramble-decode on headline text, magnetic pull on CTAs, hairline/underline sweeps on links, custom reticle cursor (pointer-fine only). Easing: ease-out-quint / expo, ~0.5-0.7s reveals. No bounce. Full `prefers-reduced-motion` fallbacks (instant/crossfade, no transforms; the WebGL shader freezes at a fixed frame and repaints on resize).
+- **One authored moment:** the plate develops top-down behind a Bayer edge on load (760ms, stepped, CSS only).
+- **Ink wipe:** changing ink or Negative runs a View Transition where the new sheet is revealed top-down behind the same ramp tile, in 16px steps so the pattern stays registered. Instant without View Transitions or under reduced motion.
+- **Develop:** dithered screenshots dissolve to colour in 4×4 Bayer order (16 steps, ~350ms) on hover, keyboard focus or tap; tap or Enter pins. Instant swap under reduced motion.
+- Everything else is 150ms state changes. No scroll-triggered reveals.
 
-Ambient: the hero WebGL dither shader (FBM noise + 8x8 Bayer dithering, mouse-aware warp) is the page's single piece of imagery; everything else stays flat.
+## Dithered screenshots (`components/dither-image.tsx`)
 
-## Layout & Components
+Server HTML is the plain `next/image`. On the client a canvas over it prints the image through the same 8×8 matrix and the current ink ramp at 2px cells, re-printing when the ink or levels change. No JS means colour screenshots, not missing ones.
 
-- Max content width 1280px, generous vertical rhythm (sections ~ py-20/28), varied not uniform.
-- **Shape Consistency Lock:** panels are square-cornered with 7px accent corner ticks (`.panel.tick` + `.tick-b`); chips/tags are square-cornered hairline boxes. No rounded cards.
-- Section families are deliberately distinct: asymmetric hero dossier (gantt + status grid + shader panel), metric ledger (one panel, hairline-divided columns), indexed work rows, GitHub activity heatmap, intersection triad, artifact split + pinned-repo index, awards ledger, contact statement.
-- Cards used sparingly; grouping prefers hairlines, indices, and negative space. No nested cards. No side-stripe borders. No gradient text. Glass used at most once (nav), purposefully.
-- Z-index scale: base 0, nav 50, overlay 60, grain 70, skip-link 80.
-- Live data: GitHub contributions + pinned-repo metadata fetched server-side, revalidated daily, with graceful static fallbacks.
+## Right now panel (`components/now.tsx`, `lib/live.ts`)
+
+Building at (`profile.current`), Bangalore time (client clock, with a drawn day/night strip), latest public GitHub activity (server fetch, hourly revalidate, `openarc`/`applyos` filtered), notch version from pub.dev, optional last.fm (`LASTFM_API_KEY` + `LASTFM_USER`). Every fetch fails soft and its cell is omitted. The `offClock` slots in `lib/content.ts` are empty and render nothing until filled.
+
+## Command palette
+
+`⌘K` / `Ctrl+K`, the nav button, or "Command palette" in the footer. Loaded on first use. Jump to a section, open CV/GitHub/LinkedIn, copy the email, switch ink, set levels, toggle negative, reset, print, play the game. Native `<dialog>`.
+
+## Print
+
+`@media print` forces black on white, drops the nav, controls, ramps, canvases and game, shows the poster and writes out link URLs. "Print this page" in the palette calls it.
+
+## Footer game: Threshold (`components/threshold-game.ts`)
+
+The shader's look as a side-scrolling playfield on a 2D canvas at 4px cells. Steer the light along the dark band, collect bits, stay out of the highlights: exposure fills while you are in them and the frame clips to white at 100%. Sixty seconds, speeding up and narrowing.
+
+- Arrows or WASD; drag on touch (the light keeps its offset from the finger); Esc or the Quit button ends it.
+- Keys are captured only while the playfield has focus; it pauses on blur, off-screen and when the tab is hidden. `touch-action: none` only while playing.
+- Static server-rendered panel at rest (≤ 400px desktop, 440px phone); game code is a dynamic import on first Play.
+- Best score in `localStorage` (`dither.threshold.best`); result announced in a live region. No flashing, no shake, no sound.
+
+## Accessibility
+
+Skip link, 2px focus ring in the accent ink, 44px targets on touch, native radios/range/checkbox for the controls, `prefers-reduced-motion` honoured throughout, all content in server HTML.
