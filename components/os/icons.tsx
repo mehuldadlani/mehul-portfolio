@@ -11,7 +11,8 @@ export type AppId =
   | "terminal"
   | "activity"
   | "trash"
-  | "settings";
+  | "settings"
+  | "bugsweeper";
 
 const INK = "#1B1A17";
 const BONE = "#FBF8F1";
@@ -115,6 +116,8 @@ export function AppIcon({ id }: { id: AppId | "resume" | "search" }) {
           <path d="M12 17h24M20 17v-4h8v4M21 22l.6 10M27 22l-.6 10" />
         </Tile>
       );
+    case "bugsweeper":
+      return <BugFace />;
     case "settings":
       return (
         <Tile fill="#8FA7A2">
@@ -125,6 +128,32 @@ export function AppIcon({ id }: { id: AppId | "resume" | "search" }) {
         </Tile>
       );
   }
+}
+
+/* Bugsweeper: the dock icon, and the "new game" button in three moods */
+export function BugFace({ mood = "ready" }: { mood?: "ready" | "won" | "lost" }) {
+  if (mood === "won")
+    return (
+      <Tile fill={TEAL}>
+        <path d="M13 25l8 8 14-17" stroke={BONE} strokeWidth="4" />
+      </Tile>
+    );
+  return (
+    <Tile fill={mood === "lost" ? OXIDE : BONE}>
+      <g transform={mood === "lost" ? "rotate(180 24 24)" : undefined}>
+        <path d="M21 12.5l-2.5-3.5M27 12.5l2.5-3.5M15.5 23l-5-3M15 28H9.5M16 33l-4.5 3.5M32.5 23l5-3M33 28h5.5M32 33l4.5 3.5" />
+        <ellipse cx="24" cy="27" rx="9" ry="11" fill={mood === "lost" ? BONE : OXIDE} />
+        <path d="M17.6 19a6.5 6.5 0 0 1 12.8 0z" fill={INK} />
+        <path d="M24 19v19" />
+        <g fill={INK} stroke="none">
+          <circle cx="20" cy="26" r="1.7" />
+          <circle cx="28" cy="26" r="1.7" />
+          <circle cx="20.5" cy="32.5" r="1.7" />
+          <circle cx="27.5" cy="32.5" r="1.7" />
+        </g>
+      </g>
+    </Tile>
+  );
 }
 
 /* menu-bar mark: the M */
@@ -146,7 +175,7 @@ export function BatteryLow() {
   );
 }
 
-type GlyphName = "search" | "note" | "close" | "min" | "zoom" | "ext" | "copy" | "check" | "folder" | "doc" | "phone" | "trophy" | "chevron";
+type GlyphName = "search" | "note" | "close" | "min" | "zoom" | "ext" | "copy" | "check" | "folder" | "doc" | "phone" | "trophy" | "chevron" | "bug" | "flag";
 
 export function Glyph({ name, size = 14 }: { name: GlyphName; size?: number }) {
   const p: Record<GlyphName, ReactNode> = {
@@ -184,6 +213,13 @@ export function Glyph({ name, size = 14 }: { name: GlyphName; size?: number }) {
     ),
     trophy: <path d="M5 2.5h6v3.5a3 3 0 0 1-6 0zM5 4H2.8a2.2 2.2 0 0 0 2.4 2.6M11 4h2.2a2.2 2.2 0 0 1-2.4 2.6M8 9v3M5.5 13.5h5" />,
     chevron: <path d="M6 3.5L10.5 8 6 12.5" />,
+    bug: (
+      <>
+        <ellipse cx="8" cy="9.2" rx="3.3" ry="4" fill="currentColor" />
+        <path d="M6.8 4.2L5.8 2.6M9.2 4.2l1-1.6M4.6 7.4L2.6 6.2M4.4 9.6H2.2M4.8 11.8L3 13.2M11.4 7.4l2-1.2M11.6 9.6h2.2M11.2 11.8l1.8 1.4" />
+      </>
+    ),
+    flag: <path d="M4.5 14V2.5M4.5 3h7.5l-2 2.6 2 2.6H4.5z" fill="currentColor" />,
   };
   return (
     <svg

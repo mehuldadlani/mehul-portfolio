@@ -55,6 +55,7 @@ export const APPS: Record<AppId, { title: string; label: string }> = {
   activity: { title: "Activity Monitor", label: "Activity" },
   trash: { title: "Trash", label: "Trash" },
   settings: { title: "System Settings", label: "Settings" },
+  bugsweeper: { title: "Bugsweeper", label: "Bugsweeper" },
 };
 
 export const isDesktop = () =>

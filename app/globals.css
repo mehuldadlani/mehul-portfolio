@@ -522,9 +522,14 @@ html:not([data-js]) .win-ctl {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--hair-strong) transparent;
+}
+
+/* only real windows trap overscroll: in the stacked document, and in the two
+   phone widgets, a touch that starts on a window must still scroll the page */
+html[data-js] .win-body {
+  overscroll-behavior: contain;
 }
 
 /* ============================================================
@@ -1662,6 +1667,165 @@ html:not([data-js]) .term-hint {
 }
 
 /* ============================================================
+   Bugsweeper (the last window on the page; the game is a lazy chunk)
+   ============================================================ */
+.bugs {
+  --cell: 34px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px 20px;
+  padding: 16px;
+}
+.bugs-board {
+  --n: 9;
+  display: grid;
+  gap: 1px;
+  width: fit-content;
+  background: var(--hair-strong);
+  border: 1.5px solid var(--edge);
+  border-radius: 9px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.bugs-row,
+.bugs-art {
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--cell));
+  gap: 1px;
+}
+/* only while a round is running, and only on the board */
+.bugs[data-phase="playing"] .bugs-board {
+  touch-action: none;
+}
+.bugs-cell {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--paper-2);
+  box-shadow: inset 0 -3px 0 var(--hair);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  transition: background-color 120ms ease;
+}
+button.bugs-cell {
+  cursor: pointer;
+}
+.bugs-cell[data-open] {
+  background: var(--paper);
+  box-shadow: none;
+}
+.bugs-cell[data-n="1"] {
+  color: var(--good);
+}
+.bugs-cell[data-n="2"] {
+  color: var(--accent);
+}
+.bugs-cell[data-hit] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.bugs-cell[data-wrong] {
+  color: var(--muted);
+  background-image: linear-gradient(to top right, transparent calc(50% - 1px), var(--ink) calc(50% - 1px), var(--ink) calc(50% + 1px), transparent calc(50% + 1px));
+}
+.bugs-cell:focus-visible {
+  outline-offset: -3px;
+}
+.bugs-cell[data-flag] {
+  color: var(--accent);
+}
+@media (hover: hover) {
+  .bugs:not([data-phase="won"], [data-phase="lost"]) button.bugs-cell:not([data-open]):hover {
+    background: color-mix(in srgb, var(--paper-2) 86%, var(--ink));
+  }
+}
+.bugs-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.bugs-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: var(--paper-2);
+  border: 1.5px solid var(--edge);
+  border-radius: 12px;
+}
+.bugs-stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 64px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.bugs-stat:last-child {
+  text-align: right;
+}
+.bugs-stat b {
+  font-family: var(--font-display), sans-serif;
+  font-size: 24px;
+  color: var(--ink);
+}
+.bugs-face {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+button.bugs-face {
+  cursor: pointer;
+}
+.bugs-face .tile {
+  width: 42px;
+  height: 42px;
+  transition: transform 180ms var(--ease);
+}
+button.bugs-face:active .tile {
+  transform: scale(0.94);
+}
+.bugs-status {
+  min-height: 3em;
+}
+.bugs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.bugs-flag[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.bugs-best {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.bugs-nojs,
+.bugs-help {
+  font-size: 13px;
+  color: var(--muted);
+}
+html[data-js] .bugs-nojs,
+html:not([data-js]) .bugs-play {
+  display: none;
+}
+
+/* ============================================================
    Desktop: a real window manager (JS on, >= 768px)
    ============================================================ */
 @media (min-width: 768px) {
@@ -1799,6 +1963,11 @@ html:not([data-js]) .term-hint {
     --ox: -16px;
     --oy: 52px;
   }
+  html[data-js] .win-bugsweeper {
+    --w: min(640px, calc(100vw - 96px));
+    --ox: 26px;
+    --oy: 24px;
+  }
 
   html[data-js] .notes {
     position: fixed;
@@ -1846,6 +2015,21 @@ html:not([data-js]) .term-hint {
     padding: 1px 6px;
     border-radius: 5px;
     background: var(--paper);
+  }
+  /* no room for a ninth dock tile under 900px: Bugsweeper sits on the
+     desktop, bottom right, mirroring the Trash */
+  @media (max-width: 899.98px) {
+    html[data-js] .dock-bugs {
+      position: fixed;
+      right: 12px;
+      bottom: 10px;
+      z-index: 6;
+    }
+    html[data-js] .dock-bugs .dock-label {
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--paper);
+    }
   }
   html[data-js] .status-dot {
     margin-right: 1px;
@@ -2018,12 +2202,66 @@ html:not([data-js]) .term-hint {
   html[data-js] .notes {
     order: 3;
   }
-  html[data-js] .win:not(.win-about) {
+  html[data-js] .win:not(.win-about, .win-bugsweeper) {
     order: 4;
   }
   html[data-js][data-sheet],
   html[data-js][data-sheet] body {
     overflow: hidden;
+  }
+  /* Bugsweeper is the last widget on the home screen, never a sheet */
+  html[data-js] .dock-bugs {
+    display: none;
+  }
+  html[data-js] .win-bugsweeper {
+    order: 5;
+    border-radius: 22px;
+    translate: none !important;
+  }
+  html[data-js] .win-bugsweeper .win-ctl {
+    display: none;
+  }
+  html[data-js] .win-about .win-body,
+  html[data-js] .win-bugsweeper .win-body {
+    overscroll-behavior: auto;
+  }
+  .bugs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0 14px;
+  }
+  .bugs-side {
+    display: contents;
+  }
+  .bugs-side > * {
+    margin-inline: 14px;
+  }
+  .bugs-hud {
+    order: -1;
+  }
+  .bugs-status {
+    min-height: 0;
+  }
+  /* edge to edge, so eight squares are 44px each on a 390px phone */
+  .bugs-board {
+    width: 100%;
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .bugs-row,
+  .bugs-art {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  }
+  .bugs-art {
+    --n: 8;
+  }
+  /* the poster is the top four rows of an 8 x 8 board */
+  .bugs-art i:nth-child(9n),
+  .bugs-art i:nth-child(n + 37) {
+    display: none;
+  }
+  .bugs-keys {
+    display: none;
   }
   /* the About window is the home-screen widget */
   html[data-js] .win-about .win-bar {
@@ -2033,7 +2271,7 @@ html:not([data-js]) .term-hint {
     border-radius: 22px;
     translate: none !important;
   }
-  html[data-js] .win:not(.win-about) {
+  html[data-js] .win:not(.win-about, .win-bugsweeper) {
     position: fixed;
     inset: 0;
     z-index: 700 !important;
@@ -2047,18 +2285,18 @@ html:not([data-js]) .term-hint {
       translate 320ms cubic-bezier(0.32, 0.72, 0, 1),
       display 320ms allow-discrete;
   }
-  html[data-js] .win:not(.win-about)[data-open]:not([data-min]) {
+  html[data-js] .win:not(.win-about, .win-bugsweeper)[data-open]:not([data-min]) {
     display: flex;
     opacity: 1;
     translate: 0 0 !important;
   }
   @starting-style {
-    html[data-js] .win:not(.win-about)[data-open]:not([data-min]) {
+    html[data-js] .win:not(.win-about, .win-bugsweeper)[data-open]:not([data-min]) {
       opacity: 0;
       translate: 0 28px !important;
     }
   }
-  html[data-js] .win:not(.win-about) .win-bar {
+  html[data-js] .win:not(.win-about, .win-bugsweeper) .win-bar {
     min-height: 52px;
     padding: 0 92px;
   }

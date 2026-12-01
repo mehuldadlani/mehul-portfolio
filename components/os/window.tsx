@@ -76,7 +76,7 @@ export function Win({
         zIndex: 10 + Math.max(idx, 0),
         translate: pos ? `${pos.x}px ${pos.y}px` : undefined,
       }}
-      onPointerDownCapture={() => os.focused !== id && os.focus(id)}
+      onPointerDownCapture={() => open && os.focused !== id && os.focus(id)}
     >
       <header className="win-bar" onPointerDown={startDrag} onDoubleClick={(e) => {
         if (!(e.target as HTMLElement).closest("button")) os.toggleZoom(id);

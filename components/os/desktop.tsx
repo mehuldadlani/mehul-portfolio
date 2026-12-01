@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { offClock, profile, receipts } from "@/lib/content";
 import type { Live } from "@/lib/live";
 import { About, Activity, Awards, Experience, Mail, Photos, Projects, Settings, Trash } from "./apps";
+import { Bugsweeper } from "./bugsweeper";
 import { AppIcon, BatteryLow, Glyph, MehulMark, type AppId } from "./icons";
 import { APPS, OsContext, getPref, isDesktop, sfx, type Note, type Os, type Overlay, type Pos } from "./os-context";
 import { Terminal } from "./terminal";
@@ -193,6 +194,16 @@ export function Desktop({ live }: { live: Live }) {
   const focused = visible.length ? visible[visible.length - 1] : null;
 
   const open = useCallback((id: AppId) => {
+    // on phones Bugsweeper is a widget at the end of the home screen, not a sheet
+    if (id === "bugsweeper" && !isDesktop()) {
+      setOrder((o) => o.filter((x) => x === "about"));
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        el?.focus({ preventScroll: true });
+        el?.scrollIntoView({ block: "start" });
+      }, 60);
+      return;
+    }
     setMin((m) => m.filter((x) => x !== id));
     // phones show one sheet at a time over the home screen
     setOrder((o) => {
@@ -556,6 +567,7 @@ export function Desktop({ live }: { live: Live }) {
               </a>
             </li>
             {DOCK_TAIL.map((id) => dockItem(id))}
+            {dockItem("bugsweeper", "dock-bugs")}
             {dockItem("settings", "dock-phone")}
             <li className="dock-phone">
               <button type="button" className="dock-item" onClick={() => setOverlay("spotlight")}>
@@ -593,6 +605,10 @@ export function Desktop({ live }: { live: Live }) {
         </Win>
         <Win id="settings">
           <Settings />
+        </Win>
+        {/* last on the page: the footer of the stacked document and the phone home screen */}
+        <Win id="bugsweeper">
+          <Bugsweeper />
         </Win>
       </main>
 

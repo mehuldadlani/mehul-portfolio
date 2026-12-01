@@ -12,7 +12,7 @@ The default state opens one window, "About This Mehul", which is the recruiter p
 |---|---|---|
 | Document | No JS, crawlers, print | Every window is a section in a single readable column. Dock items are in-page anchors. |
 | Desktop | JS on, >= 768px | Fixed menu bar and dock, windows you can open, drag (mouse/pen), focus, minimise, zoom and close. |
-| Phone | JS on, < 768px | Home screen: About is a widget, the dock is an app grid, apps open as full-screen sheets. |
+| Phone | JS on, < 768px | Home screen: About is a widget, the dock is an app grid, apps open as full-screen sheets. Bugsweeper is a second widget at the end of the page. |
 
 An inline script in `<head>` sets `html[data-js]` before first paint; all window-manager CSS is scoped to it, so there is no flash and no content is ever server-rendered hidden behind JS. Closed windows are `display: none` but stay in the HTML.
 
@@ -54,6 +54,7 @@ Icons are original SVG: flat tiles, one stroke weight (`components/os/icons.tsx`
 - Late banners: at most two per visit (coffee at 16s, then one of Shorebird / OpenArc tests / notch at 48s), desktop only, each dismissible. A kernel-panic recovery banner is the only extra, and only if you caused it.
 - Empty Trash: rows leave with a 45ms stagger (240ms each), then one file restores itself.
 - Screen saver: the M tile drifts on two linear transform loops (17s and 11s). It starts after 60s idle on mouse-and-keyboard desktops only, never under reduced motion, and can be switched off in System Settings.
+- Bugsweeper has no authored motion beyond a 120ms colour change on a square.
 - Phone sheets rise 28px with the iOS drawer curve.
 - Dock icons lift 4px on hover (hover-capable pointers only). Buttons press to scale(0.97).
 - Dragging writes `translate` directly; no transition while dragging.
@@ -85,6 +86,18 @@ It feeds the menu-bar status item, the optional music item, Activity Monitor, on
 - "Restart Career…" in the M menu. Empty Trash. The coffee battery.
 
 Rule for all of them: jokes are about the OS conceit, never a new claim about Mehul.
+
+## Bugsweeper (the footer game)
+
+The last window on the page is a small game: a sweeper where the mines are bugs and a flag means "Won't fix". 10 bugs; 9 x 9 on the desktop, 8 x 8 on phones so each square is 44px on a 390px screen.
+
+- **Where it lives.** Stacked document (no JS) and phones: it is the last thing on the page, an inline widget like About, never a sheet. Desktop: a window with a dock tile; under 900px there is no room for a ninth tile, so the icon sits on the desktop bottom right, mirroring the Trash. Spotlight and `open bugsweeper` reach it too.
+- **At rest** it is server HTML: a poster board, the pitch and a Play button (hidden without JS, replaced by a note). `components/os/bugsweeper-game.tsx` is fetched on Play.
+- **Controls.** Click or tap opens; right-click, long-press (420ms), F or the Flag mode button marks; clicking an open number whose bugs are all marked opens the rest around it. Arrow keys or WASD move a roving focus, Space or Enter opens, Esc quits to the panel (the next Esc closes the window). Keys are only handled while focus is inside the board.
+- **Rules.** Bugs are placed after the first move, never on or next to it. The clock stops when the board is off screen, the window is closed or minimised, or the tab is hidden. Best time per board size is kept in `localStorage`.
+- **Look.** Unopened squares are `--paper-2` keycaps, open ones `--paper`; 1 is teal, 2 oxide, 3+ ink (the digit carries the meaning, not the colour). The New game button is the app icon and changes mood: ladybird, tick on teal, ladybird on its back on oxide.
+- **Accessibility.** `role="grid"` with rows and labelled cells ("2 bugs nearby, row 3 column 4"); the result is announced through one `role="status"` line. No shake, no flashing; the only motion is a 120ms colour change. `touch-action: none` applies to the board only while a round is running.
+- **Sound.** Reuses the two existing effects (banner chime on a win, panic tone on a loss), only when Sound is on.
 
 ## Z-index
 
