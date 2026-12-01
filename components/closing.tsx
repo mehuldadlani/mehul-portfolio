@@ -1,6 +1,7 @@
-import { awards, currentYear, education, profile, stack } from "@/lib/content";
+import { awards, currentYear, education, profile, projects, stack, work } from "@/lib/content";
 import { Strip } from "./bits";
 import { TearTabs, type Tab } from "./flyer";
+import { PasteUp, type Bill } from "./paste-up";
 
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
@@ -9,6 +10,12 @@ const TABS: Tab[] = [
   { id: "cv", label: "Résumé", value: bare(profile.cv), href: profile.cv },
   { id: "github", label: "GitHub", value: bare(profile.github), href: profile.github },
   { id: "linkedin", label: "LinkedIn", value: bare(profile.linkedin), href: profile.linkedin },
+];
+
+/* what gets pasted in the footer game: the tour dates, then the side projects */
+const BILLS: Bill[] = [
+  ...work.map((w) => ({ a: w.company, b: w.period })),
+  ...projects.map((p) => ({ a: p.name, b: p.year })),
 ];
 
 export function Awards() {
@@ -99,14 +106,17 @@ export function Hire() {
           </div>
         </div>
 
-        <footer className="colophon">
-          <p>
-            © {currentYear} {profile.name}
-          </p>
-          <p>Set in Archivo. One family, every width. Printed in your choice of ink.</p>
-          <a className="lnk" href="#top">
-            Back to the top ↑
-          </a>
+        <footer className="foot">
+          <PasteUp bills={BILLS} />
+          <div className="colophon">
+            <p>
+              © {currentYear} {profile.name}
+            </p>
+            <p>Set in Archivo. One family, every width. Printed in your choice of ink.</p>
+            <a className="lnk" href="#top">
+              Back to the top ↑
+            </a>
+          </div>
         </footer>
       </div>
     </section>

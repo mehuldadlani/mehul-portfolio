@@ -1641,6 +1641,251 @@ html:not(.js) .press {
   }
 }
 
+/* ============================================================
+   Round 4: Paste-up, the footer game. A wall, a stack of posters,
+   one more sliding in. Horizontal measures are cqw of the wall.
+   ============================================================ */
+.foot {
+  margin-top: clamp(48px, 7cqw, 104px);
+}
+.foot .colophon {
+  margin-top: 20px;
+}
+.pu {
+  row-gap: 14px;
+  align-items: start;
+  padding-top: 14px;
+  border-top: 2px solid var(--fg);
+}
+.pu-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.pu-h {
+  font-size: clamp(40px, 5.2cqw, 76px);
+}
+.pu-p {
+  max-width: 46ch;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pu-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+.pu-score {
+  display: flex;
+  gap: 18px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.pu-score span {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.pu-score b {
+  min-width: 1ch;
+  font-size: 34px;
+}
+.pu-msg {
+  min-height: 1.45em;
+  font-size: 15px;
+  font-weight: 750;
+}
+.pu-wall {
+  --row: 34px;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 264px;
+  overflow: hidden;
+  container-type: inline-size;
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--paper) 9%, transparent) 1px, transparent 1px) 0 0 / 12.5% 100%,
+    var(--ink);
+  color: var(--paper);
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pu-wall:focus-visible {
+  outline-color: var(--ink);
+}
+.pu-wall[data-phase="playing"] {
+  touch-action: none;
+}
+.pu-stencil {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  color: color-mix(in srgb, var(--paper) 17%, transparent);
+  font-size: clamp(38px, 8cqw, 76px);
+  line-height: 0.84;
+  text-align: right;
+}
+.pu-chip {
+  position: absolute;
+  top: 14px;
+  left: 12px;
+  padding: 7px 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  rotate: -2deg;
+}
+.pu-hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pu-n {
+  font-size: 64px;
+}
+.pu-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 800;
+  animation: pu-ok 1100ms linear both;
+}
+@keyframes pu-ok {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.pu-stack {
+  position: absolute;
+  inset: 0;
+  translate: 0 calc(var(--cam, 0) * var(--row));
+  transition: translate 240ms var(--ease);
+}
+.pu-slab {
+  position: absolute;
+  bottom: calc(var(--r) * var(--row));
+  left: calc(var(--x, 0) * 1cqw);
+  width: calc(var(--w) * 1cqw);
+  height: var(--row);
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+.pu-slab[data-tone="1"] {
+  background: var(--red);
+}
+.pu-print {
+  position: absolute;
+  inset: 0 0 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.pu-print span {
+  display: contents;
+}
+.pu-print span::before {
+  content: attr(data-a);
+  flex: none;
+  font-family: var(--font-display), "Arial Black", sans-serif;
+  font-size: calc(var(--row) * 0.74);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 0.8;
+  text-transform: uppercase;
+}
+.pu-print span::after {
+  content: attr(data-b);
+  flex: none;
+  margin-right: 14px;
+  font-size: 12px;
+  font-weight: 800;
+  font-stretch: 112%;
+}
+/* a trimmed poster keeps its print where it was */
+.pu-print span:first-child::before {
+  margin-left: calc(var(--o, 0) * 1cqw);
+}
+.pu-mover {
+  box-shadow:
+    inset 0 -2px 0 var(--ink),
+    0 7px 0 rgb(0 0 0 / 0.4);
+  will-change: translate;
+}
+.pu-scrap {
+  animation: pu-fall 640ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+}
+@keyframes pu-fall {
+  to {
+    translate: calc(var(--d) * 14px) 200px;
+    rotate: calc(var(--d) * 18deg);
+    opacity: 0;
+  }
+}
+.pu-notice {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(88cqw, 400px);
+  padding: 22px 16px 14px;
+  translate: -50% -50%;
+  rotate: -2deg;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 6px 6px 0 var(--red);
+  font-size: 14px;
+  font-weight: 700;
+}
+.pu-notice b {
+  font-size: clamp(34px, 9cqw, 48px);
+  line-height: 0.86;
+  white-space: normal;
+  text-wrap: balance;
+}
+@media (min-width: 900px) {
+  .pu-side {
+    grid-column: 1 / span 4;
+  }
+  .pu-wall {
+    --row: 38px;
+    grid-column: 5 / -1;
+    height: 300px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pu-stack {
+    transition: none;
+  }
+  .pu-scrap {
+    display: none;
+  }
+  .pu-ok {
+    animation-timing-function: step-end;
+  }
+}
+
 /* ---------- ink change: a wipe from the swatch, then the plate settles ---------- */
 @keyframes ink-wipe {
   from {
