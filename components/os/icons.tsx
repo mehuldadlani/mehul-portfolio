@@ -9,6 +9,7 @@ export type AppId =
   | "awards"
   | "mail"
   | "terminal"
+  | "activity"
   | "trash"
   | "settings";
 
@@ -29,7 +30,7 @@ function Tile({ fill, children }: { fill: string; children: ReactNode }) {
   );
 }
 
-export function AppIcon({ id }: { id: AppId | "resume" }) {
+export function AppIcon({ id }: { id: AppId | "resume" | "search" }) {
   switch (id) {
     case "about":
       return (
@@ -93,6 +94,20 @@ export function AppIcon({ id }: { id: AppId | "resume" }) {
           <path d="M25 32h10" stroke={BONE} strokeWidth="2.5" />
         </Tile>
       );
+    case "activity":
+      return (
+        <Tile fill={BONE}>
+          <path d="M9 26h7l3.5-9 6 16 4-10 2 3h7.5" stroke={OXIDE} strokeWidth="2.5" />
+          <path d="M9 37h30" />
+        </Tile>
+      );
+    case "search":
+      return (
+        <Tile fill={MUSTARD}>
+          <circle cx="22" cy="22" r="8" fill={BONE} />
+          <path d="M28 28l8 8" strokeWidth="3" />
+        </Tile>
+      );
     case "trash":
       return (
         <Tile fill="#DDD5C2">
@@ -131,10 +146,23 @@ export function BatteryLow() {
   );
 }
 
-type GlyphName = "close" | "min" | "zoom" | "ext" | "copy" | "check" | "folder" | "doc" | "phone" | "trophy" | "chevron";
+type GlyphName = "search" | "note" | "close" | "min" | "zoom" | "ext" | "copy" | "check" | "folder" | "doc" | "phone" | "trophy" | "chevron";
 
 export function Glyph({ name, size = 14 }: { name: GlyphName; size?: number }) {
   const p: Record<GlyphName, ReactNode> = {
+    search: (
+      <>
+        <circle cx="7" cy="7" r="4.2" />
+        <path d="M10.2 10.2L14 14" />
+      </>
+    ),
+    note: (
+      <>
+        <path d="M6 12V3.5l7-1.5v8.5" />
+        <circle cx="4.2" cy="12" r="1.8" />
+        <circle cx="11.2" cy="10.5" r="1.8" />
+      </>
+    ),
     close: <path d="M4 4l8 8M12 4l-8 8" />,
     min: <path d="M3.5 8h9" />,
     zoom: <path d="M4 9v3h3M12 7V4H9" />,

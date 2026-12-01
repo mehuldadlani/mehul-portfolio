@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { awards, education, profile, projects, stack, work } from "@/lib/content";
+import { awards, education, offClock, profile, projects, stack, work } from "@/lib/content";
 import { Glyph } from "./icons";
-import { OpenApp } from "./os-context";
+import { OpenApp, getPref, setPref, sfx, useOs } from "./os-context";
 
 const klydo = work.find((w) => w.id === "klydo")!;
 
@@ -118,8 +118,10 @@ export function About() {
             <dd>{profile.location}</dd>
           </div>
           <div>
-            <dt>Serial</dt>
-            <dd>MD-2026</dd>
+            <dt>Firmware</dt>
+            <dd>
+              {education.degree.split(",")[0]}, {education.school}, {education.period}
+            </dd>
           </div>
         </dl>
         <p className="about-foot">
@@ -225,6 +227,12 @@ const statusLabel = { live: "Live", released: "Released", "in progress": "In pro
 
 export function Projects() {
   const [sel, setSel] = useState(projects[0].id);
+  /* Spotlight can ask for a specific project */
+  useEffect(() => {
+    const on = (e: Event) => setSel((e as CustomEvent<string>).detail);
+    window.addEventListener("mos:project", on);
+    return () => window.removeEventListener("mos:project", on);
+  }, []);
   return (
     <div className="finder">
       <nav className="finder-side" aria-label="Projects">
@@ -474,46 +482,233 @@ export function Mail() {
   );
 }
 
+/* ------------------------------------------------------- Activity Monitor */
+
+function IstClock() {
+  const [now, setNow] = useState<string | null>(null);
+  useEffect(() => {
+    const tick = () =>
+      setNow(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }).format(new Date()));
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
+  }, []);
+  return <span className="num">{now ?? "UTC+5:30"}</span>;
+}
+
+export function Activity() {
+  const { live } = useOs();
+  const { onRepeat, reading, places, rig, hobbies } = offClock;
+  const off = onRepeat.length > 0 || reading || places.length > 0 || rig.length > 0 || hobbies.length > 0;
+  const rigGroups = [...new Set(rig.map((r) => r.group))];
+  return (
+    <div className="activity">
+      <table className="procs">
+        <thead>
+          <tr>
+            <th scope="col">Process</th>
+            <th scope="col">Status</th>
+            <th scope="col">Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">{profile.current}</th>
+            <td>
+              <span className="tag tag-live">Running</span>
+            </td>
+            <td>{profile.status}. Since 2026.</td>
+          </tr>
+          <tr>
+            <th scope="row">Bangalore clock</th>
+            <td>
+              <IstClock />
+            </td>
+            <td>IST, UTC+5:30. Replies arrive in this time zone.</td>
+          </tr>
+          <tr>
+            <th scope="row">git push</th>
+            <td>{live.push ? live.push.at : "No signal"}</td>
+            <td>
+              {live.push ? (
+                <>
+                  Last public push, to{" "}
+                  <Ext href={live.push.url} className="link">
+                    {live.push.repo}
+                  </Ext>
+                  {live.push.branch ? ` on ${live.push.branch}` : ""}.
+                </>
+              ) : (
+                <>
+                  GitHub didn&rsquo;t pick up. The commits are on{" "}
+                  <Ext href={profile.github} className="link">
+                    GitHub
+                  </Ext>{" "}
+                  either way.
+                </>
+              )}
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">notch</th>
+            <td className="num">{live.notch ? `v${live.notch.version}` : "Published"}</td>
+            <td>
+              Latest on{" "}
+              <Ext href="https://pub.dev/packages/notch" className="link">
+                pub.dev
+              </Ext>
+              {live.notch?.at ? `, published ${live.notch.at}` : ""}. Zero dependencies.
+            </td>
+          </tr>
+          {live.nowPlaying && (
+            <tr>
+              <th scope="row">Music</th>
+              <td>{live.nowPlaying.live ? "Now playing" : "Last played"}</td>
+              <td>
+                {live.nowPlaying.track}, {live.nowPlaying.artist}
+              </td>
+            </tr>
+          )}
+          <tr>
+            <th scope="row">Coffee</th>
+            <td className="num">9%</td>
+            <td>Critically low. Not a blocker.</td>
+          </tr>
+          <tr>
+            <th scope="row">Shipping</th>
+            <td>
+              <span className="tag tag-live">Running</span>
+            </td>
+            <td>Can&rsquo;t be interrupted. See Restart Career.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="procs-foot">Push and package data come from GitHub and pub.dev, refreshed hourly.</p>
+
+      {off && (
+        <section className="offclock" aria-labelledby="offclock-h">
+          <h3 id="offclock-h" className="report-h">
+            Background processes
+          </h3>
+          <dl className="info">
+            {onRepeat.length > 0 && (
+              <div>
+                <dt>On repeat</dt>
+                <dd>
+                  <ol className="offclock-list">
+                    {onRepeat.map((t) => (
+                      <li key={t.track + t.artist}>
+                        {t.track}, {t.artist}
+                      </li>
+                    ))}
+                  </ol>
+                </dd>
+              </div>
+            )}
+            {reading && (
+              <div>
+                <dt>Reading</dt>
+                <dd>{reading}</dd>
+              </div>
+            )}
+            {places.length > 0 && (
+              <div>
+                <dt>Places</dt>
+                <dd>{places.join(", ")}</dd>
+              </div>
+            )}
+            {rigGroups.map((g) => (
+              <div key={g}>
+                <dt>{g}</dt>
+                <dd>
+                  {rig
+                    .filter((r) => r.group === g)
+                    .map((r) => `${r.label}: ${r.value}`)
+                    .join(". ")}
+                </dd>
+              </div>
+            ))}
+            {hobbies.length > 0 && (
+              <div>
+                <dt>Hobbies</dt>
+                <dd>{hobbies.join(", ")}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
+      )}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ Trash */
 
-const trash = [
-  { name: "jQuery", kind: "Dependency", when: "A while ago" },
-  { name: "Firebase-Authentication tutorial (2023)", kind: "Bookmark", when: "Once it worked" },
-  { name: "final_FINAL_v3.fig", kind: "Design file", when: "After v4" },
-  { name: "TODO: refactor later.txt", kind: "Plain text", when: "Later" },
+const TRASH = [
+  { name: "bugs-from-prod.log", kind: "Log file", size: "0 KB" },
+  { name: "meetings-that-could-have-been-emails/", kind: "Folder", size: "Too many" },
+  { name: "final_FINAL_v3.fig", kind: "Design file", size: "Replaced by v4" },
+  { name: "node_modules (copy 2)", kind: "Folder", size: "Heavier than the app" },
+  { name: "jQuery", kind: "Dependency", size: "A while ago" },
+  { name: "TODO-refactor-later.txt", kind: "Plain text", size: "Later" },
 ];
+const STICKY = "TODO-refactor-later.txt";
 
 export function Trash() {
-  const [tried, setTried] = useState(false);
+  // full -> emptying (rows leave) -> empty (one file refuses to go)
+  const [state, setState] = useState<"full" | "emptying" | "empty">("full");
+
+  useEffect(() => {
+    if (state !== "emptying") return;
+    const t = setTimeout(() => setState("empty"), 520);
+    return () => clearTimeout(t);
+  }, [state]);
+
+  const items = state === "empty" ? TRASH.filter((t) => t.name === STICKY) : TRASH;
   return (
-    <div className="trash">
+    <div className="trash" data-state={state}>
       <table>
         <thead>
           <tr>
             <th scope="col">Name</th>
             <th scope="col">Kind</th>
-            <th scope="col">Deleted</th>
+            <th scope="col">Size</th>
           </tr>
         </thead>
         <tbody>
-          {trash.map((t) => (
-            <tr key={t.name}>
+          {items.map((t, i) => (
+            <tr key={t.name} style={{ "--i": i } as React.CSSProperties} data-sticky={t.name === STICKY ? "" : undefined}>
               <th scope="row">
-                <Glyph name="doc" />
+                <Glyph name={t.name.endsWith("/") || t.kind === "Folder" ? "folder" : "doc"} />
                 {t.name}
               </th>
               <td>{t.kind}</td>
-              <td>{t.when}</td>
+              <td>{t.size}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <div className="trash-foot">
-        <button type="button" className="btn" onClick={() => setTried(true)}>
-          Empty Trash
-        </button>
+        {state === "empty" ? (
+          <button type="button" className="btn" onClick={() => setState("full")}>
+            Put Back
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn"
+            disabled={state === "emptying"}
+            onClick={() => {
+              sfx("trash");
+              setState("emptying");
+            }}
+          >
+            Empty Trash
+          </button>
+        )}
         <p role="status">
-          {tried ? "Can't empty the Trash: jQuery is still in use by something, somewhere." : "4 items, kept for sentimental reasons."}
+          {state === "empty"
+            ? `Deleted ${TRASH.length - 1} items. ${STICKY} restored itself. It always does.`
+            : `${TRASH.length} items, kept for sentimental reasons.`}
         </p>
       </div>
     </div>
@@ -523,7 +718,12 @@ export function Trash() {
 /* --------------------------------------------------------------- Settings */
 
 type Theme = "auto" | "light" | "dark";
-type Wall = "arcs" | "plain";
+const WALLS = [
+  { value: "arcs", label: "Arcs" },
+  { value: "sunrise", label: "Sunrise" },
+  { value: "bands", label: "Bands" },
+  { value: "plain", label: "Plain" },
+] as const;
 
 function Segmented<T extends string>({
   legend,
@@ -535,7 +735,7 @@ function Segmented<T extends string>({
   legend: string;
   name: string;
   value: T;
-  options: { value: T; label: string }[];
+  options: readonly { value: T; label: string }[];
   onChange: (v: T) => void;
 }) {
   return (
@@ -554,56 +754,69 @@ function Segmented<T extends string>({
 }
 
 export function Settings() {
-  const [theme, setTheme] = useState<Theme>("auto");
-  const [wall, setWall] = useState<Wall>("arcs");
+  const os = useOs();
+  const [prefs, setPrefs] = useState({ theme: "auto", wall: "arcs", sound: "off", saver: "on" });
 
   useEffect(() => {
-    const d = document.documentElement.dataset;
-    if (d.theme === "light" || d.theme === "dark") setTheme(d.theme);
-    if (d.wall === "plain") setWall("plain");
+    const read = () => setPrefs({ theme: getPref("theme", "auto"), wall: getPref("wall", "arcs"), sound: getPref("sound", "off"), saver: getPref("saver", "on") });
+    read();
+    window.addEventListener("mos:prefs", read);
+    return () => window.removeEventListener("mos:prefs", read);
   }, []);
-
-  const apply = (key: "theme" | "wall", value: string, fallback: string) => {
-    const d = document.documentElement.dataset;
-    if (value === fallback) delete d[key];
-    else d[key] = value;
-    try {
-      if (value === fallback) localStorage.removeItem(`mos-${key}`);
-      else localStorage.setItem(`mos-${key}`, value);
-    } catch {
-      /* private mode: the setting just won't persist */
-    }
-  };
 
   return (
     <div className="settings">
       <Segmented
         legend="Appearance"
         name="theme"
-        value={theme}
+        value={prefs.theme as Theme}
         options={[
           { value: "auto", label: "Auto" },
           { value: "light", label: "Light" },
           { value: "dark", label: "Dark" },
         ]}
+        onChange={(v) => setPref("theme", v, "auto")}
+      />
+      <fieldset className="seg">
+        <legend>Wallpaper</legend>
+        <div className="walls">
+          {WALLS.map((w) => (
+            <label key={w.value}>
+              <input type="radio" name="wall" value={w.value} checked={prefs.wall === w.value} onChange={() => setPref("wall", w.value, "arcs")} />
+              <span className="wp" data-wp={w.value} aria-hidden="true" />
+              <span className="walls-name">{w.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <Segmented
+        legend="Sound effects (Trash, notifications)"
+        name="sound"
+        value={prefs.sound as "off" | "on"}
+        options={[
+          { value: "off", label: "Off" },
+          { value: "on", label: "On" },
+        ]}
         onChange={(v) => {
-          setTheme(v);
-          apply("theme", v, "auto");
+          setPref("sound", v, "off");
+          if (v === "on") sfx("note");
         }}
       />
       <Segmented
-        legend="Wallpaper"
-        name="wall"
-        value={wall}
+        legend="Screen saver"
+        name="saver"
+        value={prefs.saver as "on" | "off"}
         options={[
-          { value: "arcs", label: "Arcs" },
-          { value: "plain", label: "Plain" },
+          { value: "on", label: "After 1 minute" },
+          { value: "off", label: "Never" },
         ]}
-        onChange={(v) => {
-          setWall(v);
-          apply("wall", v, "arcs");
-        }}
+        onChange={(v) => setPref("saver", v, "on")}
       />
+      <p className="settings-try">
+        <button type="button" className="btn btn-small" onClick={() => os.setOverlay("saver")}>
+          Preview screen saver
+        </button>
+      </p>
       <dl className="specs settings-list">
         <div>
           <dt>Software update</dt>

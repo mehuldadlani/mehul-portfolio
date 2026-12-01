@@ -1,5 +1,6 @@
 import { Desktop } from "@/components/os/desktop";
+import { getLive } from "@/lib/live";
 
-export default function Home() {
-  return <Desktop />;
+export default async function Home() {
+  return <Desktop live={await getLive()} />;
 }

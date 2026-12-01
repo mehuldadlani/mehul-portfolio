@@ -1,15 +1,64 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { profile } from "@/lib/content";
-import { About, Awards, Experience, Mail, Photos, Projects, Settings, Trash } from "./apps";
+import { offClock, profile, receipts } from "@/lib/content";
+import type { Live } from "@/lib/live";
+import { About, Activity, Awards, Experience, Mail, Photos, Projects, Settings, Trash } from "./apps";
 import { AppIcon, BatteryLow, Glyph, MehulMark, type AppId } from "./icons";
-import { APPS, OsContext, isDesktop, type Os, type Pos } from "./os-context";
+import { APPS, OsContext, getPref, isDesktop, sfx, type Note, type Os, type Overlay, type Pos } from "./os-context";
 import { Terminal } from "./terminal";
 import { Win } from "./window";
 
+/* Spotlight, screen saver and kernel panic: fetched on first use */
+const Overlays = dynamic(() => import("./overlays"), { ssr: false });
+
 const DOCK: AppId[] = ["experience", "projects", "photos", "awards", "mail"];
-const DOCK_TAIL: AppId[] = ["terminal", "trash"];
+const DOCK_TAIL: AppId[] = ["terminal", "activity"];
+const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+const IDLE_MS = 60_000;
+
+/* Banners that drop in a while after boot. Two per visit at most. */
+const COFFEE: Note = {
+  id: "coffee",
+  icon: "battery",
+  title: "Low Battery: Coffee",
+  body: "9% remaining. Mehul will keep shipping, but the commit messages get shorter.",
+};
+const lateNotes = (live: Live): Note[] => [
+  {
+    id: "shorebird",
+    icon: "experience",
+    title: "Shorebird: patch shipped",
+    body: `Delivered over the air, no store review. One of ${receipts[1].value} production releases at Klydo.`,
+    app: "experience",
+    action: "Show the release train",
+  },
+  {
+    id: "tests",
+    icon: "terminal",
+    title: `OpenArc: ${receipts[2].value} tests passed`,
+    body: "No window was opened to produce this result.",
+    app: "projects",
+    action: "Open OpenArc",
+  },
+  {
+    id: "notch",
+    icon: "activity",
+    title: live.notch ? `notch ${live.notch.version} is on pub.dev` : "notch is on pub.dev",
+    body: "Zero dependencies were installed.",
+    app: "activity",
+    action: "Activity Monitor",
+  },
+];
+const RECOVERED: Note = {
+  id: "recovered",
+  icon: "about",
+  title: "MehulOS restarted after a problem",
+  body: "A report was sent to nobody. All receipts are accounted for.",
+  app: "about",
+  action: "Check the receipts",
+};
 const HASH_ALIAS: Record<string, AppId> = { openarc: "projects", notch: "projects", applyos: "projects", work: "experience", contact: "mail", klydo: "photos" };
 
 /* ------------------------------------------------------------------ clock */
@@ -127,13 +176,14 @@ function Menu({
 
 /* ---------------------------------------------------------------- desktop */
 
-export function Desktop() {
+export function Desktop({ live }: { live: Live }) {
   const [order, setOrder] = useState<AppId[]>(["about"]);
   const [min, setMin] = useState<AppId[]>([]);
   const [zoomed, setZoomed] = useState<AppId[]>([]);
   const [pos, setPos] = useState<Partial<Record<AppId, Pos>>>({});
   const [klydoNote, setKlydoNote] = useState(true);
-  const [coffeeNote, setCoffeeNote] = useState(false);
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [restart, setRestart] = useState<"ask" | "denied">("ask");
   const dialog = useRef<HTMLDialogElement>(null);
   const wantFocus = useRef<AppId | "dock" | null>(null);
@@ -183,10 +233,20 @@ export function Desktop() {
   const focus = useCallback((id: AppId) => setOrder((o) => (o[o.length - 1] === id ? o : [...o.filter((x) => x !== id), id])), []);
   const move = useCallback((id: AppId, p: Pos) => setPos((s) => ({ ...s, [id]: p })), []);
 
+  const notify = useCallback((n: Note) => {
+    setNotes((all) => (all.some((x) => x.id === n.id) ? all : [...all, n]));
+    sfx("note");
+  }, []);
+
   const os = useMemo<Os>(
-    () => ({ order, min, zoomed, pos, focused, open, close, minimize, toggleZoom, focus, move }),
-    [order, min, zoomed, pos, focused, open, close, minimize, toggleZoom, focus, move],
+    () => ({ live, overlay, setOverlay, notify, order, min, zoomed, pos, focused, open, close, minimize, toggleZoom, focus, move }),
+    [live, overlay, notify, order, min, zoomed, pos, focused, open, close, minimize, toggleZoom, focus, move],
   );
+
+  const closeOverlay = useCallback(() => {
+    if (overlay === "panic") notify(RECOVERED);
+    setOverlay(null);
+  }, [overlay, notify]);
 
   /* move keyboard focus with the window manager */
   useEffect(() => {
@@ -232,22 +292,78 @@ export function Desktop() {
     else delete d.sheet;
   }, [sheet]);
 
-  /* the coffee runs low a little while after boot (desktop only: no layout shift on phones) */
+  /* two banners a while after boot (desktop only: no layout shift on phones) */
   useEffect(() => {
     if (!isDesktop()) return;
-    const t = setTimeout(() => setCoffeeNote(true), 16_000);
-    return () => clearTimeout(t);
+    const pool = lateNotes(live);
+    const second = pool[Math.floor(Math.random() * pool.length)];
+    const a = setTimeout(() => notify(COFFEE), 16_000);
+    const b = setTimeout(() => notify(second), 48_000);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, [live, notify]);
+
+  /* Keyboard shortcuts: Cmd/Ctrl+K (or +Space) for Spotlight, and one cheat code */
+  useEffect(() => {
+    let seq = 0;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === "k" || e.code === "Space")) {
+        e.preventDefault();
+        setOverlay((o) => (o === "spotlight" ? null : (o ?? "spotlight")));
+        return;
+      }
+      if ((e.target as HTMLElement).closest?.("input, textarea, dialog")) return;
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      seq = key === KONAMI[seq] ? seq + 1 : key === KONAMI[0] ? 1 : 0;
+      if (seq === KONAMI.length) {
+        seq = 0;
+        setOverlay("panic");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  /* screen saver after a minute of nothing (mouse-and-keyboard desktops only;
+     never under reduced motion, never over a dialog, off in System Settings) */
+  useEffect(() => {
+    if (overlay) return;
+    if (!isDesktop() || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let last = Date.now();
+    const mark = () => {
+      last = Date.now();
+    };
+    const events = ["pointermove", "pointerdown", "keydown", "wheel", "visibilitychange"] as const;
+    events.forEach((e) => document.addEventListener(e, mark, { passive: true, capture: true }));
+    const t = setInterval(() => {
+      if (Date.now() - last < IDLE_MS || document.visibilityState !== "visible") return;
+      if (getPref("saver", "on") === "off" || document.querySelector("dialog[open]")) return;
+      setOverlay("saver");
+    }, 5000);
+    return () => {
+      clearInterval(t);
+      events.forEach((e) => document.removeEventListener(e, mark, { capture: true }));
+    };
+  }, [overlay]);
 
   const askRestart = () => {
     setRestart("ask");
     setTimeout(() => dialog.current?.showModal(), 0);
   };
 
-  const dockItem = (id: AppId) => {
+  const playing = live.nowPlaying
+    ? { ...live.nowPlaying, label: live.nowPlaying.live ? "Now playing" : "Last played" }
+    : offClock.onRepeat[0]
+      ? { ...offClock.onRepeat[0], url: null, label: "On repeat" }
+      : null;
+
+  const dockItem = (id: AppId, className?: string) => {
     const isOpen = order.includes(id);
     return (
-      <li key={id}>
+      <li key={id} className={className}>
         <a
           href={`#${id}`}
           className="dock-item"
@@ -275,7 +391,14 @@ export function Desktop() {
           <button type="button" role="menuitem" onClick={() => open("about")}>
             About This Mehul
           </button>
+          <button type="button" role="menuitem" onClick={() => open("activity")}>
+            Activity Monitor
+          </button>
           <hr />
+          <button type="button" role="menuitem" onClick={() => setOverlay("spotlight")}>
+            Search…
+            <kbd>⌘K</kbd>
+          </button>
           <button type="button" role="menuitem" onClick={() => open("settings")}>
             System Settings…
           </button>
@@ -284,6 +407,9 @@ export function Desktop() {
             <Glyph name="ext" size={12} />
           </a>
           <hr />
+          <button type="button" role="menuitem" onClick={() => setOverlay("saver")}>
+            Start Screen Saver
+          </button>
           <button type="button" role="menuitem" onClick={askRestart}>
             Restart Career…
           </button>
@@ -293,6 +419,56 @@ export function Desktop() {
           {focused && <span className="menubar-focused">{APPS[focused].label}</span>}
         </p>
         <div className="menubar-right">
+          <Menu
+            label={`Status: ${profile.status}`}
+            className="menu-right menu-status"
+            button={
+              <>
+                <span className="status-dot" aria-hidden="true" />
+                {profile.status}
+              </>
+            }
+          >
+            <p className="menu-head">{profile.status}</p>
+            <p className="menu-note">
+              {live.push ? `Last public push: ${live.push.repo}, ${live.push.at}.` : "GitHub didn't pick up just now."}
+              {live.notch ? ` notch ${live.notch.version} is on pub.dev.` : ""}
+            </p>
+            <hr />
+            <button type="button" role="menuitem" onClick={() => open("activity")}>
+              Open Activity Monitor
+            </button>
+          </Menu>
+          {playing && (
+            <Menu
+              label={`${playing.label}: ${playing.track} by ${playing.artist}`}
+              className="menu-right menu-playing"
+              button={
+                <>
+                  <Glyph name="note" />
+                  <span className="playing-track">{playing.track}</span>
+                </>
+              }
+            >
+              <p className="menu-head">{playing.label}</p>
+              <p className="menu-note">
+                {playing.track}, {playing.artist}
+              </p>
+              <hr />
+              {playing.url && (
+                <a role="menuitem" href={playing.url} target="_blank" rel="noreferrer">
+                  Open on Last.fm
+                  <Glyph name="ext" size={12} />
+                </a>
+              )}
+              <button type="button" role="menuitem" onClick={() => open("activity")}>
+                Open Activity Monitor
+              </button>
+            </Menu>
+          )}
+          <button type="button" className="menu-btn menu-search" aria-label="Search" aria-keyshortcuts="Meta+K Control+K" title="Search (⌘K)" onClick={() => setOverlay("spotlight")}>
+            <Glyph name="search" />
+          </button>
           <Menu
             label="Battery: coffee is low"
             className="menu-right"
@@ -340,34 +516,54 @@ export function Desktop() {
               </div>
             </div>
           )}
-          {coffeeNote && (
-            <div className="note note-late" role="status">
-              <span className="note-icon note-icon-battery" aria-hidden="true">
-                <BatteryLow />
+          {notes.map((n) => (
+            <div key={n.id} className="note note-late" role="status">
+              <span className={`note-icon ${n.icon === "battery" ? "note-icon-battery" : ""}`} aria-hidden="true">
+                {n.icon === "battery" ? <BatteryLow /> : <AppIcon id={n.icon} />}
               </span>
               <div className="note-text">
-                <p className="note-title">Low Battery: Coffee</p>
-                <p>9% remaining. Mehul will keep shipping, but the commit messages get shorter.</p>
+                <p className="note-title">{n.title}</p>
+                <p>{n.body}</p>
                 <p className="note-actions">
-                  <button type="button" className="btn btn-small btn-quiet" onClick={() => setCoffeeNote(false)}>
+                  {n.app && (
+                    <button
+                      type="button"
+                      className="btn btn-small"
+                      onClick={() => {
+                        open(n.app!);
+                        setNotes((all) => all.filter((x) => x.id !== n.id));
+                      }}
+                    >
+                      {n.action}
+                    </button>
+                  )}
+                  <button type="button" className="btn btn-small btn-quiet" onClick={() => setNotes((all) => all.filter((x) => x.id !== n.id))}>
                     Dismiss
                   </button>
                 </p>
               </div>
             </div>
-          )}
+          ))}
         </aside>
 
         <nav className="dock" aria-label="Apps">
           <ul>
-            {DOCK.map(dockItem)}
+            {DOCK.map((id) => dockItem(id))}
             <li>
               <a href={profile.cv} className="dock-item" target="_blank" rel="noreferrer" aria-label="Résumé (opens in a new tab)">
                 <AppIcon id="resume" />
                 <span className="dock-label">Résumé</span>
               </a>
             </li>
-            {DOCK_TAIL.map(dockItem)}
+            {DOCK_TAIL.map((id) => dockItem(id))}
+            {dockItem("settings", "dock-phone")}
+            <li className="dock-phone">
+              <button type="button" className="dock-item" onClick={() => setOverlay("spotlight")}>
+                <AppIcon id="search" />
+                <span className="dock-label">Search</span>
+              </button>
+            </li>
+            {dockItem("trash", "dock-trash")}
           </ul>
         </nav>
 
@@ -388,6 +584,9 @@ export function Desktop() {
         </Win>
         <Win id="terminal">
           <Terminal />
+        </Win>
+        <Win id="activity">
+          <Activity />
         </Win>
         <Win id="trash">
           <Trash />
@@ -426,6 +625,8 @@ export function Desktop() {
           </>
         )}
       </dialog>
+
+      {overlay && <Overlays kind={overlay} onClose={closeOverlay} />}
     </OsContext.Provider>
   );
 }

@@ -45,7 +45,7 @@ const personJsonLd = {
 /* Runs before first paint: switches the stacked document into the window
    manager and restores saved settings. Without it the page stays a readable
    stacked document. */
-const boot = `(function(){var d=document.documentElement;d.dataset.js="1";try{var t=localStorage.getItem("mos-theme");if(t==="light"||t==="dark")d.dataset.theme=t;if(localStorage.getItem("mos-wall")==="plain")d.dataset.wall="plain"}catch(e){}})()`;
+const boot = `(function(){var d=document.documentElement;d.dataset.js="1";try{var g=function(k,ok){var v=localStorage.getItem("mos-"+k);if(v&&ok.indexOf(v)>-1)d.dataset[k]=v};g("theme",["light","dark"]);g("wall",["sunrise","bands","plain"]);g("sound",["on"]);g("saver",["off"])}catch(e){}})()`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
