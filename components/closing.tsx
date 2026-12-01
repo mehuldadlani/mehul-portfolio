@@ -2,6 +2,7 @@ import { awards, education, profile, stack, currentYear } from "@/lib/content";
 import { ArrowUpRight, GitHub, LinkedIn } from "@/components/icons";
 import { CopyEmail, LocalTime } from "@/components/measure";
 import { Mark, Marked, Note } from "@/components/markup";
+import { FreehandSheet } from "@/components/freehand-sheet";
 
 export function Awards() {
   return (
@@ -109,6 +110,9 @@ export function Contact() {
         </ul>
       </div>
       <footer className="border-t border-line">
+        <div className="wrap pb-7 pt-10">
+          <FreehandSheet />
+        </div>
         <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-5 text-sm">
           <p>
             <span className="num">© {currentYear}</span> {profile.name}

@@ -1093,6 +1093,234 @@ dialog.drawer::backdrop {
 }
 
 /* ============================================================
+   Freehand tolerance: the footer game. A sheet with a drawing
+   border, a board and a title block.
+   ============================================================ */
+.fh {
+  padding: 8px;
+}
+.fh-frame {
+  display: grid;
+  border: 1.5px solid var(--ink);
+}
+.fh-main {
+  min-width: 0;
+}
+.fh-board {
+  position: relative;
+  height: 196px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.fh-board:focus-visible {
+  outline-offset: -4px;
+}
+.fh[data-state="play"] .fh-board {
+  cursor: crosshair;
+  touch-action: none;
+}
+.fh-specimen {
+  position: absolute;
+  right: 4%;
+  bottom: 0;
+  height: 86%;
+  aspect-ratio: 1;
+  color: var(--ink);
+}
+.fh:not([data-state="idle"]) .fh-specimen {
+  display: none;
+}
+.fh-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.fh-stroke {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fh-fit {
+  fill: none;
+  stroke: var(--redline);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.fh-fit text {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 4;
+  stroke-dasharray: none;
+  paint-order: stroke;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+/* the keyboard pen: shown at rest for keyboard users, and while it is down */
+.fh-pen {
+  display: none;
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+.fh[data-state="play"] .fh-board:focus-visible .fh-pen,
+.fh[data-state="play"][data-kb] .fh-pen {
+  display: block;
+}
+.fh-task {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  display: grid;
+  gap: 4px;
+  pointer-events: none;
+}
+.fh-ask {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.fh-clock {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  font-size: 0.8125rem;
+  pointer-events: none;
+}
+.fh:not([data-state="play"]) .fh-clock,
+.fh:not([data-state="play"]) .fh-bar {
+  visibility: hidden;
+}
+.fh-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--redline);
+  transform-origin: left;
+}
+.fh-stamp {
+  position: absolute;
+  right: 16px;
+  bottom: 18px;
+  padding: 5px 12px 4px;
+  border: 2.5px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: -6px;
+  color: var(--redline);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  rotate: var(--tilt, -5deg);
+  pointer-events: none;
+}
+.fh[data-state="over"] .fh-ask {
+  font-size: 3rem;
+}
+.fh-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 64px;
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+}
+.fh-status {
+  flex: 1 1 13rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  font-weight: 500;
+}
+.fh-actions {
+  display: flex;
+  gap: 8px;
+}
+.fh-tb {
+  display: grid;
+  border-top: 1.5px solid var(--ink);
+  font-size: 0.95rem;
+}
+.fh-tb > * {
+  padding: 10px 12px;
+}
+.fh-tb > * + * {
+  border-top: 1px solid var(--line);
+}
+.fh-lead {
+  display: none;
+}
+.fh-cells,
+.fh-fields {
+  display: grid;
+  padding: 0;
+}
+.fh-cells {
+  grid-template-columns: repeat(4, 1fr);
+}
+.fh-fields {
+  grid-template-columns: 1.3fr 1fr 1fr;
+}
+.fh-cells li,
+.fh-fields div {
+  padding: 8px 12px;
+}
+.fh-cells li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fh-cells li + li,
+.fh-fields div + div {
+  border-left: 1px solid var(--line);
+}
+.fh-fields dd {
+  margin-top: 2px;
+}
+@media (pointer: coarse) {
+  .fh-keys {
+    display: none;
+  }
+}
+@media (min-width: 700px) {
+  .fh {
+    padding: 10px;
+  }
+  .fh-frame {
+    grid-template-columns: minmax(0, 1fr) 264px;
+  }
+  .fh-board {
+    height: 264px;
+  }
+  .fh-tb {
+    border-top: 0;
+    border-left: 1.5px solid var(--ink);
+    grid-template-rows: auto auto auto 1fr;
+  }
+}
+@media (min-width: 1024px) {
+  .fh-frame {
+    grid-template-columns: minmax(0, 1fr) 316px;
+  }
+  .fh-lead {
+    display: block;
+  }
+}
+
+/* ============================================================
    The printed drawing set (Index > Print, or the browser's own Print)
    ============================================================ */
 .print-cover {
@@ -1134,6 +1362,7 @@ dialog.drawer::backdrop {
   .coffee,
   .pencil,
   .pencil-bar,
+  .fh,
   .ruler,
   .trace-range,
   .trace-edge,
