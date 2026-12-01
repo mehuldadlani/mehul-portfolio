@@ -1,22 +1,21 @@
 # mehuldadlani.dev
 
-Personal portfolio — product engineer (Flutter · Web3 · security). Dark navy
-"operational manifest" aesthetic: blueprint grid, corner-tick panels, a custom
-WebGL dither shader, and live GitHub telemetry.
+Personal portfolio for Mehul Dadlani, product engineer. The site is "MehulOS 26":
+a small original desktop OS with a menu bar, a dock and draggable windows. On
+phones it becomes a home screen with app sheets; without JavaScript it is a
+plain stacked document.
 
 ## Stack
 
 - **Next.js 15** (App Router, fully static prerender) + React 19
-- **Tailwind CSS 4** with OKLCH design tokens (`app/globals.css`)
-- **Motion** for reveals and micro-interactions (full `prefers-reduced-motion` support)
-- **Raw WebGL** dither shader (FBM noise + Bayer-matrix dithering, `components/dither-shader.tsx`)
-- Fonts: Nippo (Fontshare) for display, JetBrains Mono (Google Fonts) for everything else
+- **Tailwind CSS 4** for the reset; the OS itself is hand-written CSS in `app/globals.css`
+- No animation or UI libraries. The window manager is `components/os/` (about 600 lines)
+- Fonts via `next/font`: Funnel Display, Funnel Sans, Spline Sans Mono
 
 ## Content
 
-All copy and data live in `lib/content.ts`. The GitHub activity heatmap and
-pinned-repo metadata are fetched server-side at build time (revalidated daily)
-and degrade gracefully when the API is unavailable.
+All copy and data live in `lib/content.ts`. The OS jokes (Trash contents,
+terminal replies, notifications) live next to the components that show them.
 
 ## Develop
 

@@ -1,0 +1,33 @@
+# Mehul Dadlani
+
+> Product engineer in Bangalore, India. Now at Confido Health. Builds products end to end: mobile, native and the release train behind them.
+
+The site is styled as a small desktop OS ("MehulOS 26"); all content is plain HTML in the page.
+
+## Experience
+- Confido Health, 2026 – now, Bangalore.
+- Klydo, Product Engineer, Oct 2025 – Jul 2026. Fashion-commerce app with 100K+ installs. Built a server-driven UI framework in Flutter (STAC), shipped 5+ full-stack features, owned the release train across 50+ production releases (Shorebird, GitHub Actions). Klydo paused its consumer app in July 2026.
+- Avex, Software Development Engineer, Jun 2024 – Jul 2025. Decentralized identity and GraphQL in a DeFi Flutter app.
+- GoGlobally, Flutter Developer, Aug – Dec 2023. 10+ features for Soul, an AI mood-analysis app.
+
+## Projects
+- OpenArc: the Arc workflow rebuilt as a native Mac browser in Swift. 319 Arc behaviours built, 2,600+ tests.
+- notch: Flutter plugin that finds the camera cutout and uses it as an origin for overlays. 1.0 on pub.dev, zero dependencies. https://pub.dev/packages/notch
+- ApplyOS: self-hosted job-search copilot for your own AI agent; Kotlin/Ktor backend with 51 tests. In progress.
+
+## Awards
+- 1st, Unfold 2023 by CoinDCX ($1,000)
+- Winner, ETHIndia, Quantitative Voting ($500)
+- Winner, Mozo Hack ($500)
+- 3rd, 5ireChain, Router track
+- 2nd, Cyber Delta CTF
+
+## Education
+- B.Tech, Computer Science (Cyber Security), SRM University, 2021 – 2025
+
+## Links
+- Résumé: https://cv.mehuldadlani.dev
+- Klydo case study: https://klydo.mehuldadlani.dev
+- GitHub: https://github.com/mehuldadlani
+- LinkedIn: https://www.linkedin.com/in/mehuldadlani/
+- Contact: the Mail app on the site
