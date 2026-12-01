@@ -1,151 +1,122 @@
-import Image from "next/image";
 import { projects, type Project } from "@/lib/content";
-import { Reveal } from "@/components/motion";
-import { SectionHead } from "@/components/section-head";
-import { ArrowUpRight } from "@/components/icons";
+import { DitherImage } from "./dither-image";
+import { SectionHead } from "./section";
 
 const STATUS: Record<Project["status"], string> = {
-  live: "Live",
   released: "Released",
+  live: "Live",
   "in progress": "In progress",
 };
 
-export function Projects() {
-  const [lead, ...rest] = projects;
-
+function Head({ p }: { p: Project }) {
   return (
-    <section id="projects" className="border-t border-[var(--line)] px-4 py-20 sm:px-6 md:py-28">
-      <div className="mx-auto max-w-[1280px]">
-        <SectionHead title="Projects" aside="built on my own time" />
-
-        {/* lead project — a full plate */}
-        <Reveal as="article" className="panel tick grid grid-cols-1 lg:grid-cols-12">
-          <span className="tick-b" />
-          <div id={lead.id} className="flex flex-col p-6 md:p-8 lg:col-span-5">
-            <Meta p={lead} />
-            <h3 className="font-display mt-4 text-[clamp(2rem,4vw,3rem)] font-medium leading-none text-ink">
-              {lead.name}
-            </h3>
-            <p className="mt-4 text-[16px] leading-relaxed text-ink">{lead.pitch}</p>
-            <p className="mt-4 text-[14.5px] leading-relaxed text-muted">
-              <span className="text-ink">The hard part. </span>
-              {lead.constraint}
-            </p>
-            <Stats p={lead} />
-            <Stack p={lead} />
-            <Links p={lead} />
-          </div>
-          <div className="relative border-t border-[var(--line)] lg:col-span-7 lg:border-t-0 lg:border-l">
-            <Image
-              src={lead.shots[0].src}
-              alt={lead.shots[0].alt}
-              width={lead.shots[0].w}
-              height={lead.shots[0].h}
-              sizes="(min-width: 1024px) 700px, 100vw"
-              className="h-full w-full object-cover object-left-top"
-            />
-          </div>
-        </Reveal>
-
-        {lead.shots.length > 1 && (
-          <div className="mt-4 grid grid-cols-2 gap-4">
-            {lead.shots.slice(1).map((s) => (
-              <Reveal key={s.src} className="panel overflow-hidden">
-                <Image
-                  src={s.src}
-                  alt={s.alt}
-                  width={s.w}
-                  height={s.h}
-                  sizes="(min-width: 768px) 620px, 50vw"
-                  className="h-auto w-full"
-                />
-              </Reveal>
-            ))}
-          </div>
-        )}
-
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {rest.map((p) => (
-            <Reveal as="article" key={p.id} className="panel tick flex flex-col p-6 md:p-8">
-              <span className="tick-b" />
-              <div id={p.id} className="flex flex-1 flex-col">
-                <Meta p={p} />
-                <h3 className="font-display mt-4 text-[1.9rem] font-medium leading-none text-ink">
-                  {p.name}
-                </h3>
-                <p className="mt-4 text-[15.5px] leading-relaxed text-ink">{p.pitch}</p>
-                <p className="mt-4 flex-1 text-[14.5px] leading-relaxed text-muted">
-                  <span className="text-ink">The hard part. </span>
-                  {p.constraint}
-                </p>
-                <Stats p={p} />
-                <Stack p={p} />
-                <Links p={p} />
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Meta({ p }: { p: Project }) {
-  return (
-    <div className="flex items-center gap-3 font-mono text-[12px] text-muted">
-      <span className="inline-flex items-center gap-1.5 text-ink">
-        <span
-          aria-hidden
-          className={`h-1.5 w-1.5 ${p.status === "in progress" ? "border border-accent" : "bg-accent"}`}
-        />
-        {STATUS[p.status]}
-      </span>
-      <span>{p.kind}</span>
-      <span className="tabular-nums">{p.year}</span>
-    </div>
+    <>
+      <p className="meta flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="bg-fg px-1.5 py-0.5 text-bg">{STATUS[p.status]}</span>
+        <span>
+          {p.kind}, {p.year}
+        </span>
+      </p>
+      <h3 className="display mt-3 text-[clamp(2rem,4vw,3rem)] [text-transform:none]">{p.name}</h3>
+    </>
   );
 }
 
 function Stats({ p }: { p: Project }) {
   return (
-    <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+    <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
       {p.stats.map((s) => (
-        <div key={s.label} className="flex flex-col-reverse">
-          <dt className="font-mono text-[12px] text-muted">{s.label}</dt>
-          <dd className="font-display text-[1.75rem] leading-none tabular-nums text-ink">{s.value}</dd>
+        <div key={s.label}>
+          <dd className="receipt-num !text-[2.25rem]">{s.value}</dd>
+          <dt className="meta mt-1">{s.label}</dt>
         </div>
       ))}
     </dl>
   );
 }
 
-function Stack({ p }: { p: Project }) {
+function Tail({ p }: { p: Project }) {
   return (
-    <ul className="mt-6 flex flex-wrap gap-2" aria-label="Stack">
-      {p.stack.map((t) => (
-        <li key={t} className="border border-[var(--line)] px-2.5 py-1 font-mono text-[12px] text-muted">
-          {t}
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Stack">
+        {p.stack.map((s) => (
+          <li key={s} className="chip">
+            {s}
+          </li>
+        ))}
+      </ul>
+      {p.links.length > 0 && (
+        <p className="mt-5 flex flex-wrap gap-x-6">
+          {p.links.map((l) => (
+            <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="link inline-flex min-h-11 items-center font-semibold">
+              {l.label}&nbsp;<span aria-hidden>↗</span>
+            </a>
+          ))}
+        </p>
+      )}
+    </>
   );
 }
 
-function Links({ p }: { p: Project }) {
-  if (p.links.length === 0) return null;
+/* The three cutouts notch handles, drawn as 1-bit pictograms. */
+function Cutouts() {
   return (
-    <div className="mt-6 flex flex-wrap gap-x-6">
-      {p.links.map((l) => (
-        <a
-          key={l.href}
-          href={l.href}
-          target="_blank"
-          rel="noreferrer"
-          className="link-sweep inline-flex min-h-11 items-center gap-1.5 font-mono text-[13px] text-ink transition-colors hover:text-accent"
-        >
-          {l.label} <ArrowUpRight className="h-3.5 w-3.5" />
-        </a>
+    <div aria-hidden className="flex gap-3">
+      {["M9 2h14v3a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z", "M16 4a2.5 2.5 0 1 1 0 5a2.5 2.5 0 0 1 0-5z", "M10 4h12a2.5 2.5 0 0 1 0 5h-12a2.5 2.5 0 0 1 0-5z"].map((d) => (
+        <svg key={d} viewBox="0 0 32 40" className="h-[4.5rem] w-14 border-2 border-fg">
+          <rect width="32" height="40" className="fill-tint" />
+          <path d={d} className="fill-[var(--c0)]" />
+        </svg>
       ))}
     </div>
+  );
+}
+
+export function Projects() {
+  const [openarc, ...rest] = projects;
+  const [hero, ...more] = openarc.shots;
+  return (
+    <section id="projects" className="wrap sect !pt-0">
+      <SectionHead title="Projects" aside="A browser, a plugin and a work in progress." />
+
+      <article id={openarc.id} className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div>
+          <Head p={openarc} />
+          <p className="mt-4 text-[1.2rem] font-medium leading-snug">{openarc.pitch}</p>
+          <p className="mt-4">{openarc.constraint}</p>
+          <Stats p={openarc} />
+          <Tail p={openarc} />
+        </div>
+        <div className="min-w-0 pr-1.5">
+          <div className="lift w-full">
+            <DitherImage shot={hero} sizes="(min-width: 1024px) 720px, 94vw" className="face" />
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-5">
+            {more.map((s) => (
+              <div key={s.src} className="lift">
+                <DitherImage shot={s} sizes="(min-width: 1024px) 350px, 46vw" className="face" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </article>
+
+      <div className="mt-14 grid gap-x-12 gap-y-12 border-t-2 border-fg pt-10 lg:grid-cols-2">
+        {rest.map((p) => (
+          <article key={p.id} id={p.id} className="flex flex-col">
+            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+              <div>
+                <Head p={p} />
+              </div>
+              {p.id === "notch" && <Cutouts />}
+            </div>
+            <p className="mt-4 text-[1.2rem] font-medium leading-snug">{p.pitch}</p>
+            <p className="mt-4">{p.constraint}</p>
+            <Stats p={p} />
+            <Tail p={p} />
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }

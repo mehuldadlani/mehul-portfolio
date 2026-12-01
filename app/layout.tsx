@@ -1,25 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono } from "next/font/google";
-import localFont from "next/font/local";
+import { Anybody, Azeret_Mono, Schibsted_Grotesk } from "next/font/google";
 import { SITE, profile } from "@/lib/content";
+import { CommandHost } from "@/components/command-host";
 import "./globals.css";
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  display: "swap",
-});
-
-const nippo = localFont({
-  variable: "--font-nippo",
-  src: [
-    { path: "./fonts/Nippo-500.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/Nippo-700.woff2", weight: "700", style: "normal" },
-  ],
-  display: "swap",
-  adjustFontFallback: "Arial",
-});
+const anybody = Anybody({ variable: "--font-anybody", subsets: ["latin"], axes: ["wdth"], display: "swap" });
+const schibsted = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"], display: "swap" });
+const azeret = Azeret_Mono({ variable: "--font-azeret", subsets: ["latin"], display: "swap", preload: false });
 
 const TITLE = "Mehul Dadlani — Product Engineer (Flutter, mobile, native)";
 const DESCRIPTION =
@@ -55,8 +42,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c1019",
-  colorScheme: "dark",
+  themeColor: "#f3f6fa",
+  colorScheme: "light",
 };
 
 const personJsonLd = {
@@ -85,15 +72,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${jetbrainsMono.variable} ${nippo.variable}`}>
+    <html lang="en" className={`${anybody.variable} ${schibsted.variable} ${azeret.variable}`}>
       <body>
+        <noscript>
+          <style>{".js-only{display:none!important}.plate-cover{animation:none;display:none}"}</style>
+        </noscript>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:border focus:border-accent focus:bg-[var(--bg-deep)] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-accent"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:border-2 focus:border-fg focus:bg-bg focus:px-4 focus:py-2 focus:font-semibold focus:text-fg"
         >
           Skip to content
         </a>
         {children}
+        <CommandHost />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

@@ -1,65 +1,67 @@
-import { profile, currentYear } from "@/lib/content";
-import { CopyEmail, LocalTime } from "@/components/telemetry";
-import { ArrowUpRight, GitHub, LinkedIn, Mail } from "@/components/icons";
+import { currentYear, profile } from "@/lib/content";
+import { CommandButton } from "./command-button";
+import { GamePanel } from "./game-panel";
 
 export function Contact() {
+  const links = [
+    { label: "GitHub", href: profile.github },
+    { label: "LinkedIn", href: profile.linkedin },
+    { label: "CV", href: profile.cv },
+  ];
   return (
-    <footer id="contact" className="border-t border-[var(--line)] px-4 pt-20 pb-8 sm:px-6 md:pt-28">
-      <div className="mx-auto max-w-[1280px]">
-        <h2 className="font-display text-[clamp(2.6rem,9vw,6rem)] font-medium leading-[0.9] tracking-[-0.02em] text-ink">
-          Let&rsquo;s talk
-        </h2>
-
-        <div className="mt-8 grid grid-cols-1 gap-10 md:grid-cols-12">
-          <div className="md:col-span-7">
-            <p className="max-w-md text-[16px] leading-relaxed text-muted">
-              Hiring, building something, or want to talk shop about Flutter, Swift or security? Email is the fastest way to reach me.
-            </p>
-            <div className="mt-7 flex flex-wrap items-stretch gap-2">
-              <a
-                href={`mailto:${profile.email}`}
-                className="group inline-flex min-h-12 items-center gap-3 border border-[var(--line-strong)] bg-[var(--surface)] px-5 font-mono text-[14px] text-ink transition-colors hover:border-accent hover:text-accent"
-              >
-                <Mail className="h-5 w-5" />
-                {profile.email}
-              </a>
-              <CopyEmail className="min-h-12 min-w-20 border border-[var(--line)] px-4 font-mono text-[13px] text-muted transition-colors hover:border-accent hover:text-accent" />
-            </div>
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 font-mono text-[13px]">
-              <a href={profile.cv} target="_blank" rel="noreferrer" className="link-sweep inline-flex min-h-11 items-center gap-2 text-ink hover:text-accent">
-                Résumé <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-              <a href={profile.github} target="_blank" rel="noreferrer" className="link-sweep inline-flex min-h-11 items-center gap-2 text-ink hover:text-accent">
-                <GitHub className="h-4 w-4" /> GitHub
-              </a>
-              <a href={profile.linkedin} target="_blank" rel="noreferrer" className="link-sweep inline-flex min-h-11 items-center gap-2 text-ink hover:text-accent">
-                <LinkedIn className="h-4 w-4" /> LinkedIn
-              </a>
-            </div>
-          </div>
-
-          <dl className="flex flex-col gap-3 font-mono text-[12.5px] md:col-span-5 md:border-l md:border-[var(--line)] md:pl-8">
-            <Row k="Based in" v={profile.location} />
-            <Row k="Local time" v={<LocalTime />} />
-            <Row k="Now" v={profile.current} />
-            <Row k="Built with" v="Next.js, raw WebGL, Nippo + JetBrains Mono" />
-          </dl>
+    <section id="contact" className="wrap sect">
+      <div className="grid gap-x-12 gap-y-8 border-t-2 border-fg pt-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div>
+          <h2 className="display sect-title">Contact</h2>
+          <p className="mt-4 max-w-[36ch] text-muted">
+            Hiring, or building something that has to ship? Email is the lossless channel.
+          </p>
         </div>
-
-        <div className="mt-16 flex flex-col gap-2 border-t border-[var(--line)] pt-5 font-mono text-[12px] text-muted sm:flex-row sm:justify-between">
-          <span>© {currentYear} {profile.name}</span>
-          <a href="#top" className="hover:text-accent">Back to top</a>
+        <div className="lg:pt-2">
+          <a
+            href={`mailto:${profile.email}`}
+            className="link inline-block py-2 font-display text-[clamp(1.1rem,5.2vw,2.4rem)] font-extrabold leading-tight [font-stretch:112%] [overflow-wrap:anywhere] lg:text-[clamp(1.5rem,2.9vw,2.4rem)]"
+          >
+            {profile.email}
+          </a>
+          <ul className="mt-7 flex flex-wrap gap-x-4 gap-y-4 pr-1.5">
+            {links.map((l) => (
+              <li key={l.label}>
+                <a href={l.href} target="_blank" rel="noreferrer" className="lift">
+                  <span className="face btn btn-quiet">
+                    {l.label} <span aria-hidden>↗</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-    </footer>
+    </section>
   );
 }
 
-function Row({ k, v }: { k: string; v: React.ReactNode }) {
+export function Footer() {
   return (
-    <div className="flex items-baseline justify-between gap-6">
-      <dt className="text-muted">{k}</dt>
-      <dd className="text-right text-ink">{v}</dd>
-    </div>
+    <>
+      <div className="ramp ramp-up" aria-hidden />
+      <footer className="slab">
+        <div className="wrap pb-8 pt-10">
+          <GamePanel />
+          <div className="meta mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t-2 border-fg pt-4">
+            <p>
+              © {currentYear} {profile.name}
+            </p>
+            <p className="max-w-[62ch] text-muted">
+              Set in Anybody, Schibsted Grotesk and Azeret Mono. Every tone on this page is three inks and a Bayer matrix.
+            </p>
+            <CommandButton
+              label="Command palette"
+              className="js-only no-print link inline-flex min-h-11 items-center"
+            />
+          </div>
+        </div>
+      </footer>
+    </>
   );
 }

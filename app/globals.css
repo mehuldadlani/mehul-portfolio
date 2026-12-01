@@ -1,89 +1,109 @@
 @import "tailwindcss";
+@import "./dither-tiles.css";
 
 /* ============================================================
-   Tokens — deep navy "blueprint", pale-blue ink, technical
+   Dither — the page is printed in the shader's three inks.
+   c0 -> c1 -> c2 is the ramp in components/dither-shader.tsx.
+   Every tone that is not one of those inks is a Bayer pattern.
+   Contrast for every ink set: `node scripts/contrast.mjs`.
    ============================================================ */
+@property --wipe {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
-  --bg: oklch(0.155 0.014 262);
-  --bg-deep: oklch(0.115 0.012 262);
-  --surface: oklch(0.205 0.016 262);
-  --surface-2: oklch(0.26 0.018 262);
+  --c0: #0f1c36;
+  --c1: #265790;
+  --c2: #b8deff;
+  --paper: #f3f6fa;
 
-  --ink: oklch(0.96 0.006 250);
-  --muted: oklch(0.73 0.012 250);
-  --faint: oklch(0.64 0.014 252);
+  --bg: var(--paper);
+  --fg: var(--c0);
+  --accent: var(--c1); /* 6.8:1 on paper */
+  --tint: var(--c2);
+  --on-tint: var(--c0);
+  --muted: color-mix(in srgb, var(--c0) 72%, var(--paper)); /* 6.5:1 */
+  --slab: var(--c0);
 
-  --accent: oklch(0.83 0.13 230);
-  --accent-bright: oklch(0.91 0.12 224);
+  --nav-h: 56px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-  --line: oklch(0.95 0.02 250 / 0.1);
-  --line-strong: oklch(0.95 0.02 250 / 0.22);
-  --grid-line: oklch(0.95 0.02 250 / 0.045);
-
-  --z-base: 0;
-  --z-nav: 50;
-  --z-overlay: 60;
-  --z-grain: 70;
+/* An ink slab is the same page with paper and ink swapped; negative mode
+   swaps the whole sheet, and slabs swap back. */
+.slab,
+:root[data-neg] {
+  --bg: var(--c0);
+  --fg: var(--paper);
+  --accent: var(--c2);
+  --tint: var(--c1);
+  --on-tint: var(--paper);
+  --muted: color-mix(in srgb, var(--paper) 74%, var(--c0));
+}
+:root[data-neg] {
+  --slab: var(--paper);
+}
+:root[data-neg] .slab {
+  --bg: var(--paper);
+  --fg: var(--c0);
+  --accent: var(--c1);
+  --tint: var(--c2);
+  --on-tint: var(--c0);
+  --muted: color-mix(in srgb, var(--c0) 72%, var(--paper));
 }
 
 @theme inline {
   --color-bg: var(--bg);
-  --color-bg-deep: var(--bg-deep);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-faint: var(--faint);
+  --color-fg: var(--fg);
   --color-accent: var(--accent);
-  --color-accent-bright: var(--accent-bright);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
+  --color-tint: var(--tint);
+  --color-on-tint: var(--on-tint);
+  --color-muted: var(--muted);
 
-  --font-display: var(--font-nippo), var(--font-jetbrains-mono), sans-serif;
-  --font-mono: var(--font-jetbrains-mono), monospace;
-
-  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-display: var(--font-anybody), "Arial Black", sans-serif;
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+  --font-mono: var(--font-azeret), ui-monospace, monospace;
 }
 
-/* ============================================================
-   Base
-   ============================================================ */
 @layer base {
   * {
-    border-color: var(--line);
+    border-color: var(--fg);
   }
   a {
     color: inherit;
     text-decoration: none;
   }
+  button {
+    cursor: pointer;
+  }
 }
 
 html {
-  color-scheme: dark;
-  scrollbar-color: var(--surface-2) var(--bg-deep);
+  color-scheme: light;
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-h) + 16px);
   -webkit-text-size-adjust: 100%;
+}
+html[data-neg] {
+  color-scheme: dark;
 }
 
 body {
   background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-mono);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
-  /* faint blueprint grid */
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 64px 64px;
-  background-position: center top;
+  overflow-x: clip;
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--bg-deep);
+  background: var(--fg);
+  color: var(--bg);
 }
 
 :focus-visible {
@@ -91,179 +111,710 @@ body {
   outline-offset: 3px;
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   text-wrap: balance;
 }
-p, li {
+p,
+li {
   text-wrap: pretty;
 }
-[id] {
-  scroll-margin-top: 4.5rem;
+
+.slab {
+  background: var(--bg);
+  color: var(--fg);
 }
 
-/* ============================================================
-   Motion — CSS only, content visible at rest
-   ============================================================ */
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-/* hero entrance: staggered via --i, runs before hydration */
-.rise {
-  animation: rise 0.7s var(--ease-out-expo) both;
-  animation-delay: calc(var(--i, 0) * 70ms);
-}
-/* scroll-driven reveal where supported; static everywhere else */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
-  }
+.wrap {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 48px);
 }
 
-.font-display {
-  font-family: var(--font-display);
-}
-
-/* ============================================================
-   Technical / blueprint utilities
-   ============================================================ */
-
-/* mono label */
-.label {
+.meta {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--faint);
+  font-size: 0.78rem; /* 12.5px */
+  line-height: 1.5;
+  letter-spacing: 0.01em;
 }
 
-/* panel with corner ticks (blueprint frame) */
-.panel {
-  position: relative;
-  background:
-    color-mix(in oklab, var(--bg-deep) 72%, transparent);
-  border: 1px solid var(--line);
+.display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
 }
-.tick::before,
-.tick::after,
-.tick > .tick-b::before,
-.tick > .tick-b::after {
+
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--accent);
+  transition: text-decoration-color 150ms, color 150ms;
+}
+.link:hover {
+  color: var(--accent);
+}
+
+/* ============================================================
+   Tones: every grey is two inks and a 2px Bayer cell.
+   ============================================================ */
+.tone-12 {
+  background:
+    conic-gradient(from 270deg at 2px 2px, var(--tc, currentColor) 25%, #0000 0) 0 0 / 8px 8px,
+    conic-gradient(from 270deg at 2px 2px, var(--tc, currentColor) 25%, #0000 0) 4px 4px / 8px 8px;
+}
+.tone-25 {
+  background: conic-gradient(var(--tc, currentColor) 25%, #0000 0) 0 0 / 4px 4px;
+}
+.tone-50 {
+  background: conic-gradient(var(--tc, currentColor) 25%, #0000 0 50%, var(--tc, currentColor) 0 75%, #0000 0) 0 0 /
+    4px 4px;
+}
+.tone-75 {
+  background: conic-gradient(#0000 25%, var(--tc, currentColor) 0) 0 0 / 4px 4px;
+}
+
+/* A Bayer gradient between a slab and the paper. Default: solid at the top. */
+.ramp {
+  height: 64px;
+  background: var(--slab);
+  -webkit-mask: var(--ramp) 0 0 / 16px 64px repeat-x;
+  mask: var(--ramp) 0 0 / 16px 64px repeat-x;
+}
+.ramp-up {
+  transform: scaleY(-1);
+}
+
+/* ============================================================
+   Hard 1-bit shadow: a 50% tone offset behind a solid face.
+   .lift > .face
+   ============================================================ */
+.lift {
+  position: relative;
+  display: inline-flex;
+}
+.lift::before {
   content: "";
   position: absolute;
-  width: 7px;
-  height: 7px;
-  border-color: var(--accent);
-  border-style: solid;
-  border-width: 0;
+  inset: 6px -6px -6px 6px;
+  background: conic-gradient(var(--fg) 25%, #0000 0 50%, var(--fg) 0 75%, #0000 0) 0 0 / 4px 4px;
 }
-.tick::before {
-  top: -1px;
-  left: -1px;
-  border-top-width: 1px;
-  border-left-width: 1px;
-}
-.tick::after {
-  top: -1px;
-  right: -1px;
-  border-top-width: 1px;
-  border-right-width: 1px;
-}
-.tick > .tick-b::before {
-  bottom: -1px;
-  left: -1px;
-  border-bottom-width: 1px;
-  border-left-width: 1px;
-}
-.tick > .tick-b::after {
-  bottom: -1px;
-  right: -1px;
-  border-bottom-width: 1px;
-  border-right-width: 1px;
-}
-
-/* dashed hairline */
-.dash {
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--line-strong) 0 6px,
-    transparent 6px 12px
-  );
-  height: 1px;
-}
-
-/* link underline sweep */
-.link-sweep {
+.lift > .face {
   position: relative;
+  flex: 1;
+  transition: transform 150ms var(--ease-out);
 }
-.link-sweep::after {
-  content: "";
+a.lift:hover > .face,
+button.lift:hover > .face {
+  transform: translate(2px, 2px);
+}
+a.lift:active > .face,
+button.lift:active > .face {
+  transform: translate(6px, 6px);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: 2px solid var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 700;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.btn-quiet {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.chip {
+  display: inline-block;
+  border: 1px solid var(--fg);
+  padding: 0.15rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   Nav
+   ============================================================ */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--nav-h);
+  background: var(--bg);
+  border-bottom: 2px solid var(--fg);
+}
+.nav a,
+.nav button {
+  align-items: center;
+  min-height: 44px;
+}
+.nav a {
+  display: inline-flex;
+}
+.nav-link {
+  padding-inline: 0.35rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.nav-link:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+@media (min-width: 640px) {
+  .nav-link {
+    padding-inline: 0.75rem;
+  }
+}
+
+/* ============================================================
+   Name: solid ink over a 50% offset shadow in the mid ink.
+   ============================================================ */
+.name {
+  isolation: isolate;
+  font-size: clamp(3.1rem, 7.4vw, 7rem);
+}
+.name > span {
+  display: block;
+  position: relative;
+  width: fit-content;
+}
+.name > span::after {
+  content: attr(data-t);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: translate(0.06em, 0.06em);
+  color: transparent;
+  background: conic-gradient(var(--accent) 25%, #0000 0 50%, var(--accent) 0 75%, #0000 0) 0 0 / 4px 4px;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ============================================================
+   The plate (hero shader)
+   ============================================================ */
+.plate-frame {
+  border: 2px solid var(--fg);
+  background: var(--bg);
+}
+.plate-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.plate-view {
+  position: relative;
+  overflow: hidden;
+  height: clamp(240px, 46svh, 520px);
+  border-block: 2px solid var(--fg);
+  background-color: var(--c0);
+}
+@media (min-width: 1024px) {
+  .plate-view {
+    height: clamp(280px, calc(100svh - 430px), 560px);
+  }
+}
+/* Static poster: the shader's t = 12 frame as three 1-bit masks, so it takes
+   whatever ink is loaded. Shown without WebGL, without JS and in print. */
+.poster,
+.poster i {
+  position: absolute;
+  inset: 0;
+}
+.poster i {
+  -webkit-mask: var(--m) center / 720px 880px;
+  mask: var(--m) center / 720px 880px;
+}
+.poster i {
+  image-rendering: pixelated;
+}
+.game .poster i {
+  /* 4px cells, the game's own grid, and wide enough not to tile */
+  -webkit-mask-size: 1440px 1760px;
+  mask-size: 1440px 1760px;
+}
+.poster i:nth-child(1) {
+  --m: url("/plate/l1.png");
+  background: color-mix(in srgb, var(--c1) 66.667%, var(--c0));
+}
+.poster i:nth-child(2) {
+  --m: url("/plate/l2.png");
+  background: color-mix(in srgb, var(--c2) 33.333%, var(--c1));
+}
+.poster i:nth-child(3) {
+  --m: url("/plate/l3.png");
+  background: var(--c2);
+}
+.plate-view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+/* Entrance, the page's one authored motion: the plate develops top-down
+   behind a Bayer edge. The cover is paper; it leaves and stays gone. */
+.plate-cover {
   position: absolute;
   left: 0;
-  bottom: -2px;
-  height: 1px;
-  width: 100%;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.4s var(--ease-out-quint);
+  right: 0;
+  top: -64px;
+  height: calc(100% + 64px);
+  pointer-events: none;
+  animation: plate-in 760ms steps(38, end) 120ms both;
 }
-.link-sweep:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
+.plate-cover > .ramp {
+  background: var(--bg);
 }
-
-
-/* blinking caret / status dot */
-.blink {
-  animation: blink 1.4s steps(2, start) infinite;
+.plate-cover > div:last-child {
+  height: calc(100% - 64px);
+  background: var(--bg);
 }
-@keyframes blink {
-  50% {
-    opacity: 0;
+@keyframes plate-in {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+    visibility: hidden;
   }
 }
 
+/* controls */
+.ctl {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.45rem 0.6rem;
+}
+.ctl-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.seg label,
+.segb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 32px;
+  padding: 0 0.35rem;
+  border: 1px solid var(--fg);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.seg input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.seg label:has(:checked) {
+  background: var(--fg);
+  color: var(--bg);
+}
+.seg label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.segb:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.segb:active:not(:disabled) {
+  background: var(--fg);
+  color: var(--bg);
+}
+.segb:hover:not(:disabled):not(:active),
+.seg label:hover:not(:has(:checked)) {
+  background: conic-gradient(var(--tint) 25%, #0000 0 50%, var(--tint) 0 75%, #0000 0) 0 0 / 4px 4px;
+}
+.swatch {
+  display: inline-flex;
+  width: 15px;
+  height: 14px;
+  margin-right: 0.3rem;
+  border: 1px solid var(--bg);
+  outline: 1px solid var(--fg);
+}
+.swatch i {
+  flex: 1;
+}
+@media (pointer: coarse) {
+  .seg label,
+  .segb {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
 
-::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
+input[type="range"].slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 32px;
+  background: transparent;
+  cursor: pointer;
 }
-::-webkit-scrollbar-track {
-  background: var(--bg-deep);
+.slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 1px solid var(--fg);
+  background: conic-gradient(var(--fg) 25%, #0000 0 50%, var(--fg) 0 75%, #0000 0) 0 0 / 4px 4px;
 }
-::-webkit-scrollbar-thumb {
-  background: var(--surface-2);
-  border: 3px solid var(--bg-deep);
-  border-radius: 999px;
+.slider::-moz-range-track {
+  height: 6px;
+  border: 1px solid var(--fg);
+  background: conic-gradient(var(--fg) 25%, #0000 0 50%, var(--fg) 0 75%, #0000 0) 0 0 / 4px 4px;
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 24px;
+  margin-top: -9px;
+  border: 2px solid var(--fg);
+  border-radius: 0;
+  background: var(--bg);
+}
+.slider::-moz-range-thumb {
+  width: 10px;
+  height: 20px;
+  border: 2px solid var(--fg);
+  border-radius: 0;
+  background: var(--bg);
+}
+
+/* ============================================================
+   Dithered screenshots: printed at rest, developed on hover/focus/tap.
+   Without JS the canvas never draws and the colour image shows.
+   ============================================================ */
+.dimg {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 2px solid var(--fg);
+  background: var(--c0);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.dimg[aria-pressed="true"] {
+  cursor: zoom-out;
+}
+.dimg img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dimg canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* ============================================================
+   Rows and tables
+   ============================================================ */
+.rule {
+  border-top: 2px solid var(--fg);
+}
+.rule-thin {
+  border-top: 1px solid var(--fg);
+}
+.sect {
+  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+}
+.sect-title {
+  font-size: clamp(2.25rem, 5.4vw, 4.25rem);
+}
+.receipt:hover .receipt-num {
+  color: var(--accent);
+}
+.receipt-num {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  transition: color 150ms;
+}
+
+/* ============================================================
+   Command palette
+   ============================================================ */
+dialog.cmd {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(520px, calc(100svh - 96px));
+  margin: 12svh auto auto;
+  padding: 0;
+  border: 2px solid var(--fg);
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 8px 8px 0 0 color-mix(in srgb, var(--fg) 50%, transparent);
+  overflow: hidden;
+}
+dialog.cmd[open] {
+  display: flex;
+  flex-direction: column;
+  animation: cmd-in 180ms var(--ease-out) both;
+}
+dialog.cmd::backdrop {
+  background: conic-gradient(#0000 25%, var(--c0) 0) 0 0 / 4px 4px;
+}
+@keyframes cmd-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.cmd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.35rem 0.9rem;
+  text-align: left;
+}
+.cmd-item[aria-selected="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  transform: translateX(-50%);
+  border: 2px solid var(--fg);
+  background: var(--bg);
+  color: var(--fg);
+  padding: 0.5rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  animation: cmd-in 180ms var(--ease-out) both;
+}
+
+/* ============================================================
+   Footer game
+   ============================================================ */
+.game {
+  position: relative;
+  height: clamp(300px, 34vw, 400px);
+  border: 2px solid var(--fg);
+  overflow: hidden;
+  background: var(--c0);
+}
+@media (max-width: 639px) {
+  .game {
+    height: 440px;
+  }
+}
+.game canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.game[data-playing="true"] canvas {
+  touch-action: none;
+  cursor: crosshair;
+}
+.game-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, calc(100% - 24px));
+  border: 2px solid var(--c0);
+  background: var(--paper);
+  color: var(--c0);
+  padding: 1rem 1.1rem 1.1rem;
+  box-shadow: 6px 6px 0 0 var(--c0);
+}
+.game-hud {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 8px;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.game-hud > * {
+  white-space: nowrap;
+  background: var(--paper);
+  color: var(--c0);
+  border: 1px solid var(--c0);
+  padding: 0.15rem 0.45rem;
+}
+.game-hud button {
+  pointer-events: auto;
+  min-height: 44px;
+  min-width: 44px;
+  font: inherit;
+}
+
+/* ============================================================
+   Ink wipe (View Transitions): new sheet revealed top-down behind
+   the same Bayer ramp. Driven from lib/plate.ts.
+   ============================================================ */
+:root.wiping::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root.wiping::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  -webkit-mask:
+    linear-gradient(#000, #000) 0 0 / 100% calc(var(--wipe) - 64px) no-repeat,
+    var(--ramp) 0 calc(var(--wipe) - 64px) / 16px 64px repeat-x;
+  mask:
+    linear-gradient(#000, #000) 0 0 / 100% calc(var(--wipe) - 64px) no-repeat,
+    var(--ramp) 0 calc(var(--wipe) - 64px) / 16px 64px repeat-x;
+}
+
+.print-only {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .blink {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
   }
-  .link-sweep::after {
-    transition: none;
+  .plate-cover {
+    display: none;
   }
-  .rise {
-    animation-name: fade;
-    animation-delay: 0s;
+}
+
+/* ============================================================
+   Print: black ink, white paper, no toys.
+   ============================================================ */
+@media print {
+  :root,
+  .slab,
+  :root[data-neg],
+  :root[data-neg] .slab {
+    --c0: #000 !important;
+    --c1: #000 !important;
+    --c2: #fff !important;
+    --paper: #fff !important;
+    --bg: #fff;
+    --fg: #000;
+    --accent: #000;
+    --tint: #fff;
+    --on-tint: #000;
+    --muted: #000;
+    --slab: #fff;
   }
-  * {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
+  body {
+    font-size: 11pt;
   }
+  .nav,
+  .no-print,
+  .ramp,
+  .plate-cover,
+  .dimg canvas,
+  .plate-view canvas,
+  .lift::before {
+    display: none !important;
+  }
+  .nav {
+    position: static;
+  }
+  .sect {
+    padding-block: 1.5rem;
+  }
+  .name > span::after {
+    display: none;
+  }
+  a[href^="http"]::after,
+  a[href^="mailto"]::after {
+    content: " (" attr(href) ")";
+    font-family: var(--font-mono);
+    font-size: 8pt;
+    font-weight: 400;
+    word-break: break-all;
+  }
+  .btn {
+    background: #fff;
+    color: #000;
+  }
+  .plate-view {
+    height: 180px;
+  }
+  .print-only {
+    display: block !important;
+  }
+}
+
+/* ============================================================
+   Right now: cells that grow to fill their row, however many render.
+   ============================================================ */
+.now-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  border: 2px solid var(--fg);
+  background: var(--fg);
+}
+.now-cell {
+  flex: 1 1 250px;
+  min-width: 0;
+  padding: 1rem 1.1rem 1.25rem;
+  background: var(--bg);
+}
+.now-wide {
+  flex: 2 1 360px;
+}
+.cell-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
 }

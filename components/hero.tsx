@@ -1,118 +1,78 @@
-import type { CSSProperties } from "react";
 import { profile, receipts } from "@/lib/content";
-import { DitherShader } from "@/components/dither-shader";
-import { ArrowUpRight, GitHub, LinkedIn, Mail } from "@/components/icons";
-
-/* stagger index for the CSS .rise entrance — runs before hydration */
-const i = (n: number) => ({ "--i": n }) as CSSProperties;
+import { Plate } from "./plate";
 
 export function Hero() {
   return (
-    <section
-      id="top"
-      className="relative grid grid-cols-1 gap-6 px-4 pt-20 pb-10 sm:px-6 lg:min-h-[min(100svh,960px)] lg:grid-cols-[1.1fr_0.9fr] lg:gap-10 lg:pt-24"
-    >
+    <section id="top" className="wrap grid gap-x-12 gap-y-10 pb-16 pt-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:pb-20 lg:pt-12">
       <div className="flex flex-col justify-center">
-        <p className="rise flex items-center gap-3 font-mono text-[12px] text-muted" style={i(0)}>
-          <span className="inline-flex items-center gap-2 border border-[var(--line-strong)] px-2 py-1 text-ink">
-            <span className="h-1.5 w-1.5 bg-accent" aria-hidden />
-            Now at {profile.current}
-          </span>
-          <span>{profile.location}</span>
+        <p className="meta">
+          {profile.role}, {profile.location}
         </p>
-
-        <h1
-          className="rise font-display mt-6 text-[clamp(3rem,9vw,6rem)] font-medium leading-[0.9] tracking-[-0.025em] text-ink"
-          style={i(1)}
-        >
-          {profile.first}
-          <br />
-          {profile.last}
+        <h1 className="display name mt-4">
+          <span data-t={profile.first}>{profile.first}</span>
+          <span data-t={profile.last}>{profile.last}</span>
         </h1>
-
-        <p
-          className="rise font-display mt-6 max-w-xl text-[clamp(1.25rem,2.2vw,1.65rem)] leading-[1.2] text-ink"
-          style={i(2)}
-        >
+        <p className="mt-7 max-w-[30ch] text-[1.375rem] font-medium leading-[1.3] sm:text-[1.7rem]">
           {profile.lead}
         </p>
-
-        <p
-          className="rise mt-4 max-w-xl text-[15px] leading-relaxed text-muted"
-          style={i(3)}
-        >
-          {profile.bio}
+        <p className="mt-5 flex items-center gap-2.5 font-semibold">
+          <span aria-hidden className="block size-3 bg-accent" />
+          Now building at {profile.current}.
         </p>
-
-        {/* receipts — each number links to its proof */}
-        <ul
-          className="rise mt-8 grid max-w-xl grid-cols-2 border-t border-l border-[var(--line)] sm:grid-cols-4"
-          style={i(4)}
-        >
-          {receipts.map((r) => (
-            <li key={r.label} className="border-r border-b border-[var(--line)]">
-              <a
-                href={r.href}
-                {...(r.href?.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-                className="group flex h-full flex-col gap-1 p-3 transition-colors hover:bg-[var(--surface)]"
-              >
-                <span className="font-display text-[1.6rem] leading-none tabular-nums text-ink transition-colors group-hover:text-accent">
-                  {r.value}
-                </span>
-                <span className="font-mono text-[11.5px] leading-snug text-muted">{r.label}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <div className="rise mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" style={i(5)}>
-          <a
-            href={profile.cv}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 border border-accent bg-accent px-5 font-mono text-[13px] font-medium text-[var(--bg-deep)] transition-colors hover:bg-[var(--accent-bright)] active:scale-[0.97]"
-          >
-            Résumé <ArrowUpRight className="h-4 w-4" />
+        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a href={profile.cv} target="_blank" rel="noreferrer" className="lift">
+            <span className="face btn">
+              Read the CV <span aria-hidden>↗</span>
+            </span>
           </a>
-          <a
-            href={`mailto:${profile.email}`}
-            className="link-sweep inline-flex min-h-11 items-center gap-2 font-mono text-[13px] text-ink hover:text-accent"
-          >
-            <Mail className="h-4 w-4" /> Email
-          </a>
-          <a
-            href={profile.github}
-            target="_blank"
-            rel="noreferrer"
-            className="link-sweep inline-flex min-h-11 items-center gap-2 font-mono text-[13px] text-ink hover:text-accent"
-          >
-            <GitHub className="h-4 w-4" /> GitHub
-          </a>
-          <a
-            href={profile.linkedin}
-            target="_blank"
-            rel="noreferrer"
-            className="link-sweep inline-flex min-h-11 items-center gap-2 font-mono text-[13px] text-ink hover:text-accent"
-          >
-            <LinkedIn className="h-4 w-4" /> LinkedIn
+          <a href={`mailto:${profile.email}`} className="link inline-flex min-h-11 items-center font-semibold">
+            {profile.email}
           </a>
         </div>
+        <p className="meta mt-6 flex gap-5">
+          <a href={profile.github} target="_blank" rel="noreferrer" className="link inline-flex min-h-11 items-center">
+            GitHub
+          </a>
+          <a href={profile.linkedin} target="_blank" rel="noreferrer" className="link inline-flex min-h-11 items-center">
+            LinkedIn
+          </a>
+        </p>
       </div>
-
-      {/* shader panel — decorative; short strip on phones so it never
-          pushes the work below an empty screen */}
-      <div className="rise panel tick relative h-40 overflow-hidden sm:h-64 lg:h-auto" style={i(2)} aria-hidden>
-        <span className="tick-b" />
-        <DitherShader className="absolute inset-0" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-between p-3 font-mono text-[11px] text-[oklch(0.92_0.04_250)]">
-          <span className="bg-[color-mix(in_oklab,var(--bg-deep)_60%,transparent)] px-1.5 py-0.5">
-            fbm noise · bayer 8×8
-          </span>
-          <span className="bg-[color-mix(in_oklab,var(--bg-deep)_60%,transparent)] px-1.5 py-0.5">
-            webgl
-          </span>
-        </div>
+      <div className="pr-1.5 lg:self-center">
+        <Plate />
       </div>
     </section>
+  );
+}
+
+/* The numbers, each one a link to the thing that proves it. */
+export function Receipts() {
+  return (
+    <>
+      <div className="ramp ramp-up" aria-hidden />
+      <section aria-label="Receipts" className="slab">
+        <ul className="wrap grid grid-cols-2 gap-x-6 gap-y-8 py-10 lg:grid-cols-4 lg:py-12">
+          {receipts.map((r) => {
+            const ext = r.href?.startsWith("http");
+            return (
+              <li key={r.label}>
+                <a
+                  href={r.href}
+                  {...(ext ? { target: "_blank", rel: "noreferrer" } : {})}
+                  className="receipt block h-full border-t-2 border-fg pt-3"
+                >
+                  <span className="receipt-num block">{r.value}</span>
+                  <span className="mt-2 block max-w-[22ch] leading-snug">{r.label}</span>
+                  <span className="meta mt-2 block text-accent">
+                    {ext ? "Case study ↗" : "See it below ↓"}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      <div className="ramp" aria-hidden />
+    </>
   );
 }
