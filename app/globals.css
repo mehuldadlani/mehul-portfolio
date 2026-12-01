@@ -1083,6 +1083,73 @@ html[data-service] #top[data-size]::before {
   transform: translate(2px, -2px);
 }
 
+/* ============================================================
+   Lock the signal (components/signal-game.tsx, lib/lock-game.ts)
+   ============================================================ */
+.scope {
+  position: relative;
+  height: 168px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 1024px) {
+  .scope {
+    height: auto;
+    min-height: 264px;
+  }
+}
+.game[data-phase="idle"] .scope {
+  cursor: pointer;
+}
+/* the page keeps its scroll everywhere except on the screen of a running round */
+.game[data-phase="playing"] .scope {
+  touch-action: none;
+  cursor: crosshair;
+}
+.scope:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.scope canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* resting trace: centred on a dot row of the 6 px grid */
+.scope-rest {
+  position: absolute;
+  left: 0;
+  top: calc(50% - 63px);
+  top: calc(round(down, 50%, 6px) - 60px);
+  width: 100%;
+  height: 126px;
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.game:not([data-phase="idle"]) .scope-rest {
+  display: none;
+}
+.scope-rest rect {
+  stroke: none;
+}
+.scope-tag {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.5rem;
+  padding: 0 0.35rem;
+  background: var(--lcd);
+  color: #a3b46a;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
 .sr-only-focusable:not(:focus) {
   position: absolute;
   width: 1px;

@@ -1,6 +1,7 @@
 import { currentYear, profile, projects } from "@/lib/content";
 import { CopyEmail } from "@/components/copy-email";
 import { ReleaseTrain } from "@/components/release-train";
+import { SignalGame } from "@/components/signal-game";
 import { ArrowUpRight } from "@/components/icons";
 
 const [user, domain] = profile.email.split("@");
@@ -65,6 +66,8 @@ export function Contact() {
         </ul>
 
         <ReleaseTrain />
+
+        <SignalGame />
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t-2 border-ink pt-5 text-[0.9375rem] font-medium">
           <p>
