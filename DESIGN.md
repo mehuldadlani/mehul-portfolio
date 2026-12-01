@@ -38,8 +38,9 @@ Body is 16 to 17px; functional meta never drops below 13px.
 2. Receipts (paper): four hard numbers as departure-board rows, each row a link to its proof.
 3. Work (paper): timetable rows; Klydo carries the phone screenshots and the case-study link.
 4. Projects (graphite): a three-row index, then one spec sheet per project (status LED, type, year, stack, pitch, "The hard part", stats).
-5. Awards, education, stack (paper).
-6. Contact (signal).
+5. Awards, education, stack (paper). Stack is four cells: group, one proof sentence (`stack[].proof`, restating facts already in `lib/content.ts`), tags.
+6. Right now (graphite): the live input channels. See "Right now" below.
+7. Contact (signal): the email, Copy email, then a reach grid of every link `lib/content.ts` has (résumé, GitHub, LinkedIn, pub.dev).
 
 Section headings are the plain words Work, Projects, Awards, Contact. No eyebrows, no section numbers.
 
@@ -64,7 +65,43 @@ All user-triggered. Nothing here plays on load, every sound goes through `lib/so
 - **Service mode** (`components/service-mode.tsx`, loaded on first use). Triggers: `V`, palette "Service mode" (hint "voids the warranty"), or press and hold the header mark for 800 ms. Shows the 12-column grid (4 on phones), dashed outlines and a size tag per section, and prints a log: `GRID .. 12 COL OK` / `FONTS .. n LOADED` (computed) / `CAROUSELS ... 0 FOUND` / `COOKIE BANNER NOT INSTALLED` / `WARRANTY .... VOID` / `ESC TO EXIT`. Esc, `V` again or Exit turns it off; not persisted. The carousel and cookie-banner lines are true today. If analytics, a cookie banner or a carousel is ever added, delete the matching line.
 - **Microcopy**. Copy email: button "Copied. No pressure.", toast `COPIED. NO PRESSURE.` Sound: `SOUND ON. APOLOGIES TO YOUR OPEN OFFICE.` / `SOUND OFF. AS YOU WERE.` Invert: `INVERTED. SAME FACTS.` Palette with no match: "Nothing matches "x". The dial can't help with that either. Try "work" or "email"." Footer: "⌘K runs everything on this page. Q prints the short version."
 
-Single letter keys are now `W P A C T R E S I Q V`, plus `/`. They do nothing while a dialog is open or a text field has focus.
+Single letter keys are now `W P A N C T R E S I Q V`, plus `/`. They do nothing while a dialog is open or a text field has focus.
+
+## Right now (live signal)
+
+`components/live.tsx` (section and channel rows), `music.tsx`, `atlas.tsx`; readers in `lib/live.ts`; hand-set data in `offClock` in `lib/content.ts`. The idea: the instrument's input channels. One faceplate, one row per channel: lamp, label, an LCD window with the reading, the source, and the age of the reading. It sits after Awards and before Contact, id `#now`, key `N`.
+
+Rules:
+
+- **A channel with no data is not drawn.** Nothing is invented. With `offClock` empty and no Last.fm key, the section is four rows.
+- **Every reading names its source and its age.** Ages come from the source's own timestamp and are recounted in the browser each minute (`Ago` in `clock.tsx`); without JS the absolute date the server wrote stays. Under the panel: when it was read, and that a reading can lag an hour.
+- **No blinking "live" dots.** The row lamp is a still LED: lit when the channel has a reading, hollow with `NO SIGNAL` / "no answer" when the source failed. The only motion is the LED ticker and, when Last.fm reported a track playing at the last check, the level meter. Both stop under reduced motion (the ticker becomes a static wrapping line).
+- **All fetching is on the server**, with `next: { revalidate }` (3600 s; 300 s for the last scrobble) and a 4 s timeout. Every reader returns `null` on any error, so a dead network at build time or a rate limit shows "no signal" and never fails the build. The page is ISR (`revalidate = 3600`). No client fetches.
+- **Private repos never show.** Only `PushEvent`s from GitHub's public feed with `public: true`, and anything matching `openarc|applyos` is dropped as a second lock.
+
+| Channel | Source | Shown when |
+|---|---|---|
+| Building at | `profile.current`, "since" from the open `work` entry | always |
+| Local time | `Clock`, the visitor's device clock in IST | always |
+| Last public push | `api.github.com/users/<handle>/events/public` | always (or "no signal") |
+| notch on pub.dev | `pub.dev/api/packages/notch` | always (or "no signal") |
+| Reading | `offClock.reading` | filled |
+| On repeat (LED ticker) | `offClock.onRepeat` | filled and Last.fm not connected |
+| Places (route `A > B > C`) | `offClock.places` | filled |
+| Last played / Now playing deck, album of the week | Last.fm `user.getrecenttracks`, `user.gettopalbums` 7 day | `LASTFM_API_KEY` + `LASTFM_USER` set |
+| Heavy rotation: top tracks, top artists, six covers | Last.fm `gettoptracks`, `gettopartists`, `gettopalbums` 1 month | same |
+| Atlas: dot-matrix India with a pin per place | `offClock.places` via `lib/atlas.ts` | filled |
+| The rig | `offClock.rig` (groups of label and value) | filled |
+| Switched on (hobby switches) | `offClock.hobbies` | filled |
+
+Details:
+
+- Heavy rotation rows carry the real play count and a 3 px bar proportional to the top row; the bar uses `--mark-text`, so it is lime on graphite and ink when the page is inverted.
+- Album art comes from `lastfm.freetls.fastly.net` through `next/image` (`remotePatterns` in `next.config.ts`); Last.fm's grey placeholder star is treated as no art.
+- The atlas is generated on the server from a coarse outline: one SVG path of dots, no map library, no asset. Pin names appear on hover or keyboard focus (CSS only) and are always written in the Places route too. A place outside India, or a name missing from the city table in `lib/atlas.ts`, appears in the route only; pass `{ name, lat, lon }` to pin anywhere inside the frame.
+- Hobby switches are small, parked on, and are not controls: no hover, no pointer, no role.
+- The header LCD adds `PUSH <age>` from 1500 px up, linking to `#now`. Below that the header is unchanged.
+- Env vars are documented in `.env.example`. `GITHUB_TOKEN` is optional and only raises the rate limit.
 
 ## Motion rules
 
