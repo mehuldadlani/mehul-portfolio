@@ -1,181 +1,331 @@
-"use client";
+import Image from "next/image";
+import { profile, projects, receipts, work } from "@/lib/content";
+import { ArrowUpRight, Mail } from "@/components/icons";
+import { DragSheet } from "@/components/drag-sheet";
+import { Measure } from "@/components/measure";
+import { Marked, Note, markPhrase } from "@/components/markup";
+import { StampRow } from "@/components/stamp";
+import { RevDrawer } from "@/components/rev-drawer";
 
-import { motion, useReducedMotion } from "motion/react";
-import { profile, timeline } from "@/lib/content";
-import { Magnetic } from "@/components/motion";
-import { DitherShader } from "@/components/dither-shader";
-import { Scramble, HoverScramble, Fps } from "@/components/telemetry";
-import { ArrowUpRight, GitHub, LinkedIn, Mail } from "@/components/icons";
+const letters = (word: string) =>
+  word.split("").map((c, i) => (
+    <span key={i} className="glyph">
+      {c}
+    </span>
+  ));
 
-const EASE = [0.16, 1, 0.3, 1] as const;
-const MORSE = "-- . .... ..- .-.."; // MEHUL
+const builtOn = new Date().toISOString().slice(0, 7);
+// work is listed newest first; the oldest entry is revision A
+const currentRev = String.fromCharCode(64 + work.length);
+
+/* the drawer behind the REV letter: the same history as Work, as a real revision table */
+function RevTable() {
+  return (
+    <>
+      <table className="w-full border-collapse text-left">
+        <thead>
+          <tr className="border-y border-line">
+            <th scope="col" className="field w-11 py-2.5 pr-3 font-normal">Rev</th>
+            <th scope="col" className="field py-2.5 pr-3 font-normal">Change</th>
+            <th scope="col" className="field py-2.5 text-right font-normal">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {work.map((w, i) => {
+            const current = w.end === null;
+            return (
+              <tr key={w.id} data-qa="rev-row" className="border-b border-line-soft align-baseline">
+                <td className={`num py-3.5 pr-3 text-sm font-bold ${current ? "text-accent" : ""}`}>{String.fromCharCode(64 + work.length - i)}</td>
+                <td className="py-3.5 pr-3">
+                  <span className="font-display text-xl font-bold leading-none">{w.company}</span>
+                  <span className={`block text-sm ${current ? "font-semibold text-accent" : "text-muted"}`}>{current ? "Current revision" : w.role}</span>
+                </td>
+                <td className="num whitespace-nowrap py-3.5 text-right text-sm text-muted">{w.period}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="mt-4 text-sm text-muted">Superseded revisions stay on file. Nothing was drawn over.</p>
+      <a href="#work" className="btn mt-5">
+        Full history, with plates
+      </a>
+    </>
+  );
+}
+
+function TitleBlock() {
+  const cell = "min-w-0 border-line px-2.5 py-2.5 [&>dd]:whitespace-nowrap";
+  return (
+    <>
+    <dl className="grid grid-cols-20 border border-line bg-deep/60 text-[0.95rem] leading-snug">
+      <div data-cell className={`${cell} col-span-14 border-b border-r`}>
+        <dt className="field">Drawn by</dt>
+        <dd className="mt-1 font-medium">{profile.name}</dd>
+      </div>
+      <div data-cell className={`${cell} col-span-6 border-b`}>
+        <dt className="field">Dwg no.</dt>
+        <dd className="num mt-1 text-sm">MD-01</dd>
+      </div>
+      <div data-cell className={`${cell} col-span-10 border-b border-r`}>
+        <dt className="field">Role</dt>
+        <dd className="mt-1 font-medium">{profile.role}</dd>
+      </div>
+      <div data-cell className={`${cell} relative col-span-4 border-b border-r`}>
+        <dt className="field">Rev</dt>
+        <dd className="num mt-1 text-sm text-accent">
+          <RevDrawer letter={currentRev} label={<Marked kind="circle">{currentRev}</Marked>}>
+            <RevTable />
+          </RevDrawer>
+        </dd>
+      </div>
+      <div data-cell className={`${cell} col-span-6 border-b`}>
+        <dt className="field">Date</dt>
+        <dd className="num mt-1 text-sm">{builtOn}</dd>
+      </div>
+      <div data-cell className={`${cell} col-span-10 border-b border-r`}>
+        <dt className="field">Currently</dt>
+        <dd className="mt-1 font-medium">{profile.current}</dd>
+      </div>
+      <div data-cell className={`${cell} col-span-10 border-b`}>
+        <dt className="field">Location</dt>
+        <dd className="mt-1 font-medium">{profile.location}</dd>
+      </div>
+      <div data-qa="stamp-row" className="relative col-span-full border-b border-line px-2.5 pb-1.5 pt-2">
+        <dt className="field absolute left-2.5 top-2">Checked by</dt>
+        <StampRow />
+      </div>
+      <div className="col-span-full">
+        <dt className="sr-only">CV</dt>
+        <dd>
+          <a
+            href={profile.cv}
+            target="_blank"
+            rel="noreferrer"
+            className="flex min-h-11 items-center justify-between gap-3 px-2.5 transition-colors hover:bg-redline hover:text-night"
+          >
+            <span className="field !text-current">CV</span>
+            <span className="num text-sm">cv.mehuldadlani.dev</span>
+            <ArrowUpRight width={16} height={16} aria-hidden />
+          </a>
+        </dd>
+      </div>
+    </dl>
+    <Note>rev {currentRev} and still tidy.</Note>
+    </>
+  );
+}
+
+/* three camera cutouts, drawn to the same scale, each with its origin marked */
+export function CutoutDrawing({ className = "", labels = true }: { className?: string; labels?: boolean }) {
+  const phone = (x: number) => (
+    <path d={`M${x} 96V34a22 22 0 0 1 22-22h96a22 22 0 0 1 22 22v62`} fill="none" stroke="currentColor" strokeWidth="1.5" />
+  );
+  const origin = (cx: number, cy: number) => (
+    <g stroke="var(--accent)" strokeWidth="1.25">
+      <path d={`M${cx - 9} ${cy}h18M${cx} ${cy - 9}v18`} />
+    </g>
+  );
+  return (
+    <svg viewBox={labels ? "0 0 480 132" : "0 0 480 104"} className={className} role="img" aria-label="Three phone tops showing a notch, a hole-punch and a Dynamic Island, each with its centre marked as the origin">
+      {phone(10)}
+      <path d="M48 12v6a10 10 0 0 0 10 10h44a10 10 0 0 0 10-10v-6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      {origin(80, 20)}
+      {phone(170)}
+      <circle cx="240" cy="30" r="8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      {origin(240, 30)}
+      {phone(330)}
+      <rect x="370" y="21" width="60" height="18" rx="9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      {origin(400, 30)}
+      {labels && (
+        <g fontFamily="var(--font-mono)" fontSize="14" fill="currentColor" textAnchor="middle">
+          <text x="80" y="124">notch</text>
+          <text x="240" y="124">hole-punch</text>
+          <text x="400" y="124">Dynamic Island</text>
+        </g>
+      )}
+    </svg>
+  );
+}
+
+function Spec({
+  href,
+  name,
+  kind,
+  stat,
+  media = "",
+  children,
+}: {
+  href: string;
+  name: string;
+  kind: string;
+  stat: { value: string; label: string };
+  media?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a href={href} draggable={false} className="spec paper flex h-full flex-col p-2.5">
+      <span className="flex items-baseline justify-between gap-3 px-0.5 pb-2">
+        <span className="font-display text-xl font-bold leading-none">{name}</span>
+        <span className="text-[0.8rem] leading-none text-muted">{kind}</span>
+      </span>
+      <span className={`relative block flex-1 overflow-hidden border border-line ${media}`}>{children}</span>
+      <span className="flex items-baseline gap-2 px-0.5 pt-2.5">
+        <span className="num text-lg font-medium leading-none">{stat.value}</span>
+        <span className="text-[0.8rem] leading-tight text-muted">{stat.label}</span>
+      </span>
+    </a>
+  );
+}
 
 export function Hero() {
-  const reduce = useReducedMotion();
-  const rise = (delay: number) => ({
-    initial: reduce ? { opacity: 0 } : { opacity: 0, y: 16 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: reduce ? 0.4 : 0.7, delay, ease: EASE },
-  });
+  const openarc = projects.find((p) => p.id === "openarc")!;
+  const notch = projects.find((p) => p.id === "notch")!;
+  const klydo = work.find((w) => w.id === "klydo")!;
 
   return (
-    <section
-      id="top"
-      className="relative grid min-h-[100svh] grid-cols-1 items-stretch gap-6 px-4 pt-20 pb-8 sm:px-6 lg:grid-cols-[1.04fr_0.96fr] lg:gap-8 lg:pt-24"
-    >
-      {/* LEFT — dossier */}
-      <div className="flex flex-col justify-center">
-        <motion.div {...rise(0.05)} className="flex items-center gap-3">
-          <span className="label">Operational Manifest</span>
-          <span className="dash flex-1" />
-          <span className="label">v3.0</span>
-        </motion.div>
-
-        <motion.div {...rise(0.1)} className="mt-7">
-          <div className="label text-faint">Subject</div>
-          <h1 className="font-display mt-2 text-[clamp(2.6rem,8vw,5.2rem)] font-medium leading-[0.94] tracking-[-0.02em] text-ink">
-            <Scramble text="MEHUL" as="div" />
-            <Scramble text="DADLANI" as="div" />
+    <section id="top" className="relative overflow-x-clip">
+      <div className="wrap pb-10 pt-8 md:pb-14 md:pt-12 xl:pb-5 xl:pt-7">
+        <div className="relative inline-block max-w-full xl:pr-12">
+          <h1 className="name">
+            <span className="sr-only">{profile.name}</span>
+            <span aria-hidden id="name-art" className="inline-block">
+              <span className="block md:mr-[0.26em] md:inline-block">{letters(profile.first)}</span>
+              <span className="block md:inline-block">{letters(profile.last)}</span>
+            </span>
           </h1>
-          <div className="mt-3 font-mono text-[11px] tracking-[0.25em] text-faint">
-            ID: {MORSE}
-          </div>
-        </motion.div>
-
-        <motion.p
-          {...rise(0.2)}
-          className="mt-6 max-w-md font-mono text-[13px] leading-relaxed text-muted"
-        >
-          <span className="text-accent">{">"}</span> Product engineer. I build
-          mobile products end to end, across Flutter, backend, and the release
-          train, with a Web3 and security spine.
-        </motion.p>
-
-        {/* status grid */}
-        <motion.dl
-          {...rise(0.28)}
-          className="mt-7 grid max-w-md grid-cols-2 gap-x-6 gap-y-3 font-mono text-[11px]"
-        >
-          <Stat k="STATUS" v="OPEN TO WORK" accent />
-          <Stat k="BASE" v="BANGALORE, IN" />
-          <Stat k="NOW" v="@ KLYDO" />
-          <Stat k="FOCUS" v="MOBILE·WEB3·SEC" />
-        </motion.dl>
-
-        {/* trajectory gantt */}
-        <motion.div {...rise(0.36)} className="mt-7 max-w-md">
-          <div className="label mb-2 flex items-center justify-between">
-            <span>Trajectory</span>
-            <span>dur</span>
-          </div>
-          <div className="border-t border-[var(--line)]">
-            {timeline.map((t, i) => (
-              <div
-                key={t.org}
-                className="grid grid-cols-[5.2rem_1fr_auto] items-center gap-3 border-b border-[var(--line)] py-2.5 font-mono text-[11.5px]"
-              >
-                <span className="truncate text-ink">{t.org}</span>
-                <div className="h-1.5 w-full bg-[var(--line)]">
-                  <motion.div
-                    initial={reduce ? false : { scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{
-                      duration: 0.9,
-                      delay: 0.55 + i * 0.09,
-                      ease: EASE,
-                    }}
-                    className={`h-full origin-left ${t.live ? "blink" : ""}`}
-                    style={{
-                      width: `${Math.max(8, (t.months / 48) * 100)}%`,
-                      background: t.live ? "var(--accent)" : "var(--muted)",
-                    }}
-                  />
-                </div>
-                <span className="tabular-nums text-[10.5px] text-faint">
-                  {t.period}
-                </span>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-
-        <motion.div {...rise(0.44)} className="mt-8 flex flex-wrap gap-3">
-          <Magnetic className="inline-flex">
-            <a
-              href="#work"
-              className="group inline-flex items-center gap-2 border border-[var(--line-strong)] bg-[var(--surface)] px-5 py-2.5 font-mono text-[12px] text-ink transition-colors hover:border-accent hover:text-accent"
-            >
-              <HoverScramble text="[ SEE_THE_WORK ]" />
-            </a>
-          </Magnetic>
-          <a
-            href={`mailto:${profile.email}`}
-            className="group inline-flex items-center gap-2 px-2 py-2.5 font-mono text-[12px] text-muted transition-colors hover:text-accent"
-          >
-            <Mail className="h-4 w-4" /> {profile.email}
-          </a>
-        </motion.div>
-      </div>
-
-      {/* RIGHT — shader panel */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.1, ease: EASE }}
-        className="panel tick relative min-h-[44vh] overflow-hidden lg:min-h-0"
-      >
-        <span className="tick-b" />
-        <DitherShader className="absolute inset-0" />
-
-        {/* overlay HUD */}
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-4">
-          <div className="flex items-start justify-between font-mono text-[10px] text-[oklch(0.92_0.04_250)]">
-            <span className="bg-[color-mix(in_oklab,var(--bg-deep)_55%,transparent)] px-1.5 py-0.5">
-              ASCII_DITHER // FBM_WARP
+          <div className="dim mt-4" aria-hidden>
+            <span className="dim-arrow" />
+            <span className="dim-rule" />
+            <span className="dim-label">
+              <Measure target="name-art" axis="w" fallback="W" />
             </span>
-            <span className="bg-[color-mix(in_oklab,var(--bg-deep)_55%,transparent)] px-1.5 py-0.5">
-              <Fps />
-            </span>
+            <span className="dim-rule" />
+            <span className="dim-arrow end" />
           </div>
-          <div className="flex items-end justify-between">
-            <span className="font-mono text-[10px] text-[oklch(0.92_0.04_250)]">
-              <span className="bg-[color-mix(in_oklab,var(--bg-deep)_55%,transparent)] px-1.5 py-0.5">
-                SHADER_OUTPUT · 0x10
-              </span>
+          <div className="dim dim-v absolute bottom-[38px] right-0 top-0 hidden xl:flex" aria-hidden>
+            <span className="dim-arrow" />
+            <span className="dim-rule" />
+            <span className="dim-label">
+              <Measure target="name-art" axis="h" fallback="H" />
             </span>
-            <div className="pointer-events-auto flex items-center gap-3 bg-[color-mix(in_oklab,var(--bg-deep)_55%,transparent)] px-2 py-1.5">
-              <a
-                href={profile.github}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="GitHub"
-                className="text-[oklch(0.92_0.04_250)] transition-opacity hover:opacity-70"
-              >
-                <GitHub className="h-4 w-4" />
-              </a>
-              <a
-                href={profile.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="LinkedIn"
-                className="text-[oklch(0.92_0.04_250)] transition-opacity hover:opacity-70"
-              >
-                <LinkedIn className="h-4 w-4" />
-              </a>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[oklch(0.92_0.04_250)]" />
-            </div>
+            <span className="dim-rule" />
+            <span className="dim-arrow end" />
           </div>
         </div>
-      </motion.div>
+        <Note className="!mt-3">measured it myself. it&rsquo;s correct. R.</Note>
+
+        <div className="mt-7 grid gap-x-10 gap-y-8 md:grid-cols-2 xl:mt-6 xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_minmax(300px,3fr)] xl:gap-x-8">
+          <div className="min-w-0">
+            <p className="text-lg font-medium text-ink">
+              {profile.role} at {profile.current}
+              <span className="text-muted">, {profile.location.split(",")[0]}</span>
+            </p>
+            <p className="mt-3 max-w-[26ch] font-display text-[1.7rem] font-medium leading-[1.12] tracking-[-0.01em] md:text-[2rem]">
+              {markPhrase(profile.lead, "the release train", "wavy")}
+            </p>
+            <Note>
+              he owns the train too?
+              <small>yes. see Klydo.</small>
+            </Note>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a href={profile.cv} target="_blank" rel="noreferrer" className="btn btn-redline">
+                Read the CV <ArrowUpRight width={16} height={16} aria-hidden />
+              </a>
+              <a href={`mailto:${profile.email}`} className="link inline-flex min-h-11 items-center gap-2 text-[0.95rem]">
+                <Mail width={16} height={16} aria-hidden />
+                {profile.email}
+              </a>
+            </div>
+          </div>
+
+          <div className="min-w-0 self-end xl:order-3 xl:self-start">
+            <TitleBlock />
+          </div>
+
+          <div className="min-w-0 md:col-span-2 xl:order-2 xl:col-span-1">
+            <div
+              data-table
+              data-scroll-x
+              role="group"
+              aria-label="Project sheets, scroll sideways"
+              className="-mx-5 flex snap-x items-start gap-4 overflow-x-auto px-5 pb-4 md:mx-0 md:grid md:grid-cols-[1.3fr_0.85fr_1.3fr] md:items-stretch md:overflow-visible md:px-0 xl:relative xl:block xl:pb-0"
+            >
+              <DragSheet className="pile-a w-[72vw] max-w-[272px] shrink-0 snap-start md:w-auto md:max-w-none" style={{ "--rot": "-3deg" } as React.CSSProperties}>
+                <div className="deal h-full" style={{ "--i": 0 } as React.CSSProperties}>
+                  <Spec href="#openarc" name={openarc.name} kind={openarc.kind} stat={openarc.stats[1]} media="grid">
+                    <Image
+                      src={openarc.shots[0].src}
+                      alt=""
+                      width={openarc.shots[0].w}
+                      height={openarc.shots[0].h}
+                      sizes="(min-width: 1280px) 300px, (min-width: 768px) 38vw, 272px"
+                      priority
+                      draggable={false}
+                      className="block h-full w-full object-cover object-left-top"
+                    />
+                  </Spec>
+                </div>
+              </DragSheet>
+              <DragSheet className="pile-b w-[54vw] max-w-[200px] shrink-0 snap-start md:w-auto md:max-w-none" style={{ "--rot": "2.5deg" } as React.CSSProperties}>
+                <div className="deal h-full" style={{ "--i": 1 } as React.CSSProperties}>
+                  <Spec href="#klydo" name={klydo.company} kind="Flutter" stat={{ value: receipts[0].value, label: "installs" }}>
+                    <span className="relative block aspect-[4/5] md:static md:aspect-auto xl:relative xl:aspect-[3/5]">
+                      <Image src={klydo.shots![0].src} alt="" fill sizes="(min-width: 768px) 24vw, 200px" draggable={false} className="object-cover object-top" />
+                    </span>
+                  </Spec>
+                </div>
+              </DragSheet>
+              <DragSheet className="pile-c w-[72vw] max-w-[272px] shrink-0 snap-start md:w-auto md:max-w-none" style={{ "--rot": "-1.5deg" } as React.CSSProperties}>
+                <div className="deal h-full" style={{ "--i": 2 } as React.CSSProperties}>
+                  <Spec href="#notch" name={notch.name} kind={notch.kind} stat={notch.stats[1]} media="flex items-center">
+                    <CutoutDrawing labels={false} className="block h-auto w-full px-3 pt-3 text-ink" />
+                  </Spec>
+                </div>
+              </DragSheet>
+            </div>
+            <p className="num text-xs text-faint md:hidden">3 sheets. Swipe →</p>
+            <p data-ruler-hint className="mt-2 hidden text-sm text-faint xl:[@media(pointer:fine)]:block">
+              Pick up a sheet. Hold Shift to measure. Press P to doodle.
+            </p>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
 
-function Stat({ k, v, accent }: { k: string; v: string; accent?: boolean }) {
+/* what the reviewer wrote next to two of the numbers */
+const receiptNotes: Record<string, string> = {
+  "50+": "50+?? checked. fine.",
+  "2,600+": "for a side project. noted.",
+};
+
+export function Receipts() {
   return (
-    <div className="flex flex-col gap-1">
-      <dt className="text-faint">{k}</dt>
-      <dd className={accent ? "text-accent" : "text-ink"}>{v}</dd>
-    </div>
+    <section aria-labelledby="receipts-h" className="border-y border-line bg-deep">
+      <div className="wrap">
+        <h2 id="receipts-h" className="sr-only">
+          Numbers, each with its proof
+        </h2>
+        <ul className="grid grid-cols-2 lg:grid-cols-4">
+          {receipts.map((r, i) => (
+            <li key={r.label} className={`flex flex-col border-line-soft ${i % 2 ? "border-l pl-4 md:pl-6" : "pr-4 md:pr-6"} ${i === 2 ? "lg:pl-6" : ""} ${i > 1 ? "border-t lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
+              <a href={r.href} className="group flex flex-1 flex-col gap-2 py-6 md:py-8 xl:[@media(max-height:920px)]:py-5" {...(r.href?.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>
+                <span className="num text-[2.1rem] font-medium leading-none tracking-tight md:text-5xl">
+                  {receiptNotes[r.value] ? <Marked kind="circle">{r.value}</Marked> : r.value}
+                </span>
+                <span className="text-[0.95rem] leading-snug text-muted">{r.label}</span>
+                <span className="mt-auto inline-flex items-center gap-1 pt-1 text-sm text-faint transition-colors group-hover:text-accent">
+                  {r.href?.startsWith("http") ? "Case study" : "See it below"}
+                  <ArrowUpRight width={14} height={14} aria-hidden className={r.href?.startsWith("http") ? "" : "rotate-90"} />
+                </span>
+              </a>
+              {receiptNotes[r.value] && <Note className="!mt-0 pb-5">{receiptNotes[r.value]}</Note>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

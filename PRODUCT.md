@@ -6,32 +6,33 @@ brand
 
 ## Users
 
-Recruiters, engineering hiring managers, founders, and fellow builders who land on Mehul Dadlani's personal site. They arrive from a resume link, a GitHub profile, a LinkedIn DM, or a hackathon intro. Most scan for 20-40 seconds: they want to know quickly "what is this person exceptional at, and is the work real?" A smaller set (potential collaborators, crypto-native teams) read deeper into the project and hackathon story.
+Recruiters, engineering hiring managers, founders and fellow builders who land on Mehul Dadlani's personal site from a CV link, GitHub, LinkedIn or an intro. Most skim for 20 to 40 seconds and want to know what he is good at and whether the work is real. A smaller group reads the projects in depth.
 
 ## Product Purpose
 
-A personal-brand portfolio that makes Mehul look unmistakably impressive at a glance and rewards a deeper read. It exists to establish a single, memorable identity: a **product engineer who ships mobile end-to-end (Flutter), with a genuine Web3 and security spine** and a track record of real production ownership (100K+ install app, 50+ releases) plus hackathon wins. Success = a visitor leaving able to repeat that one-line positioning, with the evidence to believe it.
+A personal site that states one identity quickly and backs it with evidence: a **product engineer who builds products end to end (mobile, native, and the release train behind them)**, now at Confido Health, with a 100K+ install app, 50+ production releases, a native Mac browser with 2,600+ tests, and five hackathon and CTF podiums. Success is a visitor who can repeat that line and has opened the CV.
+
+## Recruiter path
+
+The first viewport, on desktop and phone, shows name, role, current company, the one-line positioning, the CV link and the email as plain HTML. The receipts strip follows immediately, each number linked to its proof. Sections are named Work, Projects, Awards and Contact.
 
 ## Brand Personality
 
-Confident, precise, and quietly cinematic. Voice is plain and concrete: numbers and shipped outcomes, not adjectives. Three words: **engineered, premium, distinctive**. It should feel like a focused instrument built by someone who sweats details, not a templated dev portfolio. Emotional goal: respect first, then intrigue.
+Precise, tactile and confident. The site is an engineering drawing: measured, labelled, revised in red. Voice is plain and concrete, with numbers and shipped outcomes instead of adjectives.
 
 ## Anti-references
 
-- Generic "dev portfolio template" sites (gradient hero, three identical project cards, skill progress bars).
-- The Web3 cliche: purple/violet neon glow, holographic gradients, crypto-bro maximalism.
-- The security cliche: matrix-green terminal rain, hacker-hoodie imagery.
-- SaaS landing-page scaffolding: an uppercase tracked eyebrow above every section, big-gradient-number metric cards, "Trusted by" logo theatre.
-- Anything that reads "AI generated default" on sight.
+- The previous version of this site: dark navy grid, corner-tick panels, monospace body, a shader panel.
+- Generic developer templates: gradient hero, three identical project cards, skill bars.
+- Web3 neon, security-terminal green, SaaS landing scaffolding.
 
 ## Design Principles
 
-1. **Show the receipts.** Lead with hard, verifiable numbers (100K+ users, 50+ releases, $2K+ won) over soft claims. Evidence is the design.
-2. **One sharp signal.** A single amber accent and one type system carry the whole identity. Restraint reads as confidence.
-3. **Own the intersection.** The mobile + web3 + security blend is the differentiator and must be unmissable, not buried in a skills list.
-4. **Depth, not decoration.** Motion and layering exist to create a premium, cinematic feel and guide attention, never as filler.
-5. **Dodge the category reflex.** If the aesthetic is guessable from "web3 + security portfolio," rework it.
+1. **Show the receipts.** Every number links to where it can be checked. Nothing is invented; `lib/content.ts` is the only source of words and numbers.
+2. **Carry the metaphor all the way.** Dimension lines measure real things, the title block holds real facts, revisions are real jobs.
+3. **One warm colour.** Redline marks what changed and what to press. Blue and paper own everything else.
+4. **Tactile, then quiet.** One entrance, sheets you can pick up, and then the page gets out of the way of reading.
 
 ## Accessibility & Inclusion
 
-WCAG AA minimum for all text (body >= 4.5:1, large text >= 3:1); target AAA for primary copy. Full `prefers-reduced-motion` support: every reveal and micro-interaction degrades to instant/crossfade. Keyboard-navigable, visible focus states, semantic landmarks, and meaningful alt text. The single amber accent is never the sole carrier of meaning (paired with text/weight).
+WCAG AA for all text, checked numerically for both prints. Full `prefers-reduced-motion` support. Keyboard reachable throughout, visible 2px focus ring, skip link, semantic landmarks, meaningful alt text. Redline is never the only carrier of meaning.
