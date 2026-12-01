@@ -2,7 +2,7 @@ import Image from "next/image";
 import { profile, work, projects, awards, education, stack, receipts, currentYear, type Award } from "@/lib/content";
 import { LevelSelect } from "./level-select";
 import { SecretSlots, BackToGame } from "./arcade";
-import { BossFight, CartridgeBay, CoinSlot, type Cart } from "./extras";
+import { BossFight, Breaker, CartridgeBay, CoinSlot, type Cart } from "./extras";
 import { Sprite, TROPHY, trophyPal, PHONE, PHONE_PAL, ANVIL, ANVIL_PAL } from "./sprite";
 
 function SecHead({ id, title, alt, children }: { id: string; title: string; alt: string; children: React.ReactNode }) {
@@ -306,6 +306,23 @@ export function Credits() {
           </div>
         ))}
       </dl>
+      <section className="breaker" aria-labelledby="breaker-h">
+        <h2 id="breaker-h" className="breaker-h">Also starring</h2>
+        <Breaker>
+          {/* the stack as a brick wall: a plain list at rest and without JS */}
+          <ul className="wall" aria-label="The stack">
+            {stack.map((g) => (
+              <li key={g.group} className="brick-boss">
+                {g.group}
+              </li>
+            ))}
+            <li className="wall-break" aria-hidden="true" />
+            {stack.flatMap((g) => g.items).map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </Breaker>
+      </section>
       <p className="roll-note">
         No app-store reviewers were harmed across {receipts[1].value} production releases.
       </p>

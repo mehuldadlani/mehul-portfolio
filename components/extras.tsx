@@ -118,6 +118,67 @@ export function PlayButton({ shipped }: { shipped: string }) {
   );
 }
 
+/* ---------------- Credits Breaker launcher (footer) ---------------- */
+
+type BreakerGame = React.ComponentType<{ onQuit: () => void; children: React.ReactNode }>;
+
+/* At rest this is a static cream panel around the server-rendered stack
+   list. The game module is fetched on the first press of Start. */
+export function Breaker({ children }: { children: React.ReactNode }) {
+  const [Game, setGame] = useState<BreakerGame | null>(null);
+  const [on, setOn] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const was = useRef(false);
+  const { brk } = useArcade();
+  const quit = useCallback(() => setOn(false), []);
+
+  useEffect(() => {
+    if (was.current && !on) btn.current?.focus({ preventScroll: true });
+    was.current = on;
+  }, [on]);
+
+  if (on && Game) return <Game onQuit={quit}>{children}</Game>;
+
+  return (
+    <div className="brk" role="group" aria-label="Credits Breaker mini-game" aria-describedby="brk-help">
+      <p className="shipit-hud brk-hud">
+        <span>Credits Breaker</span>
+        {brk > 0 && (
+          <span>
+            Best <b className="tnum">{brk}</b>
+          </span>
+        )}
+      </p>
+      <div className="brk-field">{children}</div>
+      <p className="shipit-foot brk-foot">
+        <span id="brk-help" className="shipit-help">
+          Bonus stage: break every credit in 90 seconds. <kbd>←</kbd> <kbd>→</kbd> or drag to move, Space or tap to
+          launch.
+        </span>
+        <button
+          ref={btn}
+          type="button"
+          className="lcd-btn"
+          aria-busy={busy || undefined}
+          onClick={() => {
+            sfx("open");
+            setOn(true);
+            if (Game || busy) return;
+            setBusy(true);
+            import("./breaker")
+              .then((m) => setGame(() => m.default))
+              .catch(() => setOn(false))
+              .finally(() => setBusy(false));
+          }}
+        >
+          {busy ? "Loading…" : "Start"}
+        </button>
+      </p>
+    </div>
+  );
+}
+
 /* ---------------- cartridge bay ---------------- */
 
 export type Cart = { id: string; name: string; kind: string; tone: "gold" | "mint" | "hot" };

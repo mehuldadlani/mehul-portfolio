@@ -1828,6 +1828,163 @@ html:not(.js) .play-btn {
   color: var(--ink-2);
 }
 
+/* ---------------- Credits Breaker (footer bonus stage) ---------------- */
+.breaker {
+  max-width: 720px;
+  margin: 48px auto 0;
+  text-align: left;
+}
+.breaker-h {
+  margin-bottom: 14px;
+  font: 400 19px/1.3 var(--font-pixel);
+  color: var(--faint);
+  text-align: center;
+}
+.brk {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 6px;
+  background: var(--screen);
+  color: var(--ink);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--line),
+    0 var(--px) 0 0 var(--line),
+    calc(var(--px) * -1) 0 0 0 var(--line),
+    var(--px) 0 0 0 var(--line),
+    0 calc(var(--px) * 3) 0 0 rgb(14 11 38 / 0.55);
+  margin: var(--px);
+}
+.brk:focus {
+  outline: none;
+}
+.brk-field {
+  position: relative;
+  height: 340px;
+  padding-top: 10px;
+  border-block: 3px solid var(--ink);
+  overflow: hidden;
+}
+/* the paddle and ball at rest; the canvas draws them once the game is on */
+.js .brk:not([data-on]) .brk-field::before,
+.js .brk:not([data-on]) .brk-field::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  width: clamp(64px, 17%, 112px);
+  height: 8px;
+  background: var(--ink);
+  transform: translateX(-50%);
+}
+.js .brk:not([data-on]) .brk-field::after {
+  bottom: 18px;
+  width: 8px;
+  background: var(--hot-ink);
+}
+.wall {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.wall li {
+  flex: 1 1 auto;
+  padding: 0 8px;
+  background: var(--ink);
+  color: var(--screen);
+  font: 400 17px/22px var(--font-pixel);
+  text-align: center;
+  white-space: nowrap;
+}
+.wall .brick-boss {
+  background: var(--hot-ink);
+  font-weight: 700;
+}
+.wall .wall-break {
+  flex-basis: 100%;
+  height: 0;
+  padding: 0;
+  margin-top: -4px;
+  background: none;
+}
+.wall li[data-hp] {
+  background: none;
+  color: var(--hot-ink);
+  box-shadow: inset 0 0 0 2px var(--hot-ink);
+}
+.wall li[data-out] {
+  visibility: hidden;
+}
+.brk-field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.brk[data-phase="playing"] canvas {
+  touch-action: none;
+  cursor: ew-resize;
+}
+.brk-hint {
+  position: absolute;
+  inset: auto 0 44px;
+  font: 400 19px/1 var(--font-pixel);
+  color: var(--ink-2);
+  text-align: center;
+  pointer-events: none;
+}
+.brk-card {
+  background: rgb(244 233 207 / 0.97);
+}
+.brk-card > p {
+  max-width: 34ch;
+}
+.brk-card .shipit-title {
+  font-size: 32px;
+}
+.brk-score {
+  font: 400 23px/1 var(--font-pixel);
+}
+.brk-score b {
+  color: var(--hot-ink);
+}
+.brk-foot .lcd-btn {
+  min-width: 96px;
+}
+html:not(.js) .brk-foot,
+html:not(.js) .brk-hud {
+  display: none;
+}
+html:not(.js) .brk-field {
+  height: auto;
+  padding-bottom: 10px;
+}
+@media (min-width: 640px) {
+  .brk-field {
+    height: 270px;
+  }
+  .wall li {
+    font-size: 19px;
+    line-height: 24px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brk-field[data-shake] {
+    animation: brk-shake 240ms steps(4) both;
+  }
+  @keyframes brk-shake {
+    25% {
+      transform: translateX(-3px);
+    }
+    75% {
+      transform: translateX(3px);
+    }
+  }
+}
+
 /* ---------------- cartridge bay ---------------- */
 html:not(.js) .carts {
   display: none;
