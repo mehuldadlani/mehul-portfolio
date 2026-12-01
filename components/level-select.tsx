@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Work } from "@/lib/content";
 import { store } from "@/lib/arcade-store";
 import { sfx } from "@/lib/sfx";
@@ -55,6 +55,23 @@ export function LevelSelect({ levels, initial }: { levels: Work[]; initial: stri
     }
   };
 
+  // the device d-pad (left/right) walks the map from anywhere on the page
+  const openRef = useRef(open);
+  openRef.current = open;
+  const chooseRef = useRef(choose);
+  chooseRef.current = choose;
+  const mapRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onPad = (e: Event) => {
+      const d = (e as CustomEvent<number>).detail;
+      const i = levels.findIndex((l) => l.id === openRef.current);
+      mapRef.current?.scrollIntoView({ block: "start" });
+      chooseRef.current((i + d + levels.length) % levels.length);
+    };
+    window.addEventListener("md26:level", onPad);
+    return () => window.removeEventListener("md26:level", onPad);
+  }, [levels]);
+
   const onKey = (e: React.KeyboardEvent) => {
     const k = e.key.toLowerCase();
     if (k === "arrowright" || k === "d" || k === "arrowdown" || k === "s") {
@@ -76,7 +93,7 @@ export function LevelSelect({ levels, initial }: { levels: Work[]; initial: stri
 
   return (
     <div className="world">
-      <div className="map screen-frame" onKeyDown={onKey}>
+      <div ref={mapRef} className="map screen-frame" onKeyDown={onKey}>
         <div className="map-inner crt-target">
           <svg className="map-bg" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
             <polyline points={pts} fill="none" stroke="var(--gold)" strokeWidth="4" strokeDasharray="2 10" vectorEffect="non-scaling-stroke" />

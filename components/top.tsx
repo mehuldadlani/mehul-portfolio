@@ -1,5 +1,6 @@
 import { profile, receipts } from "@/lib/content";
 import { FactsToggle, SecretsCounter, DeviceToggles } from "./arcade";
+import { DPad, PlayButton } from "./extras";
 
 const NAV = [
   { href: "#work", label: "Work" },
@@ -94,17 +95,14 @@ export function Hero() {
                 <a href="#facts" className="skip-link">
                   Skip cutscene
                 </a>
+                <PlayButton shipped={receipts[1].value} />
               </p>
             </div>
           </div>
         </div>
 
         <div className="controls">
-          <svg className="dpad" viewBox="0 0 15 15" width="90" height="90" shapeRendering="crispEdges" aria-hidden="true">
-            <path d="M5 0h5v5h5v5h-5v5H5v-5H0V5h5z" fill="var(--night)" />
-            <path d="M6 1h3v4H6zM6 10h3v4H6zM1 6h4v3H1zM10 6h4v3h-4z" fill="var(--dpad)" />
-            <rect x="7" y="7" width="1" height="1" fill="var(--dpad)" />
-          </svg>
+          <DPad />
           <div className="ab">
             <a href={profile.cv} className="ab-btn ab-a">
               <span className="ab-cap" aria-hidden="true">
@@ -126,6 +124,10 @@ export function Hero() {
             </a>
           </div>
         </div>
+
+        <p className="pad-hint">
+          The d-pad works: <b>▲ ▼</b> jump between sections, <b>◀ ▶</b> change level on the world map. <b>A</b> opens the résumé, <b>B</b> writes the email.
+        </p>
 
         <div className="screen-frame stats-frame">
           <div className="screen screen-dark crt-target">

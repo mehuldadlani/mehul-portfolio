@@ -197,23 +197,33 @@ export function Runtime() {
     window.addEventListener("keydown", onKey);
     document.addEventListener("click", onClick);
 
-    const end = document.getElementById("credits");
-    let io: IntersectionObserver | undefined;
-    if (end) {
-      io = new IntersectionObserver(
-        (entries) => {
+    const end = document.getElementById("the-end");
+    const contact = document.getElementById("contact");
+    const direct = location.hash === "#contact";
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const x of entries) {
+          if (!x.isIntersecting) continue;
           // only counts if the visitor actually travelled down the page
-          if (entries.some((x) => x.isIntersecting) && window.scrollY > 1200) unlock("thorough");
-        },
-        { threshold: 0.5 }
-      );
-      io.observe(end);
-    }
+          if (x.target === end && window.scrollY > 1200) unlock("thorough");
+          // performance.now() counts from navigation start
+          if (x.target === contact && !direct && performance.now() < 10_000) unlock("speedrun");
+        }
+      },
+      { threshold: 0.5 }
+    );
+    if (end) io.observe(end);
+    if (contact) io.observe(contact);
+
+    try {
+      const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }).format(new Date()));
+      if (hour % 24 < 5) window.setTimeout(() => unlock("nightowl"), 2500);
+    } catch {}
     if (location.hash === "#facts") setRootFlag("view", "facts");
     return () => {
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onClick);
-      io?.disconnect();
+      io.disconnect();
     };
   }, []);
 

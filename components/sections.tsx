@@ -2,6 +2,7 @@ import Image from "next/image";
 import { profile, work, projects, awards, education, stack, receipts, currentYear, type Award } from "@/lib/content";
 import { LevelSelect } from "./level-select";
 import { SecretSlots, BackToGame } from "./arcade";
+import { BossFight, CartridgeBay, CoinSlot, type Cart } from "./extras";
 import { Sprite, TROPHY, trophyPal, PHONE, PHONE_PAL, ANVIL, ANVIL_PAL } from "./sprite";
 
 function SecHead({ id, title, alt, children }: { id: string; title: string; alt: string; children: React.ReactNode }) {
@@ -31,41 +32,51 @@ export function WorkSection() {
 
 /* ---------------- Projects: inventory ---------------- */
 
-export function Inventory() {
+const CARTS: Cart[] = [
+  { id: "openarc", name: projects[0].name, kind: projects[0].kind, tone: "gold" },
+  { id: "notch", name: projects[1].name, kind: projects[1].kind, tone: "mint" },
+  { id: "applyos", name: projects[2].name, kind: projects[2].kind, tone: "hot" },
+];
+
+export function Inventory({ notchVersion }: { notchVersion: string | null }) {
   const [arc, notch, apply] = projects;
+  const [behaviours, tests] = arc.stats;
   return (
     <section id="projects" className="section" aria-labelledby="projects-h">
-      <SecHead id="projects" title="Projects" alt="Inventory">
-        Side quests. One legendary, one rare, one still on the anvil.
+      <SecHead id="projects" title="Projects" alt="Cartridges">
+        Side quests, one per cartridge. One legendary, one rare, one still on the anvil.
       </SecHead>
 
-      <div className="inventory">
+      <CartridgeBay carts={CARTS}>
         <article id="openarc" className="item item-legendary px-box" aria-labelledby="openarc-h">
-          <div className="item-head">
-            <span className="slot">
-              <Image src="/work/openarc-icon.png" alt="" width={48} height={48} />
-            </span>
-            <div>
-              <h3 id="openarc-h">{arc.name}</h3>
-              <p className="item-kind">
-                <span className="rarity" data-r="legendary">
-                  Legendary
-                </span>
-                {arc.kind}, {arc.year}
-              </p>
+          <div className="item-a">
+            <div className="item-head">
+              <span className="slot">
+                <Image src="/work/openarc-icon.png" alt="" width={48} height={48} />
+              </span>
+              <div>
+                <h3 id="openarc-h">{arc.name}</h3>
+                <p className="item-kind">
+                  <span className="rarity" data-r="legendary">
+                    Legendary
+                  </span>
+                  {arc.kind}, {arc.year}
+                </p>
+              </div>
             </div>
+            <ul className="item-stats">
+              {arc.stats.map((s) => (
+                <li key={s.label}>
+                  <b className="tnum">+{s.value.replace(/\+$/, "")}</b> {s.label}
+                </li>
+              ))}
+            </ul>
+            <p className="item-pitch">{arc.pitch}</p>
+            <p className="item-lore">{arc.constraint}</p>
+            <Chips items={arc.stack} />
+            <BossFight hp={Number(behaviours.value)} tests={tests.value} />
+            <p className="item-foot">Repo is private for now.</p>
           </div>
-          <ul className="item-stats">
-            {arc.stats.map((s) => (
-              <li key={s.label}>
-                <b className="tnum">+{s.value.replace(/\+$/, "")}</b> {s.label}
-              </li>
-            ))}
-          </ul>
-          <p className="item-pitch">{arc.pitch}</p>
-          <p className="item-lore">{arc.constraint}</p>
-          <Chips items={arc.stack} />
-          <p className="item-foot">Repo is private for now.</p>
           <div className="shots">
             <figure className="shot-main pixel-frame">
               <Image
@@ -86,68 +97,80 @@ export function Inventory() {
 
         <div className="item-col">
           <article id="notch" className="item px-box" aria-labelledby="notch-h">
-            <div className="item-head">
-              <span className="slot">
-                <Sprite map={PHONE} palette={PHONE_PAL} px={4} />
-              </span>
-              <div>
-                <h3 id="notch-h">{notch.name}</h3>
-                <p className="item-kind">
-                  <span className="rarity" data-r="rare">
-                    Rare
-                  </span>
-                  {notch.kind}, {notch.year}
-                </p>
+            <div className="item-a">
+              <div className="item-head">
+                <span className="slot">
+                  <Sprite map={PHONE} palette={PHONE_PAL} px={4} />
+                </span>
+                <div>
+                  <h3 id="notch-h">{notch.name}</h3>
+                  <p className="item-kind">
+                    <span className="rarity" data-r="rare">
+                      Rare
+                    </span>
+                    {notch.kind}, {notch.year}
+                  </p>
+                </div>
               </div>
+              <ul className="item-stats">
+                {notch.stats.map((s) => (
+                  <li key={s.label}>
+                    <b className="tnum">{s.value}</b> {s.label}
+                  </li>
+                ))}
+              </ul>
+              <p className="item-pitch">{notch.pitch}</p>
             </div>
-            <ul className="item-stats">
-              {notch.stats.map((s) => (
-                <li key={s.label}>
-                  <b className="tnum">{s.value}</b> {s.label}
-                </li>
-              ))}
-            </ul>
-            <p className="item-pitch">{notch.pitch}</p>
-            <p className="item-lore">{notch.constraint}</p>
-            <Chips items={notch.stack} />
-            <p className="item-links">
-              {notch.links.map((l) => (
-                <a key={l.href} className="btn-link" href={l.href}>
-                  {l.label}
-                  <span aria-hidden="true"> ↗</span>
-                </a>
-              ))}
-            </p>
+            <div className="item-b">
+              <p className="item-lore">{notch.constraint}</p>
+              <Chips items={notch.stack} />
+              {notchVersion && (
+                <p className="item-foot tnum">Latest on pub.dev right now: v{notchVersion}</p>
+              )}
+              <p className="item-links">
+                {notch.links.map((l) => (
+                  <a key={l.href} className="btn-link" href={l.href}>
+                    {l.label}
+                    <span aria-hidden="true"> ↗</span>
+                  </a>
+                ))}
+              </p>
+            </div>
           </article>
 
           <article id="applyos" className="item px-box" aria-labelledby="applyos-h">
-            <div className="item-head">
-              <span className="slot">
-                <Sprite map={ANVIL} palette={ANVIL_PAL} px={4} />
-              </span>
-              <div>
-                <h3 id="applyos-h">{apply.name}</h3>
-                <p className="item-kind">
-                  <span className="rarity" data-r="crafting">
-                    In progress: crafting
-                  </span>
-                  {apply.kind}, {apply.year}
-                </p>
+            <div className="item-a">
+              <div className="item-head">
+                <span className="slot">
+                  <Sprite map={ANVIL} palette={ANVIL_PAL} px={4} />
+                </span>
+                <div>
+                  <h3 id="applyos-h">{apply.name}</h3>
+                  <p className="item-kind">
+                    <span className="rarity" data-r="crafting">
+                      In progress: crafting
+                    </span>
+                    {apply.kind}, {apply.year}
+                  </p>
+                </div>
               </div>
+              <ul className="item-stats">
+                {apply.stats.map((s) => (
+                  <li key={s.label}>
+                    <b className="tnum">{s.value}</b> {s.label}
+                  </li>
+                ))}
+              </ul>
+              <p className="item-pitch">{apply.pitch}</p>
             </div>
-            <ul className="item-stats">
-              {apply.stats.map((s) => (
-                <li key={s.label}>
-                  <b className="tnum">{s.value}</b> {s.label}
-                </li>
-              ))}
-            </ul>
-            <p className="item-pitch">{apply.pitch}</p>
-            <p className="item-lore">{apply.constraint}</p>
-            <Chips items={apply.stack} />
+            <div className="item-b">
+              <p className="item-lore">{apply.constraint}</p>
+              <Chips items={apply.stack} />
+              <p className="item-foot">Repo is private for now.</p>
+            </div>
           </article>
         </div>
-      </div>
+      </CartridgeBay>
 
       <div className="loadout">
         <h3>Loadout</h3>
@@ -216,9 +239,12 @@ export function Contact() {
   return (
     <section id="contact" className="section contact" aria-labelledby="contact-h">
       <div className="continue px-box">
-        <h2 id="contact-h">
-          Contact <span className="sec-alt">Continue?</span>
-        </h2>
+        <div className="continue-top">
+          <h2 id="contact-h">
+            Contact <span className="sec-alt">Continue?</span>
+          </h2>
+          <CoinSlot />
+        </div>
         <p className="contact-copy">
           Hiring for mobile, native or product engineering, or building something that needs all three? Email is the fastest way in. No coins required.
         </p>
@@ -249,14 +275,43 @@ export function Contact() {
   );
 }
 
+/* ---------------- Credits: the roll ---------------- */
+
+const ROLL: { role: string; names: string[] }[] = [
+  { role: "Player 1", names: [profile.name] },
+  { role: "Class", names: [profile.role] },
+  { role: "Current level", names: [`${profile.current}, 2026 – now`] },
+  ...work
+    .filter((w) => w.id !== "confido")
+    .map((w) => ({ role: `${w.role}, ${w.period}`, names: [w.company] })),
+  { role: "Side quests", names: projects.map((p) => `${p.name}, ${p.kind}`) },
+  { role: "Podiums", names: awards.map((a) => `${a.event}, ${a.place === "Winner" ? "winner" : a.place}`) },
+  { role: "Training", names: [education.degree, `${education.school}, ${education.period}`] },
+  { role: "Art department", names: ["Every sprite is a few strings of text, drawn in code"] },
+  { role: "Sound department", names: ["Two oscillators, off until you ask"] },
+  { role: "Filmed on location in", names: [profile.location] },
+];
+
 export function Credits() {
   return (
     <footer id="credits" className="credits">
       <p className="credits-title">Thanks for playing</p>
-      <p>
-        Designed and built by {profile.name} in Bangalore. Every pixel here is drawn in code.
+      <dl className="roll">
+        {ROLL.map((r) => (
+          <div key={r.role}>
+            <dt>{r.role}</dt>
+            {r.names.map((n) => (
+              <dd key={n}>{n}</dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+      <p className="roll-note">
+        No app-store reviewers were harmed across {receipts[1].value} production releases.
       </p>
-      <p className="tnum">© {currentYear} {profile.name}</p>
+      <p id="the-end" className="tnum">
+        © {currentYear} {profile.name}. Designed and built in Bangalore.
+      </p>
     </footer>
   );
 }
