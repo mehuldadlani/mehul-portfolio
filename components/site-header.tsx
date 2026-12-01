@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { profile } from "@/lib/content";
 import { HeaderControls } from "@/components/header-controls";
-import { Clock } from "@/components/clock";
+import { Ago, Clock } from "@/components/clock";
+import { getLastPush } from "@/lib/live";
 import { ArrowUpRight } from "@/components/icons";
 
 const nav = [
@@ -11,7 +12,10 @@ const nav = [
   { label: "Contact", href: "/#contact" },
 ];
 
-export function SiteHeader() {
+const short = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" });
+
+export async function SiteHeader() {
+  const push = await getLastPush(); // same cached read as the "Right now" panel
   return (
     <header className="theme-device pointer-events-none fixed inset-x-0 top-0 z-50">
       <div className="wrap pt-3">
@@ -38,10 +42,16 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          <p className="lcd ml-auto hidden h-9 items-center gap-3 px-3 text-[0.9375rem] leading-none xl:flex">
+          <p className="lcd ml-auto hidden h-9 items-center gap-3 whitespace-nowrap px-3 text-[0.9375rem] leading-none xl:flex">
             <span>Now at {profile.current}</span>
             <span className="text-[#a3b46a]">BLR</span>
             <Clock fallback="IST" />
+            {push && (
+              <Link href="/#now" className="hidden h-9 items-center gap-3 hover:underline min-[1500px]:flex">
+                <span className="text-[#a3b46a]">Push</span>
+                <Ago at={push.at} fallback={short.format(new Date(push.at))} />
+              </Link>
+            )}
           </p>
 
           <div className="ml-auto flex items-center gap-1 xl:ml-3">

@@ -41,17 +41,21 @@ export function Awards() {
           </div>
           <div className="lg:col-span-8">
             <h2 className="text-[2rem] font-extrabold leading-none tracking-[-0.04em]">Stack</h2>
-            <dl className="mt-4 border-t border-line">
+            <ul className="mt-4 grid border-t-2 border-fg sm:grid-cols-2 sm:gap-x-10">
               {stack.map((g) => (
-                <div
-                  key={g.group}
-                  className="grid gap-x-6 gap-y-1 border-b border-line py-3.5 sm:grid-cols-[11rem_1fr]"
-                >
-                  <dt className="text-[1.0625rem] font-semibold">{g.group}</dt>
-                  <dd className="text-[1.0625rem] text-muted">{g.items.join(", ")}</dd>
-                </div>
+                <li key={g.group} className="border-b border-line py-5">
+                  <h3 className="text-xl font-bold tracking-[-0.02em]">{g.group}</h3>
+                  <p className="mt-1.5 text-[1.0625rem] leading-snug text-muted">{g.proof}</p>
+                  <ul className="mt-3.5 flex flex-wrap gap-1.5">
+                    {g.items.map((i) => (
+                      <li key={i} className="data rounded-[5px] border border-line-strong px-2 py-1 leading-none">
+                        {i}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
               ))}
-            </dl>
+            </ul>
           </div>
         </div>
       </div>

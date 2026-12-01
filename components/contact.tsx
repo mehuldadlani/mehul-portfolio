@@ -1,9 +1,20 @@
-import { currentYear, profile } from "@/lib/content";
+import { currentYear, profile, projects } from "@/lib/content";
 import { CopyEmail } from "@/components/copy-email";
 import { ReleaseTrain } from "@/components/release-train";
 import { ArrowUpRight } from "@/components/icons";
 
 const [user, domain] = profile.email.split("@");
+
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+const pub = projects.find((p) => p.id === "notch")?.links.find((l) => l.label === "pub.dev");
+
+/* Every way to reach me that lib/content.ts knows about. */
+const reach = [
+  { label: "Résumé", value: bare(profile.cv), href: profile.cv },
+  { label: "GitHub", value: `@${profile.githubHandle}`, href: profile.github },
+  { label: "LinkedIn", value: bare(profile.linkedin).replace("linkedin.com/", ""), href: profile.linkedin },
+  ...(pub ? [{ label: "pub.dev", value: bare(pub.href).replace("pub.dev/packages/", ""), href: pub.href }] : []),
+];
 
 /* The one place the signal colour takes the whole surface. */
 export function Contact() {
@@ -28,18 +39,30 @@ export function Contact() {
           </span>
         </a>
 
-        <div className="mt-8 flex flex-wrap gap-3 md:mt-10">
+        <div className="mt-8 md:mt-10">
           <CopyEmail email={profile.email} className="border-ink bg-ink !text-paper hover:opacity-85" />
-          <a href={profile.cv} target="_blank" rel="noreferrer" className="btn hover:bg-ink/10">
-            Résumé <ArrowUpRight />
-          </a>
-          <a href={profile.github} target="_blank" rel="noreferrer" className="btn hover:bg-ink/10">
-            GitHub <ArrowUpRight />
-          </a>
-          <a href={profile.linkedin} target="_blank" rel="noreferrer" className="btn hover:bg-ink/10">
-            LinkedIn <ArrowUpRight />
-          </a>
         </div>
+
+        <ul data-qa="reach" className="mt-10 grid border-t-2 border-ink sm:grid-cols-2 sm:gap-x-10 md:mt-14 lg:grid-cols-4">
+          {reach.map((r) => (
+            <li key={r.label} className="border-b border-ink/25">
+              <a
+                href={r.href}
+                target="_blank"
+                rel="noreferrer"
+                className="row-link group grid min-h-[4.5rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-1 py-3 hover:!bg-ink/10 sm:px-2"
+              >
+                <span className="min-w-0">
+                  <span className="block text-[0.9375rem] font-medium">{r.label}</span>
+                  <span className="block text-xl font-bold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere]">
+                    {r.value}
+                  </span>
+                </span>
+                <ArrowUpRight className="arrow" />
+              </a>
+            </li>
+          ))}
+        </ul>
 
         <ReleaseTrain />
 
