@@ -215,4 +215,21 @@ export const stack: { group: string; items: string[] }[] = [
   { group: "Web3 & security", items: ["Solidity", "DID", "Cryptography", "AppSec"] },
 ];
 
+/* Off the clock: the personal slots of the save file.
+   TODO(mehul): fill these in. Every slot renders only when it has a value,
+   so leaving them empty hides them. Nothing here is guessed. */
+export const offClock: {
+  onRepeat: { track: string; artist: string }[];
+  reading: string;
+  places: string[];
+  rig: { group: string; label: string; value: string }[];
+  hobbies: string[];
+} = {
+  onRepeat: [],
+  reading: "",
+  places: [],
+  rig: [],
+  hobbies: [],
+};
+
 export const currentYear = new Date().getFullYear();
