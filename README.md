@@ -1,22 +1,27 @@
 # mehuldadlani.dev
 
-Personal portfolio — product engineer (Flutter · Web3 · security). Dark navy
-"operational manifest" aesthetic: blueprint grid, corner-tick panels, a custom
-WebGL dither shader, and live GitHub telemetry.
+Personal portfolio of Mehul Dadlani, product engineer. A light, dithered
+"print" site built around the WebGL dither shader from the previous version:
+the page is printed in the shader's three inks, and every other tone is a
+Bayer pattern.
 
 ## Stack
 
-- **Next.js 15** (App Router, fully static prerender) + React 19
-- **Tailwind CSS 4** with OKLCH design tokens (`app/globals.css`)
-- **Motion** for reveals and micro-interactions (full `prefers-reduced-motion` support)
-- **Raw WebGL** dither shader (FBM noise + Bayer-matrix dithering, `components/dither-shader.tsx`)
-- Fonts: Nippo (Fontshare) for display, JetBrains Mono (Google Fonts) for everything else
+- **Next.js 15** (App Router, static prerender with hourly revalidation) + React 19
+- **Tailwind CSS 4** with tokens in `app/globals.css`
+- **Raw WebGL** dither shader (fbm noise + Bayer 8x8, `components/dither-shader.tsx`), no animation or 3D libraries
+- Fonts via `next/font`: Anybody, Schibsted Grotesk, Azeret Mono
 
 ## Content
 
-All copy and data live in `lib/content.ts`. The GitHub activity heatmap and
-pinned-repo metadata are fetched server-side at build time (revalidated daily)
-and degrade gracefully when the API is unavailable.
+All copy and data live in `lib/content.ts`. The "Right now" panel fetches the
+latest public GitHub activity and the notch version server-side (revalidated
+hourly) and drops a cell when its feed is unavailable. Optional last.fm: see
+`.env.example`.
+
+`node scripts/dither-assets.mjs` regenerates the committed dither assets
+(poster masks, ramp tile, icon). `node scripts/contrast.mjs` checks every ink
+set.
 
 ## Develop
 

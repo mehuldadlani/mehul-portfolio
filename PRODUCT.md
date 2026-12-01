@@ -14,7 +14,7 @@ A personal-brand portfolio that makes Mehul look unmistakably impressive at a gl
 
 ## Brand Personality
 
-Confident, precise, and quietly cinematic. Voice is plain and concrete: numbers and shipped outcomes, not adjectives. Three words: **engineered, premium, distinctive**. It should feel like a focused instrument built by someone who sweats details, not a templated dev portfolio. Emotional goal: respect first, then intrigue.
+Confident, precise, a little dry. Voice is plain and concrete: numbers and shipped outcomes, not adjectives. Three words: **engineered, printed, distinctive**. The site keeps the one thing visitors remembered from the last version, the dithered WebGL plate, and builds a light, 1-bit print world around it. Humour is allowed about the dither conceit and nowhere else. Emotional goal: respect first, then a reason to poke at the controls.
 
 ## Anti-references
 
@@ -22,16 +22,17 @@ Confident, precise, and quietly cinematic. Voice is plain and concrete: numbers 
 - The Web3 cliche: purple/violet neon glow, holographic gradients, crypto-bro maximalism.
 - The security cliche: matrix-green terminal rain, hacker-hoodie imagery.
 - SaaS landing-page scaffolding: an uppercase tracked eyebrow above every section, big-gradient-number metric cards, "Trusted by" logo theatre.
+- The previous dark navy terminal look: mono type everywhere, blueprint grid, bracketed labels.
 - Anything that reads "AI generated default" on sight.
 
 ## Design Principles
 
-1. **Show the receipts.** Lead with hard, verifiable numbers (100K+ users, 50+ releases, $2K+ won) over soft claims. Evidence is the design.
-2. **One sharp signal.** A single pale-blue accent and one type system carry the whole identity. Restraint reads as confidence.
+1. **Show the receipts.** Lead with hard, verifiable numbers from `lib/content.ts` (100K+ installs, 50+ releases, 2,600+ tests) over soft claims, each linked to its proof. Evidence is the design.
+2. **Three inks.** The shader's ramp (deep cobalt, mid blue, pale blue) on cool paper is the whole palette. Any other tone is a Bayer pattern of those inks. Restraint reads as confidence.
 3. **Own the intersection.** The mobile + web3 + security blend is the differentiator and must be unmissable, not buried in a skills list.
-4. **Depth, not decoration.** Motion and layering exist to create a premium, cinematic feel and guide attention, never as filler.
+4. **One toy, one moment.** The shader plate and its control panel are the toy; the plate developing on load is the only authored entrance. Everything else holds still.
 5. **Dodge the category reflex.** If the aesthetic is guessable from "web3 + security portfolio," rework it.
 
 ## Accessibility & Inclusion
 
-WCAG AA minimum for all text (body >= 4.5:1, large text >= 3:1); target AAA for primary copy. Full `prefers-reduced-motion` support: every reveal and micro-interaction degrades to instant/crossfade. Keyboard-navigable, visible focus states, semantic landmarks, and meaningful alt text. The single accent is never the sole carrier of meaning (paired with text/weight).
+WCAG AA minimum for all text (body >= 4.5:1, large text >= 3:1); target AAA for primary copy. Full `prefers-reduced-motion` support: the shader holds a still frame and every transition becomes an instant swap. The page reads fully without JavaScript and without WebGL. Keyboard-navigable, visible focus states, semantic landmarks, and meaningful alt text. Colour is never the sole carrier of meaning, and every ink set is contrast-checked (`node scripts/contrast.mjs`).
