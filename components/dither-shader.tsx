@@ -1,6 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { INKS, getPlate, hexToRgb, subscribe } from "@/lib/plate";
+
+/* The landing shader from the previous site, kept as it was: fbm domain-warped
+   value noise, Bayer 8x8 ordered dither, a three-ink ramp, mouse-reactive warp.
+   The only additions are uniforms for the control panel (levels, base warp)
+   and a buffer sized in dither cells so the dots stay square on any DPR. */
 
 const VERT = `
 attribute vec2 a_pos;
@@ -15,6 +21,8 @@ uniform vec2 u_mouse;
 uniform vec3 u_c0;
 uniform vec3 u_c1;
 uniform vec3 u_c2;
+uniform float u_levels;
+uniform float u_warp;
 
 float hash(vec2 p){
   p = fract(p * vec2(123.34, 456.21));
@@ -47,13 +55,12 @@ void main(){
 
   vec2 q = vec2(fbm(p * 2.2 + t), fbm(p * 2.2 + vec2(3.1, 1.7) + t * 0.8));
   float md = distance(uv, u_mouse);
-  float warp = 3.0 + (1.0 - smoothstep(0.0, 0.6, md)) * 1.6;
+  float warp = u_warp + (1.0 - smoothstep(0.0, 0.6, md)) * 1.6;
   float f = fbm(p * 2.2 + warp * q - t * 0.6);
   f = clamp(f * 1.18 + 0.05, 0.0, 1.0);
 
-  float levels = 4.0;
   float dith = bayer8(gl_FragCoord.xy);
-  float quant = floor(f * (levels - 1.0) + dith) / (levels - 1.0);
+  float quant = floor(f * (u_levels - 1.0) + dith) / (u_levels - 1.0);
 
   vec3 col = quant < 0.5
     ? mix(u_c0, u_c1, quant * 2.0)
@@ -64,89 +71,110 @@ void main(){
 `;
 
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
-  const sh = gl.createShader(type)!;
+  const sh = gl.createShader(type);
+  if (!sh) return null;
   gl.shaderSource(sh, src);
   gl.compileShader(sh);
   if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-    console.warn(gl.getShaderInfoLog(sh));
     gl.deleteShader(sh);
     return null;
   }
   return sh;
 }
 
-export function DitherShader({ className = "" }: { className?: string }) {
-  const ref = useRef<HTMLCanvasElement>(null);
+export type ShaderMode = "live" | "still" | "poster";
+
+export function DitherShader({
+  canvasRef,
+  onMode,
+}: {
+  canvasRef: React.RefObject<HTMLCanvasElement | null>;
+  onMode: (m: ShaderMode) => void;
+}) {
+  const modeRef = useRef(onMode);
+  useEffect(() => {
+    modeRef.current = onMode;
+  });
 
   useEffect(() => {
-    const canvas = ref.current;
+    const canvas = canvasRef.current;
     if (!canvas) return;
-    const gl = (canvas.getContext("webgl", { antialias: false, alpha: false }) ||
-      canvas.getContext("experimental-webgl")) as WebGLRenderingContext | null;
-    if (!gl) {
-      canvas.style.background =
-        "radial-gradient(120% 100% at 60% 30%, oklch(0.32 0.06 250), oklch(0.19 0.05 258))";
+    let gl: WebGLRenderingContext | null = null;
+    try {
+      gl = canvas.getContext("webgl", {
+        antialias: false,
+        alpha: false,
+        preserveDrawingBuffer: true, // lets "Save frame" read the buffer
+      }) as WebGLRenderingContext | null;
+    } catch {
+      gl = null;
+    }
+    const vs = gl && compile(gl, gl.VERTEX_SHADER, VERT);
+    const fs = gl && compile(gl, gl.FRAGMENT_SHADER, FRAG);
+    const prog = gl && vs && fs ? gl.createProgram() : null;
+    if (!gl || !vs || !fs || !prog) {
+      // no WebGL: the CSS poster underneath is the picture
+      canvas.style.display = "none";
+      modeRef.current("poster");
       return;
     }
+    const g = gl;
+    g.attachShader(prog, vs);
+    g.attachShader(prog, fs);
+    g.linkProgram(prog);
+    g.useProgram(prog);
 
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const buf = g.createBuffer();
+    g.bindBuffer(g.ARRAY_BUFFER, buf);
+    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
+    const loc = g.getAttribLocation(prog, "a_pos");
+    g.enableVertexAttribArray(loc);
+    g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
 
-    const vs = compile(gl, gl.VERTEX_SHADER, VERT);
-    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
-    if (!vs || !fs) return;
-    const prog = gl.createProgram()!;
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    gl.useProgram(prog);
+    const U = (n: string) => g.getUniformLocation(prog, n);
+    const uRes = U("u_res"), uTime = U("u_time"), uMouse = U("u_mouse");
+    const uC = [U("u_c0"), U("u_c1"), U("u_c2")];
+    const uLevels = U("u_levels"), uWarp = U("u_warp");
 
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
-      gl.STATIC_DRAW
-    );
-    const loc = gl.getAttribLocation(prog, "a_pos");
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-    const uRes = gl.getUniformLocation(prog, "u_res");
-    const uTime = gl.getUniformLocation(prog, "u_time");
-    const uMouse = gl.getUniformLocation(prog, "u_mouse");
-    gl.uniform3f(gl.getUniformLocation(prog, "u_c0"), 0.06, 0.11, 0.21);
-    gl.uniform3f(gl.getUniformLocation(prog, "u_c1"), 0.15, 0.34, 0.56);
-    gl.uniform3f(gl.getUniformLocation(prog, "u_c2"), 0.72, 0.87, 1.0);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    modeRef.current(reduce ? "still" : "live");
 
     const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
     let rect = canvas.getBoundingClientRect();
-    const onMove = (e: MouseEvent) => {
-      const r = rect;
-      mouse.tx = (e.clientX - r.left) / r.width;
-      mouse.ty = 1.0 - (e.clientY - r.top) / r.height;
+    const onMove = (e: PointerEvent) => {
+      mouse.tx = (e.clientX - rect.left) / rect.width;
+      mouse.ty = 1.0 - (e.clientY - rect.top) / rect.height;
     };
     // mouse warp only matters while the loop is drawing
-    if (!reduce) window.addEventListener("mousemove", onMove, { passive: true });
+    if (!reduce) window.addEventListener("pointermove", onMove, { passive: true });
 
-    let lastT = 12.0; // frozen frame for reduced motion
+    let lastT = 12.0; // frozen frame for reduced motion, same as the poster
     function draw(t: number) {
       lastT = t;
-      gl!.uniform2f(uRes, canvas!.width, canvas!.height);
-      gl!.uniform1f(uTime, t);
-      gl!.uniform2f(uMouse, mouse.x, mouse.y);
-      gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
+      const s = getPlate();
+      const ink = INKS[s.ink];
+      [ink.c0, ink.c1, ink.c2].forEach((hex, i) => {
+        const [r, gg, b] = hexToRgb(hex);
+        g.uniform3f(uC[i], r / 255, gg / 255, b / 255);
+      });
+      g.uniform1f(uLevels, s.levels);
+      g.uniform1f(uWarp, s.warp);
+      g.uniform2f(uRes, canvas!.width, canvas!.height);
+      g.uniform1f(uTime, t);
+      g.uniform2f(uMouse, mouse.x, mouse.y);
+      g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     }
 
-    const coarse = window.matchMedia("(pointer: coarse)").matches;
-    const dpr = coarse ? 1 : Math.min(window.devicePixelRatio || 1, 1.4);
+    let cell = getPlate().cell;
     function resize() {
-      const w = canvas!.clientWidth;
-      const h = canvas!.clientHeight;
-      canvas!.width = Math.max(1, Math.floor(w * dpr));
-      canvas!.height = Math.max(1, Math.floor(h * dpr));
-      gl!.viewport(0, 0, canvas!.width, canvas!.height);
+      // one buffer pixel per dither cell; CSS scales it up with hard edges
+      const w = Math.max(1, Math.round(canvas!.clientWidth / cell));
+      const h = Math.max(1, Math.round(canvas!.clientHeight / cell));
+      if (canvas!.width !== w || canvas!.height !== h) {
+        canvas!.width = w;
+        canvas!.height = h;
+      }
+      g.viewport(0, 0, w, h);
       rect = canvas!.getBoundingClientRect();
       // changing canvas dimensions clears the buffer; repaint so the
       // frozen reduced-motion frame doesn't go blank on resize
@@ -161,19 +189,25 @@ export function DitherShader({ className = "" }: { className?: string }) {
     let raf = 0;
     let onScreen = true;
     let last = 0;
-    const start = performance.now();
+    let elapsed = 12; // start on the poster's frame so the handover is seamless
+    let prev = 0;
     function frame(now: number) {
       raf = 0;
       if (!onScreen || document.hidden) return;
       raf = requestAnimationFrame(frame);
       if (now - last < 33) return;
+      elapsed += prev ? Math.min(now - prev, 100) / 1000 : 0;
+      prev = now;
       last = now;
       mouse.x += (mouse.tx - mouse.x) * 0.12;
       mouse.y += (mouse.ty - mouse.y) * 0.12;
-      draw((now - start) / 1000);
+      draw(elapsed);
     }
     const kick = () => {
-      if (!reduce && !raf && onScreen && !document.hidden) raf = requestAnimationFrame(frame);
+      if (!reduce && !raf && onScreen && !document.hidden) {
+        prev = 0;
+        raf = requestAnimationFrame(frame);
+      }
     };
     const io = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
@@ -191,26 +225,32 @@ export function DitherShader({ className = "" }: { className?: string }) {
       cancelAnimationFrame(raf);
       raf = 0;
       onScreen = false;
+      canvas.style.display = "none";
+      modeRef.current("poster");
     };
     canvas.addEventListener("webglcontextlost", onLost);
+    // control panel changes: resize if the cell changed, and repaint the
+    // still frame when the loop isn't running
+    const off = subscribe(() => {
+      const c = getPlate().cell;
+      if (c !== cell) {
+        cell = c;
+        resize();
+      } else if (!raf) draw(lastT);
+    });
     kick();
 
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
+      off();
       document.removeEventListener("visibilitychange", kick);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("webglcontextlost", onLost);
     };
-  }, []);
+  }, [canvasRef]);
 
-  return (
-    <canvas
-      ref={ref}
-      aria-hidden
-      className={`block h-full w-full ${className}`}
-    />
-  );
+  return <canvas ref={canvasRef} aria-hidden data-shader />;
 }
