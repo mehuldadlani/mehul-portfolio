@@ -1,23 +1,20 @@
 import { ImageResponse } from "next/og";
+import { profile } from "@/lib/content";
 
-export const alt = "Mehul Dadlani — Product Engineer";
+export const alt = `${profile.name}, ${profile.role}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/* sRGB approximations of the OKLCH tokens in globals.css —
-   satori (next/og) doesn't parse oklch() */
-const BG = "#0c1019";
-const INK = "#f1f4f9";
-const MUTED = "#a8b2c3";
-const FAINT = "#6d7789";
-const ACCENT = "#86c6f4";
-const LINE = "rgba(237, 240, 248, 0.12)";
+const BG = "#0e0e0f";
+const FG = "#f2f1ec";
+const MUTED = "#a9a8a1";
+const SIGNAL = "#d4ff3a";
 
-async function loadFont(): Promise<ArrayBuffer | null> {
+async function loadFont(family: string, weight: number): Promise<ArrayBuffer | null> {
   try {
-    // non-browser UAs (node fetch default) get TTF, which satori can embed
+    // non-browser UAs get TTF from Google Fonts, which satori can embed
     const css = await fetch(
-      "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap"
+      `https://fonts.googleapis.com/css2?family=${family}:wght@${weight}&display=swap`
     ).then((r) => r.text());
     const url = css.match(/url\((https:[^)]+\.ttf)\)/)?.[1];
     if (!url) return null;
@@ -28,20 +25,14 @@ async function loadFont(): Promise<ArrayBuffer | null> {
 }
 
 export default async function OpengraphImage() {
-  const font = await loadFont();
-  const tick = (pos: React.CSSProperties) => (
-    <div
-      style={{
-        position: "absolute",
-        width: 18,
-        height: 18,
-        borderColor: ACCENT,
-        borderStyle: "solid",
-        borderWidth: 0,
-        ...pos,
-      }}
-    />
-  );
+  const [display, dot] = await Promise.all([
+    loadFont("Bricolage+Grotesque", 800),
+    loadFont("Doto", 900),
+  ]);
+  const fonts = [
+    display && { name: "Bricolage", data: display, weight: 800 as const, style: "normal" as const },
+    dot && { name: "Doto", data: dot, weight: 900 as const, style: "normal" as const },
+  ].filter((f): f is NonNullable<typeof f> => Boolean(f));
 
   return new ImageResponse(
     (
@@ -52,50 +43,42 @@ export default async function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: 72,
+          padding: "56px 64px",
           backgroundColor: BG,
-          backgroundImage: `linear-gradient(${LINE} 1px, transparent 1px), linear-gradient(90deg, ${LINE} 1px, transparent 1px)`,
-          backgroundSize: "64px 64px",
-          fontFamily: font ? "JetBrains Mono" : "monospace",
-          position: "relative",
+          color: FG,
+          fontFamily: display ? "Bricolage" : "sans-serif",
         }}
       >
-        {tick({ top: 36, left: 36, borderTopWidth: 2, borderLeftWidth: 2 })}
-        {tick({ top: 36, right: 36, borderTopWidth: 2, borderRightWidth: 2 })}
-        {tick({ bottom: 36, left: 36, borderBottomWidth: 2, borderLeftWidth: 2 })}
-        {tick({ bottom: 36, right: 36, borderBottomWidth: 2, borderRightWidth: 2 })}
-
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            fontSize: 22,
-            letterSpacing: 6,
-            color: FAINT,
+            fontFamily: dot ? "Doto" : "monospace",
+            fontSize: 30,
+            color: SIGNAL,
           }}
         >
-          <span>OPERATIONAL MANIFEST</span>
-          <span style={{ color: ACCENT }}>v3.0</span>
+          <span style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <span style={{ width: 18, height: 18, borderRadius: 18, backgroundColor: SIGNAL }} />
+            NOW {profile.current.toUpperCase()}
+          </span>
+          <span>BANGALORE IST</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div
             style={{
-              fontSize: 110,
-              fontWeight: 500,
-              lineHeight: 1.02,
-              letterSpacing: -2,
-              color: INK,
               display: "flex",
               flexDirection: "column",
+              fontSize: 196,
+              fontWeight: 800,
+              lineHeight: 0.84,
+              letterSpacing: -9,
             }}
           >
-            <span>MEHUL</span>
-            <span>DADLANI</span>
-          </div>
-          <div style={{ marginTop: 28, fontSize: 28, color: MUTED }}>
-            {"> Product engineer — Flutter · Web3 · Security"}
+            <span>{profile.first}</span>
+            <span>{profile.last}</span>
           </div>
         </div>
 
@@ -103,32 +86,16 @@ export default async function OpengraphImage() {
           style={{
             display: "flex",
             justifyContent: "space-between",
-            alignItems: "center",
-            fontSize: 22,
-            color: FAINT,
+            alignItems: "flex-end",
+            fontSize: 32,
+            color: MUTED,
           }}
         >
-          <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: 12,
-                backgroundColor: ACCENT,
-                display: "flex",
-              }}
-            />
-            <span style={{ color: ACCENT }}>OPEN TO WORK</span>
-          </span>
+          <span style={{ color: FG }}>{profile.role}. Mobile, native, release trains.</span>
           <span>mehuldadlani.dev</span>
         </div>
       </div>
     ),
-    {
-      ...size,
-      fonts: font
-        ? [{ name: "JetBrains Mono", data: font, weight: 500, style: "normal" }]
-        : undefined,
-    }
+    { ...size, fonts: fonts.length ? fonts : undefined }
   );
 }

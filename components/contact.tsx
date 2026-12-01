@@ -1,101 +1,84 @@
-import { profile, currentYear } from "@/lib/content";
-import { Reveal, Magnetic } from "@/components/motion";
-import { Scramble, Clock } from "@/components/telemetry";
-import { ArrowUpRight, GitHub, LinkedIn, Mail } from "@/components/icons";
+import { currentYear, profile, projects } from "@/lib/content";
+import { CopyEmail } from "@/components/copy-email";
+import { ReleaseTrain } from "@/components/release-train";
+import { SignalGame } from "@/components/signal-game";
+import { ArrowUpRight } from "@/components/icons";
 
+const [user, domain] = profile.email.split("@");
+
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+const pub = projects.find((p) => p.id === "notch")?.links.find((l) => l.label === "pub.dev");
+
+/* Every way to reach me that lib/content.ts knows about. */
+const reach = [
+  { label: "Résumé", value: bare(profile.cv), href: profile.cv },
+  { label: "GitHub", value: `@${profile.githubHandle}`, href: profile.github },
+  { label: "LinkedIn", value: bare(profile.linkedin).replace("linkedin.com/", ""), href: profile.linkedin },
+  ...(pub ? [{ label: "pub.dev", value: bare(pub.href).replace("pub.dev/packages/", ""), href: pub.href }] : []),
+];
+
+/* The one place the signal colour takes the whole surface. */
 export function Contact() {
   return (
-    <footer
-      id="contact"
-      className="border-t border-[var(--line)] px-4 pt-20 pb-8 sm:px-6 md:pt-28"
-    >
-      <div className="mx-auto max-w-[1280px]">
-        <div className="flex items-end gap-4">
-          <span className="label mb-1.5 text-accent">06</span>
-          <Scramble
-            as="h2"
-            text="CONTACT"
-            className="font-display text-[clamp(2.4rem,9vw,6rem)] font-medium leading-[0.9] tracking-[-0.02em] text-ink"
-          />
-          <span className="dash mb-3 hidden flex-1 sm:block" />
-          <span className="label mb-1.5 hidden sm:block">transmission open</span>
+    <footer id="contact" aria-labelledby="contact-h" className="theme-signal">
+      <div className="wrap pb-8 pt-20 md:pt-28">
+        <h2 id="contact-h" className="h-section">
+          Contact
+        </h2>
+        <p className="mt-8 max-w-[44ch] text-xl font-medium leading-snug md:mt-12 md:text-2xl">
+          Hiring, or building something across mobile and native? Email is the fastest way to
+          reach me.
+        </p>
+
+        <a
+          href={`mailto:${profile.email}`}
+          className="mail-xl group mt-10 block w-fit max-w-full md:mt-14"
+        >
+          <span className="underline decoration-transparent decoration-[0.06em] underline-offset-[0.12em] transition-[text-decoration-color] duration-200 group-hover:decoration-ink">
+            {user}
+            <br />@{domain}
+          </span>
+        </a>
+
+        <div className="mt-8 md:mt-10">
+          <CopyEmail email={profile.email} className="border-ink bg-ink !text-paper hover:opacity-85" />
         </div>
 
-        <Reveal className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-12">
-          <div className="md:col-span-7">
-            <p className="max-w-md font-mono text-[13px] leading-relaxed text-muted">
-              <span className="text-accent">{">"}</span> Hiring, collaborating,
-              or just want to talk shop about Flutter or crypto? My inbox is
-              open.
-            </p>
-            <Magnetic className="mt-7 inline-flex">
+        <ul data-qa="reach" className="mt-10 grid border-t-2 border-ink sm:grid-cols-2 sm:gap-x-10 md:mt-14 lg:grid-cols-4">
+          {reach.map((r) => (
+            <li key={r.label} className="border-b border-ink/25">
               <a
-                href={`mailto:${profile.email}`}
-                className="group inline-flex items-center gap-3 border border-[var(--line-strong)] bg-[var(--surface)] px-6 py-4 font-mono text-[14px] text-ink transition-colors hover:border-accent hover:text-accent"
-              >
-                <Mail className="h-5 w-5" />
-                {profile.email}
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
-            </Magnetic>
-            <div className="mt-7 flex items-center gap-6 font-mono text-[12px]">
-              <a
-                href={profile.github}
+                href={r.href}
                 target="_blank"
                 rel="noreferrer"
-                className="link-sweep inline-flex items-center gap-2 text-muted transition-colors hover:text-accent"
+                className="row-link group grid min-h-[4.5rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-1 py-3 hover:!bg-ink/10 sm:px-2"
               >
-                <GitHub className="h-4 w-4" /> GitHub
+                <span className="min-w-0">
+                  <span className="block text-[0.9375rem] font-medium">{r.label}</span>
+                  <span className="block text-xl font-bold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere]">
+                    {r.value}
+                  </span>
+                </span>
+                <ArrowUpRight className="arrow" />
               </a>
-              <a
-                href={profile.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="link-sweep inline-flex items-center gap-2 text-muted transition-colors hover:text-accent"
-              >
-                <LinkedIn className="h-4 w-4" /> LinkedIn
-              </a>
-              <a
-                href="https://cv.mehuldadlani.dev"
-                target="_blank"
-                rel="noreferrer"
-                className="link-sweep inline-flex items-center gap-2 text-muted transition-colors hover:text-accent"
-              >
-                <ArrowUpRight className="h-4 w-4" /> CV
-              </a>
-            </div>
-          </div>
+            </li>
+          ))}
+        </ul>
 
-          {/* colophon */}
-          <div className="md:col-span-5 md:border-l md:border-[var(--line)] md:pl-8">
-            <div className="label mb-4">Colophon</div>
-            <dl className="flex flex-col gap-2.5 font-mono text-[11.5px]">
-              <Row k="BUILD" v="Next.js · React" />
-              <Row k="SHADER" v="WebGL · FBM dither" />
-              <Row k="MOTION" v="Motion" />
-              <Row k="TYPE" v="Nippo · JetBrains Mono" />
-              <Row k="LOCATION" v="Bangalore, IN" />
-            </dl>
-          </div>
-        </Reveal>
+        <ReleaseTrain />
 
-        <div className="mt-16 flex flex-col gap-2 border-t border-[var(--line)] pt-5 font-mono text-[10.5px] text-faint sm:flex-row sm:items-center sm:justify-between">
-          <span>© {currentYear} MEHUL DADLANI · END OF MANIFEST</span>
-          <span className="flex items-center gap-2 text-muted">
-            <span className="blink h-1.5 w-1.5 rounded-full bg-accent" />
-            <Clock />
-          </span>
+        <SignalGame />
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t-2 border-ink pt-5 text-[0.9375rem] font-medium">
+          <p>
+            © {currentYear} {profile.name}. {profile.location}.
+          </p>
+          <p className="hidden items-center gap-2 md:flex">
+            <span className="kbd">⌘K</span> runs everything on this page.{" "}
+            <span className="kbd">Q</span> prints the short version.
+          </p>
         </div>
       </div>
     </footer>
-  );
-}
-
-function Row({ k, v }: { k: string; v: string }) {
-  return (
-    <div className="flex items-baseline justify-between gap-6">
-      <dt className="text-faint">{k}</dt>
-      <dd className="text-right text-ink">{v}</dd>
-    </div>
   );
 }

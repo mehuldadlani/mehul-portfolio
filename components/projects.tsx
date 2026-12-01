@@ -1,147 +1,129 @@
-import { projects, repos } from "@/lib/content";
-import { Reveal } from "@/components/motion";
-import { SectionHead } from "@/components/section-head";
-import { SpotlightCard } from "@/components/spotlight-card";
-import { ArrowUpRight, GitHub } from "@/components/icons";
+import { profile, projects, type Project } from "@/lib/content";
+import { ShotGallery } from "@/components/shot-gallery";
+import { blurFor } from "@/lib/shots";
+import { NotchDemo } from "@/components/notch-demo";
+import { ArrowDown, ArrowUpRight } from "@/components/icons";
 
-type RepoMeta = {
-  stars: number;
-  description: string | null;
-  lang: string | null;
+const statusLabel: Record<Project["status"], string> = {
+  live: "Live",
+  released: "Released",
+  "in progress": "In progress",
 };
 
-/* live metadata per pinned repo — tokenless, cached for a day,
-   falls back to the static entry in content.ts when rate-limited */
-async function getRepoMeta(name: string): Promise<RepoMeta | null> {
-  try {
-    const res = await fetch(`https://api.github.com/repos/mehuldadlani/${name}`, {
-      next: { revalidate: 86400 },
-      headers: { Accept: "application/vnd.github+json" },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      stargazers_count?: number;
-      description?: string | null;
-      language?: string | null;
-    };
-    return {
-      stars: data.stargazers_count ?? 0,
-      description: data.description ?? null,
-      lang: data.language ?? null,
-    };
-  } catch {
-    return null;
-  }
-}
+const galleryLabels: Record<string, string[]> = {
+  openarc: ["Sidebar", "Command Bar", "Split view"],
+};
 
-export async function Projects() {
-  const meta = await Promise.all(repos.map((r) => getRepoMeta(r.name)));
-
+function Spec({ p }: { p: Project }) {
+  const wide = p.shots.length > 0;
   return (
-    <section
-      id="projects"
-      className="border-t border-[var(--line)] px-4 py-20 sm:px-6 md:py-28"
+    <article
+      id={p.id}
+      aria-labelledby={`${p.id}-h`}
+      className="grid gap-x-10 gap-y-8 border-b border-line py-10 last:border-b-0 md:py-14 lg:grid-cols-12"
     >
-      <div className="mx-auto max-w-[1280px]">
-        <SectionHead
-          index="04"
-          title="Artifacts"
-          meta={`output_index · ${projects.length + repos.length}`}
-        />
+      <header className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
+        <h3
+          id={`${p.id}-h`}
+          className="h-display text-[3.5rem] font-extrabold leading-[0.9] tracking-normal sm:text-[clamp(3.25rem,6vw,5rem)]"
+        >
+          {p.name}
+        </h3>
+        <dl className="mt-6 grid grid-cols-[5.5rem_1fr] gap-y-2 text-[1.0625rem]">
+          <dt className="text-faint">Status</dt>
+          <dd className="flex items-center gap-2.5 font-semibold">
+            <span className="led" data-state={p.status} />
+            {statusLabel[p.status]}
+          </dd>
+          <dt className="text-faint">Type</dt>
+          <dd>{p.kind}</dd>
+          <dt className="text-faint">Year</dt>
+          <dd className="tabular-nums">{p.year}</dd>
+          <dt className="text-faint">Built in</dt>
+          <dd>{p.stack.join(", ")}</dd>
+        </dl>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {projects.map((p, i) => (
-            <Reveal key={p.name} delay={i * 0.08}>
-              <SpotlightCard
-                as="article"
-                tilt
-                className="panel tick group flex h-full flex-col p-6"
-              >
-                <span className="tick-b" />
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-[11px] text-accent">
-                      A{String(i + 1).padStart(2, "0")}
-                    </span>
-                    <h3 className="font-display text-xl font-medium text-ink">
-                      {p.name}
-                    </h3>
-                  </div>
-                  <div className="flex gap-3">
-                    {p.links.map((l) => (
-                      <a
-                        key={l.label}
-                        href={l.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="link-sweep inline-flex items-center gap-1 font-mono text-[11px] text-muted transition-colors hover:text-accent"
-                      >
-                        {l.label}
-                        <ArrowUpRight className="h-3 w-3" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-                <p className="mt-4 flex-1 font-mono text-[12.5px] leading-relaxed text-muted">
-                  {p.blurb}
-                </p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {p.stack.map((t) => (
-                    <span
-                      key={t}
-                      className="border border-[var(--line)] px-2.5 py-1 font-mono text-[10.5px] text-faint"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </SpotlightCard>
-            </Reveal>
-          ))}
+        {p.links.length > 0 && (
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            {p.links.map((l) => (
+              <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="btn btn-ghost">
+                {l.label} <ArrowUpRight />
+              </a>
+            ))}
+          </div>
+        )}
+      </header>
+
+      <div className="lg:col-span-8">
+        {wide && <ShotGallery shots={p.shots.map((s) => ({ ...s, blur: blurFor(s.src) }))} labels={galleryLabels[p.id] ?? p.shots.map((s) => s.alt)} />}
+
+        <div className={`grid gap-x-10 gap-y-8 ${wide ? "mt-9" : ""} ${p.id === "notch" ? "md:grid-cols-2" : ""}`}>
+          {p.id === "notch" && <NotchDemo cv={profile.cv} />}
+          <div>
+            <p className="max-w-[40ch] text-[1.375rem] font-medium leading-snug tracking-[-0.015em] sm:text-[1.625rem]">
+              {p.pitch}
+            </p>
+            <h4 className="mt-7 text-[1.0625rem] font-bold">The hard part</h4>
+            <p className="mt-1.5 max-w-[64ch] text-[1.0625rem] leading-relaxed text-muted">
+              {p.constraint}
+            </p>
+          </div>
         </div>
 
-        <Reveal className="mt-10">
-          <div className="flex items-center gap-3">
-            <GitHub className="h-4 w-4 text-faint" />
-            <span className="label">Source · pinned</span>
-            <span className="dash flex-1" />
-          </div>
-          <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-            {repos.map((r, i) => {
-              const m = meta[i];
-              return (
-                <li key={r.name}>
-                  <a
-                    href={r.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group flex h-full flex-col gap-1.5 border-b border-[var(--line)] py-3.5 font-mono transition-colors hover:text-accent sm:[&:nth-child(odd)]:lg:border-r sm:[&:nth-child(odd)]:lg:border-[var(--line)] sm:[&:nth-child(odd)]:lg:pr-4 lg:pr-4"
-                  >
-                    <span className="flex items-center justify-between gap-3">
-                      <span className="flex items-center gap-2 text-[13px] text-ink transition-colors group-hover:text-accent">
-                        <span className="text-[10px] text-faint">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        {r.name}
-                      </span>
-                      <span className="flex items-center gap-2 text-[10.5px] text-faint">
-                        {m && m.stars > 0 && (
-                          <span className="text-accent">★ {m.stars}</span>
-                        )}
-                        {m?.lang ?? r.lang}
-                      </span>
-                    </span>
-                    {m?.description && (
-                      <span className="truncate pl-6 text-[10.5px] leading-relaxed text-faint">
-                        {m.description}
-                      </span>
-                    )}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </Reveal>
+        <dl className="mt-8 flex flex-wrap gap-x-12 gap-y-5 border-t border-line pt-6">
+          {p.stats.map((s) => (
+            <div key={s.label}>
+              <dd className="dot text-[3rem] leading-none sig-num sm:text-[4rem]">{s.value}</dd>
+              <dt className="mt-1.5 text-[1.0625rem] text-muted">{s.label}</dt>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </article>
+  );
+}
+
+export function Projects() {
+  return (
+    <section id="projects" aria-labelledby="projects-h" className="theme-dark">
+      <div className="wrap pb-12 pt-20 md:pb-20 md:pt-28">
+        <div className="grid items-end gap-x-10 gap-y-6 pb-10 md:pb-14 lg:grid-cols-12">
+          <h2 id="projects-h" className="h-section lg:col-span-8">
+            Projects
+          </h2>
+          <p className="max-w-[52ch] text-[1.0625rem] leading-relaxed text-muted lg:col-span-4 lg:pb-2 lg:text-lg">
+            Three things I build on my own time: a Mac browser, a Flutter plugin and an agent tool.
+            Each one lists what it is, why it was hard and what is measurable.
+          </p>
+        </div>
+
+        {/* index: the whole section in one scan */}
+        <ul className="mb-6 border-t-2 border-fg md:mb-10">
+          {projects.map((p) => (
+            <li key={p.id} className="border-b border-line">
+              <a
+                href={`#${p.id}`}
+                className="row-link grid min-h-14 grid-cols-[1fr_auto] items-center gap-x-6 px-1 py-2 md:grid-cols-[14rem_1fr_9rem_4rem_auto] md:px-3"
+              >
+                <span className="text-xl font-bold tracking-[-0.02em] md:text-2xl">{p.name}</span>
+                <span className="hidden text-[1.0625rem] text-muted md:block">{p.kind}</span>
+                <span className="hidden items-center gap-2.5 text-[1.0625rem] md:flex">
+                  <span className="led" data-state={p.status} />
+                  {statusLabel[p.status]}
+                </span>
+                <span className="data hidden text-muted md:block">{p.year}</span>
+                <span className="flex items-center gap-3 text-muted">
+                  <span className="text-[0.9375rem] md:hidden">{p.kind}</span>
+                  <ArrowDown />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        {projects.map((p) => (
+          <Spec key={p.id} p={p} />
+        ))}
       </div>
     </section>
   );

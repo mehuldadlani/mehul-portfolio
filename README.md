@@ -1,22 +1,19 @@
 # mehuldadlani.dev
 
-Personal portfolio — product engineer (Flutter · Web3 · security). Dark navy
-"operational manifest" aesthetic: blueprint grid, corner-tick panels, a custom
-WebGL dither shader, and live GitHub telemetry.
+Personal portfolio for Mehul Dadlani, product engineer. The design direction is
+"Signal": graphite and paper surfaces, one chartreuse signal colour, a dot-matrix
+readout, a dial that reweighs the name, opt-in synthesised UI sound and a ⌘K palette.
 
 ## Stack
 
 - **Next.js 15** (App Router, fully static prerender) + React 19
-- **Tailwind CSS 4** with OKLCH design tokens (`app/globals.css`)
-- **Motion** for reveals and micro-interactions (full `prefers-reduced-motion` support)
-- **Raw WebGL** dither shader (FBM noise + Bayer-matrix dithering, `components/dither-shader.tsx`)
-- Fonts: Nippo (Fontshare) for display, JetBrains Mono (Google Fonts) for everything else
+- **Tailwind CSS 4** with tokens in `app/globals.css`
+- Fonts via `next/font`: Bricolage Grotesque (display and body), Doto (readouts), Geist Mono (data)
+- **Lenis** for smooth wheel scrolling; no other runtime dependencies
 
 ## Content
 
-All copy and data live in `lib/content.ts`. The GitHub activity heatmap and
-pinned-repo metadata are fetched server-side at build time (revalidated daily)
-and degrade gracefully when the API is unavailable.
+All copy and data live in `lib/content.ts`. `/llms.txt` is generated from the same file.
 
 ## Develop
 
