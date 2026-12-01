@@ -1,103 +1,59 @@
-import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Jersey_10, Atkinson_Hyperlegible_Next, Atkinson_Hyperlegible_Mono } from "next/font/google";
+import { SITE, profile } from "@/lib/content";
 import "./globals.css";
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  display: "swap",
-});
+const pixel = Jersey_10({ subsets: ["latin"], weight: "400", variable: "--font-pixel", display: "swap" });
+const body = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const mono = Atkinson_Hyperlegible_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
-const SITE = "https://mehuldadlani.dev";
+const title = "Mehul Dadlani, Product Engineer";
+const description =
+  "Product engineer in Bangalore, now at Confido Health. Took a Flutter commerce app to 100K+ installs and 50+ releases; builds native Mac software in Swift.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: "Mehul Dadlani — Product Engineer",
-  description:
-    "Product engineer who ships mobile end-to-end. Flutter at 100K+ user scale, a Web3 and security spine, and a string of hackathon wins. Based in Bangalore.",
-  keywords: [
-    "Mehul Dadlani",
-    "Product Engineer",
-    "Flutter Developer",
-    "Web3",
-    "Mobile Engineer",
-    "Bangalore",
-  ],
-  authors: [{ name: "Mehul Dadlani" }],
-  openGraph: {
-    title: "Mehul Dadlani — Product Engineer",
-    description:
-      "Ships mobile end-to-end. Flutter at 100K+ scale, a Web3 + security spine, hackathon wins.",
-    type: "website",
-    url: SITE,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Mehul Dadlani — Product Engineer",
-    description:
-      "Ships mobile end-to-end. Flutter at 100K+ scale, a Web3 + security spine, hackathon wins.",
-  },
-  alternates: {
-    canonical: "/",
-  },
+  title,
+  description,
+  authors: [{ name: profile.name }],
+  alternates: { canonical: "/" },
+  openGraph: { title, description, type: "website", url: SITE, siteName: profile.name },
+  twitter: { card: "summary_large_image", title, description },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#15123A",
+  colorScheme: "dark",
 };
 
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Mehul Dadlani",
+  name: profile.name,
   url: SITE,
-  jobTitle: "Product Engineer",
-  worksFor: { "@type": "Organization", name: "Klydo" },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Bangalore",
-    addressCountry: "IN",
-  },
-  sameAs: [
-    "https://github.com/mehuldadlani",
-    "https://www.linkedin.com/in/mehuldadlani/",
-  ],
-  knowsAbout: [
-    "Flutter",
-    "Mobile Engineering",
-    "Server-Driven UI",
-    "Web3",
-    "Application Security",
-  ],
+  jobTitle: profile.role,
+  email: `mailto:${profile.email}`,
+  worksFor: { "@type": "Organization", name: "Confido Health" },
+  address: { "@type": "PostalAddress", addressLocality: "Bangalore", addressCountry: "IN" },
+  sameAs: [profile.github, profile.linkedin, profile.cv],
+  knowsAbout: ["Flutter", "Swift", "Mobile engineering", "Server-driven UI", "Application security"],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+// runs before paint: restores the facts view / CRT choice and marks JS as available
+const boot = `try{var d=document.documentElement;d.classList.add('js');var v=localStorage.getItem('md26.view');if(v)d.dataset.view=v;var c=localStorage.getItem('md26.crt');if(c)d.dataset.crt=c;if(location.hash==='#facts')d.dataset.view='facts'}catch(e){}`;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={jetbrainsMono.variable}>
+    <html lang="en" className={`${pixel.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        <link
-          rel="preconnect"
-          href="https://api.fontshare.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://api.fontshare.com/v2/css?f[]=nippo@400,500,700&display=swap"
-          rel="stylesheet"
-        />
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
       <body>
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:border focus:border-accent focus:bg-[var(--bg-deep)] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-accent"
-        >
-          [ SKIP TO CONTENT ]
+        <a href="#main" className="skip">
+          Skip to content
         </a>
         {children}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       </body>
     </html>
   );
