@@ -986,7 +986,7 @@ html[data-service] #top[data-size]::before {
 .atlas-dots {
   fill: none;
   stroke: #56612f;
-  stroke-width: 4.6;
+  stroke-width: 4;
   stroke-linecap: round;
 }
 .atlas-route {

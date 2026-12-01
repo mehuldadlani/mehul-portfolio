@@ -24,7 +24,7 @@ const BY_HAND = "Typed in by hand";
    hidden from readers. Without motion it is one static, wrapping line. */
 export function Ticker({ text }: { text: string }) {
   return (
-    <span className="ticker" style={{ "--dur": `${Math.max(12, text.length * 0.42)}s` } as React.CSSProperties}>
+    <span className="ticker" data-scroll-x style={{ "--dur": `${Math.max(12, text.length * 0.42)}s` } as React.CSSProperties}>
       <span className="ticker-run">
         <span>{text}</span>
         <span aria-hidden>{text}</span>

@@ -34,7 +34,7 @@ export function Deck({ music }: { music: Music }) {
       </h3>
       <div className="mt-6 grid gap-4 lg:grid-cols-12">
         {last && (
-          <div className={`faceplate theme-device grid gap-4 p-2 sm:grid-cols-[11rem_minmax(0,1fr)] ${week ? "lg:col-span-8" : "lg:col-span-12"}`}>
+          <div className={`faceplate theme-device grid gap-4 p-2 sm:grid-cols-[11rem_minmax(0,1fr)] ${week ? "lg:col-span-7" : "lg:col-span-12"}`}>
             <Cover
               src={last.art}
               alt={last.album ? `Cover of ${last.album}` : `Cover for ${last.track}`}
@@ -53,9 +53,9 @@ export function Deck({ music }: { music: Music }) {
                   </>
                 )}
                 <dt className="text-muted">Source</dt>
-                <dd className="data flex flex-wrap gap-x-2">
+                <dd className="data flex flex-wrap items-center gap-x-2">
                   {last.href ? (
-                    <a href={last.href} target="_blank" rel="noreferrer" className="link">
+                    <a href={last.href} target="_blank" rel="noreferrer" className="link -my-1 inline-flex min-h-7 items-center">
                       Last.fm
                     </a>
                   ) : (
@@ -86,9 +86,9 @@ export function Deck({ music }: { music: Music }) {
           </div>
         )}
         {week && (
-          <div className={`faceplate theme-device flex items-center gap-4 p-2 lg:flex-col lg:items-stretch ${last ? "lg:col-span-4" : "lg:col-span-12"}`}>
-            <Cover src={week.art} alt={`Cover of ${week.name}`} size={320} className="w-28 flex-none lg:w-full" />
-            <p className="min-w-0 px-1 pb-1 text-[0.9375rem] lg:px-2 lg:pb-2">
+          <div className={`faceplate theme-device flex items-center gap-4 p-2 sm:gap-5 ${last ? "lg:col-span-5" : "lg:col-span-12"}`}>
+            <Cover src={week.art} alt={`Cover of ${week.name}`} size={176} className="w-28 flex-none sm:w-44" />
+            <p className="min-w-0 py-1 pr-2 text-[0.9375rem]">
               <span className="text-muted">Album of the week</span>
               <span className="mt-1 block text-xl font-bold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere]">
                 {week.name}

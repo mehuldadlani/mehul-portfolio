@@ -51,7 +51,7 @@ export type Place = string | { name: string; lat: number; lon: number };
 const LON0 = 67.5;
 const LAT1 = 37.5;
 const KX = 0.93; // cos(22°): keeps the country's proportions
-const STEP = 0.9; // degrees between dots
+const STEP = 0.75; // degrees between dots
 const UNIT = 10; // svg units per degree
 
 export const ATLAS_W = Math.round((98 - LON0) * KX * UNIT);
@@ -94,7 +94,8 @@ export function atlasPins(places: Place[]): Pin[] {
     const name = typeof p === "string" ? p : p.name;
     const at: LonLat | undefined =
       typeof p === "string" ? CITIES[p.trim().toLowerCase()] : [p.lon, p.lat];
-    if (!at || !inside(at)) continue;
+    // frame check, not inside(): coastal cities sit on the coarse outline's edge
+    if (!at || at[0] < 68 || at[0] > 97.5 || at[1] < 8 || at[1] > 37) continue;
     pins.push({ name, ...project(at) });
   }
   return pins;
