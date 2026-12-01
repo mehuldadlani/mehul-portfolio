@@ -13,6 +13,10 @@ The site is one engineering drawing on a drafting table. The table is a cyanotyp
 | Drawing sheets with plates | Projects: screenshots as plates, a redline "Hard constraint" box, stats, links, a title strip |
 | Second print | The cyanotype / vellum switch swaps table and sheets |
 | Index | The ⌘K command palette |
+| Revision table | The REV letter in the title block opens the real work history as a drawer |
+| Pinned sheet, general notes | "Off the clock": a live revision log, plus scale bar, north arrow and a "Do not scale drawing" stamp |
+| Tracing paper | An overlay on OpenArc plate 1 that carries the architecture notes |
+| Hard copy | A print stylesheet with a cover sheet |
 
 Colour strategy: **Committed**. Whole regions belong to one colour: blue table, paper Work sheet, blue Projects table with paper sheets, deep-blue Awards, and a full redline Contact field.
 
@@ -54,6 +58,9 @@ Tokens live in `app/globals.css`. Two token sets share the same names; `.paper` 
 - `components/drag-sheet.tsx`: pointer drag with grid snap (rounds to the grid, then clamps to the table).
 - `components/tools.tsx`: sound, print and markup switches, the Index (native `<dialog>`), the `M` key, and the loader for the ruler.
 - `components/stamp.tsx` + `lib/stamp.ts`, `components/markup.tsx` + `lib/markup.ts`, `components/ruler.ts`, `components/coffee.tsx`: see Interactions.
+- `components/off-clock.tsx` + `lib/live.ts`: the pinned "Off the clock" sheet and its server fetches. `components/scale-stamp.tsx`: the zoom-aware stamp.
+- `components/rev-drawer.tsx`: the REV letter and its drawer (the table itself is server-rendered in `hero.tsx`).
+- `components/tracing.tsx`: tracing paper over OpenArc plate 1. `components/pencil.ts`: pencil mode, its own chunk. `components/print-cover.tsx`: the printed cover sheet.
 - `components/work.tsx`: revision table. `components/projects.tsx`: drawing sheets. `components/closing.tsx`: awards, education, stack, contact.
 - Custom classes sit in `@layer components` so Tailwind utilities can override them.
 
@@ -77,6 +84,22 @@ Everything here is user-triggered, works with reduced motion (only the travel is
 | Paper plane | `Copy email` in Contact | Copies the address; a small paper plane leaves the redline field (900ms, clipped by the section). | 1: `Copied. Also sent by plane, for redundancy.` 2: `Copied again. The first plane is still in the air.` 3+: `Copied. Airspace is getting busy.` Clipboard refused: `mehuldadlani13@gmail.com, copy it the old way`. Below 640px the line sits under the button row. |
 | Coffee ring | The ring by the Work heading (a real button, `aria-label="Coffee ring"`) | A caption shows for 3s; the third press adds a second ring; the fourth disables it. | `Refill requested.` `Refill denied. Ship first.` `Fine. One more.` `That's the limit. The drawing has to stay legible.` |
 | Exploded view | Scrolling the notch sheet (CSS scroll timeline, no JS) | Plate N2: four layers of a phone top separate as the plate scrolls in. Static and fully exploded with reduced motion or without scroll timelines. | Legend: `Display`, `Cutout (notch, hole-punch or Dynamic Island)`, `Origin rect, reported by notch`, `Your overlay, anchored to it`. Caption: `Plate N2. Exploded view. Not to scale. No screws were harmed.` |
+
+| Revision drawer | The `REV` letter in the title block (a link to `#work` without JS; Enter or click with JS) | A paper drawer slides in from the right (native `<dialog>`, 260ms, no travel with reduced motion) with Rev / Change / Date for every job in `work`, newest first. Esc, the Close button, the backdrop or "Full history, with plates" closes it. | `Revision history`. `Superseded revisions stay on file. Nothing was drawn over.` The current job reads `Current revision`, never an invented title. |
+| Pencil | Key `P`, or Index command "Pencil: doodle on the table" (the only way in on touch). Its own chunk, fetched on first use. | A canvas over the table; one white stroke with `mix-blend-mode: difference`, so it reads as graphite on paper and chalk on blue. Strokes are stored in page coordinates and scroll with the table. Toolbar: Pencil, Eraser, Clear, Done. Arrow keys draw from mid-screen in 12px steps. `P` or Done puts the pencil down and keeps the doodle; Esc wipes it. Off, the canvas has `pointer-events: none` and is out of the tab order. While it is on, touch draws instead of scrolling. Never printed. | `Doodles are not part of the contract.` After Clear: `Table wiped. The contract is unchanged.` Hint under the hero sheets: `Pick up a sheet. Hold Shift to measure. Press P to doodle.` |
+| Tracing paper | Drag, tap or arrow-key the sheet across OpenArc plate 1 (a native range input laid over the plate; a vertical swipe still scrolls) | The sheet is clipped to its position and carries three numbered outlines; each legend line turns from faint to ink once its mark is under the sheet. Starts at 34% with one note traced. All three notes are always readable text. | `Tracing paper. Drag it across the plate.` Notes restate `projects[openarc]` only: sidebar, WebKit/Chromium behind one engine protocol, the plain Swift behaviour library with its counts. |
+| Do not scale | Browser zoom (desktop Chromium/Firefox: `devicePixelRatio` and viewport width moving together) or pinch zoom (`visualViewport.scale`). A monitor change or window resize is not zoom. Safari desktop does not report page zoom, so the stamp stays at rest there. | The stamp in the Off the clock notes strip restamps with the zoom level. | Rest: `Do not scale drawing` / `Applies to browser zoom too.` In: `Scaled to 125%` / `You scaled the drawing. The stamp was right there.` Out: `Smaller is still scaling.` Back: `Back to 1:1. We will say no more about it.` Notes strip: `In px, at 1:1. One grid square is 64.` (the bar really is 128px) and `North is up. So is the CV link.` |
+| Print the drawing set | Index command "Print the drawing set", or the browser's own Print | Lazy plates are made eager and decoded, then `window.print()`. The print stylesheet goes to white paper and night ink, hides the nav, tools, dialogs, coffee ring and doodles, lays the hero sheets side by side, pulls the tracing paper fully across, and starts with a cover sheet (name, role, lead, sheet index, email, CV, GitHub, LinkedIn). | Cover: `Printed copies are uncontrolled: check the live drawing for the current revision.` |
+
+## Off the clock
+
+A paper sheet pinned to the table between Awards and Contact. It is the personal/live area, in three parts.
+
+- **Revision log** (always): `Building at` (`profile.current`), `Local time` (Asia/Kolkata, client clock; shows the timezone without JS), `Last public commit` (GitHub public events for `profile.githubHandle`, newest push; any repo matching `openarc|applyos` is skipped) and `notch` (latest version and date from pub.dev). Both fetches live in `lib/live.ts`, run on the server with `revalidate: 3600`, time out after 4s and return `null` on any failure, including at build time; a `null` row is not drawn. With `LASTFM_API_KEY` and `LASTFM_USER` set (see `.env.example`) a `Playing now` / `Last played` row is added (`revalidate: 300`).
+- **Personal slots** render only when filled in `offClock` in `lib/content.ts`: `onRepeat` and `reading` become log rows; `rig` and `hobbies` become the **Parts list** (item, part, note); `places` becomes the **Route map**, a traverse of stops, since there are no coordinates on file. They ship empty. Never fill them with guesses.
+- **General notes** (always): scale bar, north arrow, the Do not scale stamp.
+
+Copy: `One sheet pinned to the edge of the table. Machines fill in the live rows, hourly.` `No revisions were reverted in the making of this log.` Parts list: `Substitutions require written approval.` Route map: `Not to scale. Stops are in filing order, not travel order.`
 
 Sounds (all through `lib/sound.ts`, which fires a `sfx` window event when sound is on so tests can observe it): `stamp` (a low thud), `whoosh` (the plane), plus the existing `tick`, `snap` and `ok`.
 
