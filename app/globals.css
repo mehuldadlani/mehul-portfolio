@@ -844,6 +844,187 @@ html[data-service] #top[data-size]::before {
   top: 4.75rem; /* clear the fixed header */
 }
 
+/* ============================================================
+   Right now (components/live.tsx, music.tsx, atlas.tsx)
+   ============================================================ */
+.led[data-on="false"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--faint);
+}
+
+/* LED line: scrolls only when motion is allowed, otherwise it wraps */
+.ticker {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  padding: 0.5rem 1rem;
+}
+.ticker-run > [aria-hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticker {
+    overflow: hidden;
+    padding-inline: 0;
+    mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
+  }
+  .ticker-run {
+    display: flex;
+    width: max-content;
+    min-width: 200%;
+    animation: ticker var(--dur, 16s) linear infinite;
+  }
+  .ticker-run > span,
+  .ticker-run > [aria-hidden] {
+    display: block;
+    flex: 1 0 auto;
+    min-width: 50%;
+    padding-inline: 1rem 2rem;
+    white-space: nowrap;
+  }
+  .ticker:hover .ticker-run {
+    animation-play-state: paused;
+  }
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* level meter: still unless a track was playing at the last check */
+.meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 1.125rem;
+}
+.meter i {
+  width: 4px;
+  height: 100%;
+  border-radius: 1px;
+  background: #a3b46a;
+  transform: scaleY(0.2);
+  transform-origin: 50% 100%;
+}
+.meter[data-on="true"] i {
+  background: var(--signal);
+  transform: scaleY(0.6);
+}
+.meter[data-on="true"] i:nth-child(2n) {
+  transform: scaleY(0.9);
+}
+.meter[data-on="true"] i:nth-child(3n) {
+  transform: scaleY(0.4);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .meter[data-on="true"] i {
+    animation: meter 900ms ease-in-out infinite alternate;
+  }
+  .meter[data-on="true"] i:nth-child(2) {
+    animation-duration: 620ms;
+  }
+  .meter[data-on="true"] i:nth-child(3) {
+    animation-duration: 1100ms;
+    animation-delay: -300ms;
+  }
+  .meter[data-on="true"] i:nth-child(4) {
+    animation-duration: 760ms;
+    animation-delay: -500ms;
+  }
+  .meter[data-on="true"] i:nth-child(5) {
+    animation-duration: 980ms;
+    animation-delay: -150ms;
+  }
+  .meter[data-on="true"] i:nth-child(6) {
+    animation-duration: 540ms;
+  }
+}
+@keyframes meter {
+  from {
+    transform: scaleY(0.2);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* play-count bar: lime on graphite, ink on paper */
+.bar {
+  display: block;
+  height: 3px;
+  background: var(--line);
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--mark-text);
+}
+
+/* hobby switch: a small one, parked on. Not a control. */
+.tog {
+  position: relative;
+  flex: none;
+  width: 2.125rem;
+  height: 1.25rem;
+  border-radius: 1rem;
+  background: #050505;
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.9), 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.tog::after {
+  content: "";
+  position: absolute;
+  top: 0.1875rem;
+  right: 0.1875rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #e3ff80, #c2ee22);
+}
+
+/* dot-matrix map */
+.atlas-dots {
+  fill: none;
+  stroke: #56612f;
+  stroke-width: 4.6;
+  stroke-linecap: round;
+}
+.atlas-route {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.atlas-lamp {
+  fill: var(--signal);
+  stroke: var(--lcd);
+  stroke-width: 2;
+}
+.atlas-pin {
+  outline: none;
+}
+.atlas-pin text {
+  font-family: var(--font-dot);
+  font-weight: 900;
+  font-size: 15px;
+  text-transform: uppercase;
+  fill: var(--signal);
+  stroke: var(--lcd);
+  stroke-width: 5;
+  paint-order: stroke;
+  opacity: 0;
+  pointer-events: none;
+}
+.atlas-pin:hover text,
+.atlas-pin:focus text {
+  opacity: 1;
+}
+.atlas-pin:focus-visible .atlas-lamp {
+  stroke: #fff;
+}
+
 /* reading progress, CSS scroll-driven where supported */
 .progress {
   display: none;

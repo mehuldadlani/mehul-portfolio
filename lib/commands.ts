@@ -18,6 +18,7 @@ export const commands: Command[] = [
   { id: "work", group: "Go to", label: "Work", shortcut: "w", href: "/#work" },
   { id: "projects", group: "Go to", label: "Projects", shortcut: "p", href: "/#projects" },
   { id: "awards", group: "Go to", label: "Awards", shortcut: "a", href: "/#awards" },
+  { id: "now", group: "Go to", label: "Right now", hint: "live channels", shortcut: "n", href: "/#now" },
   { id: "contact", group: "Go to", label: "Contact", shortcut: "c", href: "/#contact" },
   { id: "top", group: "Go to", label: "Top of page", shortcut: "t", href: "/#top" },
 
